@@ -78,9 +78,10 @@ export interface ModuleChat {
   /** The bot's newest replies, oldest first. */
   replies: (bot: string, limit?: number) => Promise<string[]>
   /**
-   * Follows the bot's newest reply: `onUpdate` gets it each time it changes after the call, while
-   * it streams and when it ends. Returns the function that stops watching. Older Talyx has none,
-   * so a page reads `replies` once the reply landed.
+   * Follows the bot's reply to the newest message in its chat: `onUpdate` gets it now if it has
+   * begun, then each time it changes, while it streams and until its turn ends. Call it once
+   * `send` resolved, so the newest message is the one sent. Returns the function that stops
+   * watching. Older Talyx has none, so a page reads `replies` once the reply landed.
    */
   watch?: (bot: string, onUpdate: (reply: ModuleReply) => void) => () => void
 }

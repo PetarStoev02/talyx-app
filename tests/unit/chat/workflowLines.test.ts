@@ -5,15 +5,16 @@ import {
   TEST_MARK,
   briefsByRef,
   isTestRef,
-  isProgressReport,
-  isQuietReply,
+  isWorkflowMessage,
+  isWorkflowReport,
   parseBrief,
-  parseBuild,
   parseStatusLine,
+  workflowItems,
   parseStop,
   splitReply,
   summarizeStatus
 } from '../../../src/renderer/src/features/chat/workflowLines'
+import type { MessageItem } from '../../../src/renderer/src/features/chat/types'
 
 const brief = (lines: string[] = []): string =>
   [
@@ -35,25 +36,21 @@ const brief = (lines: string[] = []): string =>
 const testBrief = (): string =>
   [
     TEST_MARK,
-    'This is a test on sample data. Do not push, open or comment on PRs or issues, or post anywhere.',
-    brief().replace('acme/api#7', 'test#0').replace('acme/api#7@mhq2x1c0', 'test#0@k3p9x2')
+    'This is a test run on sample data, so nothing real may change.',
+    brief().replace('acme/api#7', 'test#0')
   ].join('\n')
 
-const buildRequest = (lines: string[]): string => [BUILD_MARK, ...lines].join('\n')
-
 describe('workflow lines in a chat', () => {
-  describe('a test brief on sample data', () => {
-    it('should read the brief after the test header, marked as a test', () => {
-      expect(parseBrief(testBrief())).toMatchObject({
-        ref: 'test#0',
-        title: 'Fix the login',
-        workflow: 'Ship a feature',
-        test: true
-      })
-    })
-
-    it('should not take the test header without a brief after it', () => {
-      expect(parseBrief(`${TEST_MARK}\nDo not push.`)).toBeNull()
+  describe('the messages Workflows sends', () => {
+    it.each([
+      ['a brief', brief(), true],
+      ['a test brief', testBrief(), true],
+      ['a builder request', `${BUILD_MARK}\nRequest: make review 2 rounds`, true],
+      ['a stop', 'Stop the Workflows task acme/api#7 now. Stop its thread.', true],
+      ['your own words', 'Can you fix the login?', false],
+      ['a status line you pasted', '[run acme/api#7@m1] step=build', false]
+    ])('should read %s as one: %s', (_why, text, sent) => {
+      expect(isWorkflowMessage(text)).toBe(sent)
     })
 
     it.each([
@@ -65,43 +62,6 @@ describe('workflow lines in a chat', () => {
     ])('should read %s as a test ref: %s', (ref, test) => {
       expect(isTestRef(ref)).toBe(test)
     })
-
-    it.each(['build', 'done', 'needs-you', 'ready'])(
-      'should keep a test run’s step=%s out of the chat',
-      (step) => {
-        expect(isProgressReport(`[run test#0@k3p9x2] step=${step} round=1`)).toBe(true)
-      }
-    )
-  })
-
-  describe("the builder's request", () => {
-    it('should read the request and the workflow it changes', () => {
-      expect(
-        parseBuild(
-          buildRequest([
-            'Workflow: Fix bugs.',
-            'Request: make review 2 rounds',
-            '',
-            'Current draft:'
-          ])
-        )
-      ).toEqual({ request: 'make review 2 rounds', workflow: 'Fix bugs' })
-    })
-
-    it('should read a request for a new workflow, with no workflow named', () => {
-      expect(parseBuild(buildRequest(['Request: Developer fixes bugs']))).toEqual({
-        request: 'Developer fixes bugs',
-        workflow: null
-      })
-    })
-
-    it.each([
-      ['no marker', 'Request: make review 2 rounds'],
-      ['no request line', buildRequest(['Workflow: Fix bugs.'])],
-      ['a brief', brief()]
-    ])('should not take a message with %s', (_, text) => {
-      expect(parseBuild(text)).toBeNull()
-    })
   })
 
   describe('a brief', () => {
@@ -110,8 +70,7 @@ describe('workflow lines in a chat', () => {
         ref: 'acme/api#7',
         title: 'Fix the login',
         workflow: 'Ship a feature',
-        steps: { issue: 'Issue picked', build: 'Build it' },
-        test: false
+        steps: { issue: 'Issue picked', build: 'Build it' }
       })
     })
 
@@ -261,16 +220,12 @@ describe('which replies the chat leaves to the Workflows page', () => {
       'Started the thread.\n[run acme/api#7@m1] step=build round=1\nRan gh pr view.',
       true
     ],
-    [
-      'two tasks moving along',
-      '[run acme/api#7@m1] step=build\n[run acme/api#8@m2] step=checking',
-      true
-    ],
-    ['ready to merge', '[run acme/api#7@m1] step=ready pr=66', false],
+    ['merged', 'Merged it.\n[run acme/api#7@m1] step=merged pr=66', true],
+    ['done', '[run task#m1@m1] step=done result="B"', true],
+    ['stopped', '[run acme/api#7@m1] step=stopped', true],
+    ['a test run waiting on nobody', '[run test#0@k3] step=needs-you reason="no repo"', true],
+    ['ready to merge, waiting on you', '[run acme/api#7@m1] step=ready pr=66', false],
     ['a question for you', '[run acme/api#7@m1] step=needs-you reason="which branch?"', false],
-    ['merged', 'Merged it.\n[run acme/api#7@m1] step=merged pr=66', false],
-    ['done', '[run task#m1@m1] step=done result="B"', false],
-    ['stopped', '[run acme/api#7@m1] step=stopped', false],
     [
       'one task moving and one waiting on you',
       '[run acme/api#7@m1] step=build\n[run acme/api#8@m2] step=ready',
@@ -279,40 +234,72 @@ describe('which replies the chat leaves to the Workflows page', () => {
     ['a reply without a status line', 'Here is the plan.', false],
     ['the brief’s template quoted back', '[run acme/api#7@m1] step=<step> round=<n>', false]
   ])('given %s, should hide it: %s', (_why, text, hidden) => {
-    expect(isProgressReport(text)).toBe(hidden)
+    expect(isWorkflowReport(text)).toBe(hidden)
   })
 })
 
 describe('which chat items stay out of the chat', () => {
   const PROGRESS = '[run acme/api#7@m1] step=build round=1'
-  const reply = (patch: { error?: string | null; stopped?: boolean; streaming?: boolean } = {}) =>
-    ({
-      kind: 'bot',
-      id: '1',
-      text: PROGRESS,
-      streaming: false,
-      error: null,
-      stopped: false,
-      sender: null,
-      ...patch
-    }) as const
+  const from = { name: 'T3 Tots', profile: 't3-agent' }
+  const said = (id: string, text: string): MessageItem => ({ kind: 'user', id, text, images: [] })
+  const replied = (
+    id: string,
+    text: string,
+    patch: { error?: string | null; stopped?: boolean; streaming?: boolean } = {}
+  ): MessageItem => ({
+    kind: 'bot',
+    id,
+    text,
+    streaming: false,
+    error: null,
+    stopped: false,
+    sender: null,
+    ...patch
+  })
+  const quietIds = (items: MessageItem[]): string[] =>
+    items.filter((item) => workflowItems(items).has(item)).map((item) => item.id)
+
+  it('should leave out a turn Workflows started, with every reply in it, even mid-stream', () => {
+    const items = [
+      said('u1', brief()),
+      replied('b1', 'Let me look at the repo.'),
+      replied('b2', 'Working on it', { streaming: true })
+    ]
+    expect(quietIds(items)).toEqual(['u1', 'b1', 'b2'])
+  })
+
+  it('should keep the turn you start after it', () => {
+    const items = [
+      said('u1', testBrief()),
+      replied('b1', 'Done'),
+      said('u2', 'Hi'),
+      replied('b2', 'Hello')
+    ]
+    expect(quietIds(items)).toEqual(['u1', 'b1'])
+  })
 
   it.each([
-    ['a finished progress reply', reply(), true],
-    ['one still streaming', reply({ streaming: true }), false],
-    ['one that failed', reply({ error: 'The provider refused' }), false],
-    ['one you stopped', reply({ stopped: true }), false]
-  ])('given %s, should leave it out: %s', (_why, item, quiet) => {
-    expect(isQuietReply(item)).toBe(quiet)
+    ['a question for you', '[run acme/api#7@m1] step=needs-you reason="which branch?"', {}],
+    ['a failed reply', 'partial', { error: 'The provider refused' }],
+    ['a reply you stopped', 'partial', { stopped: true }]
+  ])('should keep %s, even in a Workflows turn', (_why, text, patch) => {
+    expect(quietIds([said('u1', brief()), replied('b1', text, patch)])).toEqual(['u1'])
+  })
+
+  it('should leave out a finished status reply in your own turn, not one still streaming', () => {
+    expect(quietIds([said('u1', 'How is it going?'), replied('b1', PROGRESS)])).toEqual(['b1'])
+    expect(quietIds([replied('b1', PROGRESS, { streaming: true })])).toEqual([])
   })
 
   it("should leave out another bot's delivery that only reports progress", () => {
-    const from = { name: 'T3 Tots', profile: 't3-agent' }
-    expect(isQuietReply({ kind: 'delivery', id: '3', text: PROGRESS, from })).toBe(true)
-    expect(isQuietReply({ kind: 'delivery', id: '4', text: 'Done, PR #81', from })).toBe(false)
+    const items: MessageItem[] = [
+      { kind: 'delivery', id: 'd1', text: PROGRESS, from },
+      { kind: 'delivery', id: 'd2', text: 'Done, PR #81', from }
+    ]
+    expect(quietIds(items)).toEqual(['d1'])
   })
 
   it('should keep what you wrote, even a status line', () => {
-    expect(isQuietReply({ kind: 'user', id: '2', text: PROGRESS, images: [] })).toBe(false)
+    expect(quietIds([said('u1', PROGRESS)])).toEqual([])
   })
 })

@@ -14,6 +14,7 @@ import type {
   Selection
 } from './types'
 import { deliveryPreview, namedText } from '@shared/lib/delivery'
+import { isWorkflowPreview } from '@shared/lib/workflowMarks'
 import type { ManagerName } from '@shared/lib/delivery'
 
 export const FOLDERS_KEY = 'talyx-folders'
@@ -95,7 +96,7 @@ export function botPreview(
   t: (key: TranslationKey) => string,
   manager: ManagerName
 ): string {
-  const preview = bot.canonical_session?.preview?.trim() || bot.last_session?.preview?.trim()
+  const preview = sessionPreview(bot)
   if (preview === EMPTY_REPLY_PREVIEW) return t('roster.previewNoReply')
   if (preview && FAILED_TURN_PREVIEWS.some((opening) => preview.startsWith(opening)))
     return t('roster.previewFailed')
@@ -104,8 +105,13 @@ export function botPreview(
   const delivered = preview ? deliveryPreview(preview) : null
   // Bots address Talyx by the engine's handle for it, which is the engine's own name.
   const words = delivered ?? preview
-  const shown = words ? namedText(words, manager) : words
+  const shown = words && !isWorkflowPreview(words) ? namedText(words, manager) : null
   return shown || bot.meta.description || bot.description || ''
+}
+
+/** The newest message of the bot's chat as the engine previews it, or null before it has one. */
+export function sessionPreview(bot: Bot): string | null {
+  return bot.canonical_session?.preview?.trim() || bot.last_session?.preview?.trim() || null
 }
 
 /** The bot's chat: the profile's canonical session, at the tip of its compression lineage. */

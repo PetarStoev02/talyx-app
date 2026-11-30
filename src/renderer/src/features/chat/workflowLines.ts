@@ -1,5 +1,6 @@
-// What the Workflows module writes into chats, read back so the chat can show it compactly: the
-// brief it sends Talyx, and the status lines the bots post for a task. The grammar lives here only.
+// What the Workflows module writes into chats, read back so the chat can leave it to the Workflows
+// page: its briefs, test briefs, builder requests and stops, and the bots' status lines. The
+// grammar lives here only.
 //
 // A brief opens with the marker line, then names the task and its workflow:
 //   [Workflows brief]
@@ -25,17 +26,15 @@
 //   Workflow: Fix bugs.
 //   Request: when an issue gets the bug label, Developer fixes it …
 
+import { BRIEF_MARK, BUILD_MARK, TEST_MARK } from '@shared/lib/workflowMarks'
 import type { MessageItem } from './types'
 
-export const BRIEF_MARK = '[Workflows brief]'
-export const TEST_MARK = '[Workflows test]'
-export const BUILD_MARK = '[Workflows build]'
+export { BRIEF_MARK, BUILD_MARK, TEST_MARK }
 
 const TASK_LINE = /^Start a Workflows task for (\S+): (.*)$/
 const WORKFLOW_LINE = /^Workflow: (.+?)\.(?: |$)/
 const STOP_LINE = /^Stop (?:working on )?the Workflows task (\S+?)(?: now)?\.(?:\s|$)/
 const STEP_LINE = /^\d+\. \[([^\]\s]+)\] (.+?) \(/
-const REQUEST_LINE = /^Request: (.+)$/
 const TEST_REF = /^test#\d+$/
 // The line is a status line only when nothing but fields follows the ref (quoted values may hold
 // spaces); a code span around the whole line, as some bots write it, is allowed.
@@ -52,14 +51,6 @@ export interface WorkflowBrief {
   workflow: string | null
   /** Step titles by step id, to name the step a status line reports. */
   steps: Record<string, string>
-  /** A test on sample data (the test header came first): nothing real is written. */
-  test: boolean
-}
-
-/** What the workflow builder asks Talyx: the user's request and the workflow it changes. */
-export interface WorkflowBuild {
-  request: string
-  workflow: string | null
 }
 
 export interface WorkflowStatus {
@@ -74,14 +65,9 @@ export interface WorkflowStatus {
 
 export type ReplyPart = { kind: 'text'; text: string } | { kind: 'status'; status: WorkflowStatus }
 
-/**
- * The brief a message is, or null when it does not open with the marker and the task line; a test
- * brief opens with the test header and has the brief after it.
- */
+/** The brief a message is, or null when it does not open with the marker and the task line. */
 export function parseBrief(text: string): WorkflowBrief | null {
-  const all = text.split('\n').map((line) => line.trim())
-  const test = all[0] === TEST_MARK
-  const lines = test ? all.slice(all.indexOf(BRIEF_MARK)) : all
+  const lines = text.split('\n').map((line) => line.trim())
   if (lines[0] !== BRIEF_MARK) return null
   const [, ref, title] = TASK_LINE.exec(lines[1] ?? '') ?? []
   if (ref === undefined || title === undefined) return null
@@ -91,17 +77,7 @@ export function parseBrief(text: string): WorkflowBrief | null {
     const [, id, stepTitle] = STEP_LINE.exec(line) ?? []
     if (id !== undefined && stepTitle !== undefined) steps[id] = stepTitle
   }
-  return { ref, title: briefTitle(title), workflow: workflow?.[1] ?? null, steps, test }
-}
-
-/** The builder's request a message is, or null when it does not open with the marker. */
-export function parseBuild(text: string): WorkflowBuild | null {
-  const lines = text.split('\n').map((line) => line.trim())
-  if (lines[0] !== BUILD_MARK) return null
-  const request = lines.map((line) => REQUEST_LINE.exec(line)?.[1]).find(Boolean)
-  if (request === undefined) return null
-  const workflow = lines.map((line) => WORKFLOW_LINE.exec(line)?.[1]).find(Boolean)
-  return { request, workflow: workflow ?? null }
+  return { ref, title: briefTitle(title), workflow: workflow?.[1] ?? null, steps }
 }
 
 /** Whether a task's ref names a test run on sample data (`test#0`), not a real task. */
@@ -172,36 +148,63 @@ export function splitReply(text: string): ReplyPart[] {
   return parts.length > 0 ? parts : [{ kind: 'text', text }]
 }
 
+// The steps that wait on you: a question (needs-you) and an approval (ready to merge). The chat
+// keeps a reply holding one; every other Workflows line is the Workflows page's to show.
+const WAITING_STEPS: readonly string[] = ['needs-you', 'ready']
+
 /**
- * Whether a reply only reports a Workflows task moving along (a step of its workflow): the
- * Workflows page shows that, so the chat leaves it out. A reply that ends a task or waits on you
- * (ready, needs-you, merged, done, stopped) still shows, as does any reply without a status line.
- * A test run's lines never wait on you (the builder reads them), so they are progress whatever
- * their step.
+ * Whether a reply only reports on Workflows tasks: it has status lines, and none waits on you.
+ * A reply without a status line is the bot's own, and stays.
  */
-export function isProgressReport(text: string): boolean {
+export function isWorkflowReport(text: string): boolean {
   const statuses = splitReply(text).flatMap((part) => (part.kind === 'status' ? [part.status] : []))
   return (
     statuses.length > 0 &&
-    statuses.every(
-      (status) => isTestRef(status.ref) || !FIXED_STEPS.some((step) => step === status.fields.step)
-    )
+    statuses.every((status) => isTestRef(status.ref) || !WAITING_STEPS.includes(status.fields.step))
   )
 }
 
 /**
- * Whether the chat leaves this item out: a finished bot reply, or another bot's delivery, that only
- * reports progress. A reply that failed or was stopped still shows, so its error or stop mark is
- * never lost.
+ * Whether a message is one Workflows sent: a brief, a test brief, a builder request or a stop.
+ * Also read from a cut-off preview, so the openings alone count.
  */
-export function isQuietReply(item: MessageItem): boolean {
-  if (item.kind === 'delivery') return isProgressReport(item.text)
+export function isWorkflowMessage(text: string): boolean {
+  const start = text.trimStart()
   return (
-    item.kind === 'bot' &&
-    !item.streaming &&
-    item.error === null &&
-    !item.stopped &&
-    isProgressReport(item.text)
+    [BRIEF_MARK, TEST_MARK, BUILD_MARK].some((mark) => start.startsWith(mark)) ||
+    parseStop(text) !== null
+  )
+}
+
+/**
+ * The items of a chat the chat leaves out, as the Workflows page shows them: each turn a Workflows
+ * message opened, with every reply in it, and any reply or delivery that only reports on tasks.
+ * A reply that waits on you, failed, or was stopped still shows, so its question, error or stop
+ * mark is never lost.
+ */
+export function workflowItems(items: MessageItem[]): Set<MessageItem> {
+  const quiet = new Set<MessageItem>()
+  let workflowTurn = false
+  for (const item of items) {
+    if (item.kind === 'user' || item.kind === 'delivery') {
+      workflowTurn = isWorkflowMessage(item.text)
+      if (workflowTurn || (item.kind === 'delivery' && isWorkflowReport(item.text))) quiet.add(item)
+    } else if (item.kind === 'bot' && quietReply(item, workflowTurn)) quiet.add(item)
+  }
+  return quiet
+}
+
+function quietReply(item: Extract<MessageItem, { kind: 'bot' }>, workflowTurn: boolean): boolean {
+  if (item.error !== null || item.stopped || waitsOnYou(item.text)) return false
+  return workflowTurn || (!item.streaming && isWorkflowReport(item.text))
+}
+
+function waitsOnYou(text: string): boolean {
+  return splitReply(text).some(
+    (part) =>
+      part.kind === 'status' &&
+      !isTestRef(part.status.ref) &&
+      WAITING_STEPS.includes(part.status.fields.step)
   )
 }
 

@@ -99,18 +99,30 @@ describe('a module page talking to the bots', () => {
       stopped: false,
       sender
     })
-    const hold = (profile: string, items: object[]): void =>
+    const hold = (profile: string, items: object[], running = false): void =>
       useChat.setState({
-        chats: { ...useChat.getState().chats, [profile]: { transcript: { items } } }
+        chats: { ...useChat.getState().chats, [profile]: { transcript: { items, running } } }
       } as never)
 
-    it('should report the newest reply each time it grows and when it ends, not before', () => {
-      hold('default', [reply('r1', 'old answer')])
+    const asked = (id: string, text = 'Build a workflow'): object => ({
+      kind: 'user',
+      id,
+      text,
+      images: []
+    })
+    const earlier = [asked('u0', 'earlier'), reply('r0', 'old answer')]
+
+    it('should report the reply to the message sent each time it grows, and when it ends', () => {
+      hold('default', [...earlier, asked('u1')])
       const seen: unknown[] = []
       const stop = chat.watch('default', (update) => seen.push(update))
-      hold('default', [reply('r1', 'old answer'), reply('r2', '**Intake**', true)])
-      hold('default', [reply('r1', 'old answer'), reply('r2', '**Intake** then **Build**', true)])
-      hold('default', [reply('r1', 'old answer'), reply('r2', '**Intake** then **Build**')])
+      hold('default', [...earlier, asked('u1'), reply('r1', '**Intake**', true)], true)
+      hold(
+        'default',
+        [...earlier, asked('u1'), reply('r1', '**Intake** then **Build**', true)],
+        true
+      )
+      hold('default', [...earlier, asked('u1'), reply('r1', '**Intake** then **Build**')])
       stop()
       expect(seen).toEqual([
         { text: '**Intake**', streaming: true, error: null },
@@ -119,28 +131,56 @@ describe('a module page talking to the bots', () => {
       ])
     })
 
-    it("should leave out other bots' chats and room members' replies", () => {
+    it('should never take the answer to an earlier message for it, even after a reload', () => {
+      hold('default', [...earlier, asked('local-1')])
       const onUpdate = vi.fn()
       const stop = chat.watch('default', onUpdate)
-      hold('t3-tots', [reply('r1', 'hello')])
-      hold('default', [reply('r2', 'from a member', false, { name: 'Ann', profile: 'ann' })])
+      // The reload gives every row its stored id.
+      hold('default', [asked('s0', 'earlier'), reply('s1', 'old answer'), asked('s2')])
       stop()
       expect(onUpdate).not.toHaveBeenCalled()
     })
 
-    it('should report a new reply that reads the same as the one before it', () => {
-      hold('default', [reply('r1', 'OK')])
+    it('should report at once a reply that began before watching started', () => {
+      hold('default', [...earlier, asked('u1'), reply('r1', 'Here is', true)], true)
+      const onUpdate = vi.fn()
+      chat.watch('default', onUpdate)()
+      expect(onUpdate).toHaveBeenCalledWith({ text: 'Here is', streaming: true, error: null })
+    })
+
+    it('should report the turn still streaming while it runs, past text before a tool call', () => {
+      hold('default', [asked('u1')])
+      const seen: unknown[] = []
+      const stop = chat.watch('default', (update) => seen.push(update))
+      hold('default', [asked('u1'), reply('r1', 'Let me look.')], true)
+      hold('default', [asked('u1'), reply('r1', 'Let me look.'), reply('r2', 'Done.')], true)
+      hold('default', [asked('u1'), reply('r1', 'Let me look.'), reply('r2', 'Done.')])
+      stop()
+      expect(seen).toEqual([
+        { text: 'Let me look.', streaming: true, error: null },
+        { text: 'Done.', streaming: true, error: null },
+        { text: 'Done.', streaming: false, error: null }
+      ])
+    })
+
+    it("should leave out other bots' chats and room members' replies", () => {
+      hold('default', [asked('u1')])
       const onUpdate = vi.fn()
       const stop = chat.watch('default', onUpdate)
-      hold('default', [reply('r1', 'OK'), reply('r2', 'OK')])
+      hold('t3-tots', [asked('u9'), reply('r1', 'hello')])
+      hold('default', [
+        asked('u1'),
+        reply('r2', 'from a member', false, { name: 'Ann', profile: 'ann' })
+      ])
       stop()
-      expect(onUpdate).toHaveBeenCalledTimes(1)
+      expect(onUpdate).not.toHaveBeenCalled()
     })
 
     it('should stop reporting once the page stops watching', () => {
+      hold('default', [asked('u1')])
       const onUpdate = vi.fn()
       chat.watch('default', onUpdate)()
-      hold('default', [reply('r1', 'late')])
+      hold('default', [asked('u1'), reply('r1', 'late')])
       expect(onUpdate).not.toHaveBeenCalled()
     })
   })

@@ -169,6 +169,23 @@ describe('roster previews', () => {
     )
   })
 
+  it.each([
+    ['a Workflows brief', '[Workflows brief] Start a Workflows task for acme/api#7: Fi...'],
+    ['a test brief', '[Workflows test] This is a test run on sample data, so no...'],
+    ['a builder request', '[Workflows build] Request: make review 2 rounds'],
+    ['a stop', 'Stop the Workflows task acme/api#7 now. Stop its thread.'],
+    ['a status line in a code span', '`[run acme/api#7@m1] step=build round=1`']
+  ])("should show the bot's description, not %s, which the Workflows page shows", (_, preview) => {
+    const traffic = { ...bot('a', { description: 'Analyst' }), last_session: { preview } }
+    expect(botPreview(traffic, english, manager)).toBe('Analyst')
+  })
+
+  it('should still show a status line that asks you something', () => {
+    const preview = '[run acme/api#7@m1] step=needs-you reason="Which branch?"'
+    const asking = { ...bot('a', { description: 'Analyst' }), last_session: { preview } }
+    expect(botPreview(asking, english, manager)).toBe(preview)
+  })
+
   it("should show Talyx's name where a preview has the engine's handle for it", () => {
     const named = { handle: 'acme', name: 'Talyx' }
     const reply = { ...bot('a'), canonical_session: { preview: '@acme got the status.' } }

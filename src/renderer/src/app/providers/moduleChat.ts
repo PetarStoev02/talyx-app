@@ -61,26 +61,36 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
     },
     watch: (bot, onUpdate) => {
       knownBot(bot)
-      // Keyed by the reply's id too, so a new reply that starts like the last one still counts.
-      let last = JSON.stringify(newestReply(bot))
-      return useChat.subscribe(() => {
-        const newest = newestReply(bot)
-        const seen = JSON.stringify(newest)
-        if (seen === last || !newest) return
+      let last = ''
+      const report = (): void => {
+        const reply = replyToNewest(bot)
+        // By what it says, not its id: a reload gives the same reply a new id.
+        const seen = JSON.stringify(reply)
+        if (!reply || seen === last) return
         last = seen
-        const { text, streaming, error } = newest
-        onUpdate({ text, streaming, error })
-      })
+        onUpdate(reply)
+      }
+      report()
+      return useChat.subscribe(report)
     }
   }
 }
 
-/** The bot's own newest reply in its chat as Talyx holds it, or null before it has one. */
-function newestReply(bot: string): (ModuleReply & { id: string }) | null {
-  const items = useChat.getState().chats[bot]?.transcript?.items ?? []
-  const reply = items.findLast((item) => item.kind === 'bot' && item.sender === null)
+/**
+ * The bot's own newest reply to the newest message in its chat, as Talyx holds it, or null while
+ * that message has none. It streams while its turn runs: a turn's text before a tool call is not
+ * its answer.
+ */
+function replyToNewest(bot: string): ModuleReply | null {
+  const transcript = useChat.getState().chats[bot]?.transcript
+  const items = transcript?.items ?? []
+  const asked = items.findLastIndex((item) => item.kind === 'user')
+  const reply = items.findLast(
+    (item, index) => index > asked && item.kind === 'bot' && item.sender === null
+  )
   if (reply?.kind !== 'bot') return null
-  return { id: reply.id, text: reply.text, streaming: reply.streaming, error: reply.error }
+  const streaming = reply.streaming || transcript?.running === true
+  return { text: reply.text, streaming, error: reply.error }
 }
 
 /**

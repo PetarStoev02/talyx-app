@@ -4,7 +4,7 @@ import type { ManagerName } from '@shared/lib/delivery'
 import { withManagerName } from './transcript'
 import { turnView } from './turns'
 import type { ChatItem, RoomEvent } from './types'
-import { isQuietReply, parseBrief, parseBuild } from './workflowLines'
+import { workflowItems } from './workflowLines'
 
 /** The most hits one search lists per place (your chat, each room); a broader word lists the newest. */
 export const MOST_PER_PLACE = 50
@@ -79,12 +79,10 @@ export function botHits(
   query: string
 ): MessageHit[] {
   // What the chat shows: a turn's last reply, not its text between tool calls; no progress
-  // reports; a Workflows brief or builder request shows as a card, not its text.
-  const shown = turnView(withManagerName(search.chat, search.manager), false).items.filter(
-    (item) =>
-      !isQuietReply(item) &&
-      !(item.kind === 'user' && (parseBrief(item.text) || parseBuild(item.text)))
-  )
+  // reports and no Workflows traffic.
+  const turns = turnView(withManagerName(search.chat, search.manager), false).items
+  const quiet = workflowItems(turns)
+  const shown = turns.filter((item) => !quiet.has(item))
   const own = messagesOf({ kind: 'bot', id: search.profile }, shown)
   const said = search.rooms.flatMap(({ room, events }) => {
     if (!roomsOf([room], search.profile).length) return []

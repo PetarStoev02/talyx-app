@@ -5,7 +5,7 @@ import { useLanguage } from '@shared/lib/i18n'
 import type { Asker } from '@features/chat/turns'
 import type { ChatItem, MessageItem } from '@features/chat/types'
 import { surfaceListKey } from '@features/chat/surfaceKeys'
-import { briefsByRef, isQuietReply } from '@features/chat/workflowLines'
+import { briefsByRef, workflowItems } from '@features/chat/workflowLines'
 import { MessageBubble } from './MessageBubble'
 
 /** Newest at the bottom; it follows new text while you are at the end, and offers a way back. */
@@ -34,6 +34,8 @@ export function Transcript({
     [items]
   )
 
+  // Workflows traffic is the Workflows page's to show.
+  const quiet = useMemo(() => workflowItems(items), [items])
   const shown = useMemo(() => [items, children], [items, children])
   const { scroller, atEnd, onScroll, toEnd } = useStickToEnd<HTMLDivElement>(shown)
 
@@ -44,7 +46,7 @@ export function Transcript({
       <div ref={scroller} onScroll={onScroll} className="scroll-y-stable scroll-fade h-full">
         <ol className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-6">
           {items
-            .filter((item) => !isQuietReply(item))
+            .filter((item) => !quiet.has(item))
             .map((item, index) => (
               <li
                 key={
