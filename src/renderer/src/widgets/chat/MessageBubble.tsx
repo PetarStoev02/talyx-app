@@ -14,12 +14,12 @@ import { senderProfile } from '@features/chat/transcript'
 import type { Asker } from '@features/chat/turns'
 import type { ChatItem, MessageItem } from '@features/chat/types'
 import { SurfaceCard } from './SurfaceCard'
-import { parseBrief, parseStop, splitReply } from '@features/chat/workflowLines'
+import { parseBrief, parseBuild, parseStop, splitReply } from '@features/chat/workflowLines'
 import type { WorkflowBrief } from '@features/chat/workflowLines'
 import { cn } from '@shared/lib/utils'
 import { CodeBlock } from './CodeBlock'
 import { useManagerName } from './useManagerName'
-import { WorkflowBriefCard, WorkflowStatusRow } from './WorkflowParts'
+import { WorkflowBriefCard, WorkflowBuildCard, WorkflowStatusRow } from './WorkflowParts'
 
 // Links open in the browser through the window-open guard, never inside the app.
 const MARKDOWN_COMPONENTS: Components = {
@@ -101,6 +101,8 @@ export function MessageBubble({
     )
   const brief = message.kind === 'user' && message.images.length === 0 && parseBrief(message.text)
   if (brief) return <WorkflowBriefCard brief={brief} text={message.text} />
+  const build = message.kind === 'user' && message.images.length === 0 && parseBuild(message.text)
+  if (build) return <WorkflowBuildCard build={build} text={message.text} />
   const stopRef = message.kind === 'user' && parseStop(message.text)
   if (stopRef)
     return (

@@ -59,6 +59,14 @@ export interface ModuleAvatars {
   hues: readonly number[]
 }
 
+/** A bot's reply as a module watches it: the text so far, whether it is still coming, its error. */
+export interface ModuleReply {
+  text: string
+  streaming: boolean
+  /** Why the reply failed, or null. */
+  error: string | null
+}
+
 /**
  * The bots' chats, for a module's page: the same path as typing in the chat, so the message shows
  * there, and Talyx's chat answers the bot's questions and approvals as usual.
@@ -69,6 +77,12 @@ export interface ModuleChat {
   send: (bot: string, text: string) => Promise<void>
   /** The bot's newest replies, oldest first. */
   replies: (bot: string, limit?: number) => Promise<string[]>
+  /**
+   * Follows the bot's newest reply: `onUpdate` gets it each time it changes after the call, while
+   * it streams and when it ends. Returns the function that stops watching. Older Talyx has none,
+   * so a page reads `replies` once the reply landed.
+   */
+  watch?: (bot: string, onUpdate: (reply: ModuleReply) => void) => () => void
 }
 
 /** What a module's page component gets from Talyx: the whole contract on the page side. */

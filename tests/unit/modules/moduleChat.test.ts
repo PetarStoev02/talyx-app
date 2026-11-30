@@ -84,7 +84,73 @@ describe('a module page talking to the bots', () => {
     expect(recent).toHaveBeenCalledWith('t3-tots', 200)
   })
 
+  describe('following a reply as it streams', () => {
+    const reply = (
+      id: string,
+      text: string,
+      streaming = false,
+      sender: object | null = null
+    ): object => ({
+      kind: 'bot',
+      id,
+      text,
+      streaming,
+      error: null,
+      stopped: false,
+      sender
+    })
+    const hold = (profile: string, items: object[]): void =>
+      useChat.setState({
+        chats: { ...useChat.getState().chats, [profile]: { transcript: { items } } }
+      } as never)
+
+    it('should report the newest reply each time it grows and when it ends, not before', () => {
+      hold('default', [reply('r1', 'old answer')])
+      const seen: unknown[] = []
+      const stop = chat.watch('default', (update) => seen.push(update))
+      hold('default', [reply('r1', 'old answer'), reply('r2', '**Intake**', true)])
+      hold('default', [reply('r1', 'old answer'), reply('r2', '**Intake** then **Build**', true)])
+      hold('default', [reply('r1', 'old answer'), reply('r2', '**Intake** then **Build**')])
+      stop()
+      expect(seen).toEqual([
+        { text: '**Intake**', streaming: true, error: null },
+        { text: '**Intake** then **Build**', streaming: true, error: null },
+        { text: '**Intake** then **Build**', streaming: false, error: null }
+      ])
+    })
+
+    it("should leave out other bots' chats and room members' replies", () => {
+      const onUpdate = vi.fn()
+      const stop = chat.watch('default', onUpdate)
+      hold('t3-tots', [reply('r1', 'hello')])
+      hold('default', [reply('r2', 'from a member', false, { name: 'Ann', profile: 'ann' })])
+      stop()
+      expect(onUpdate).not.toHaveBeenCalled()
+    })
+
+    it('should report a new reply that reads the same as the one before it', () => {
+      hold('default', [reply('r1', 'OK')])
+      const onUpdate = vi.fn()
+      const stop = chat.watch('default', onUpdate)
+      hold('default', [reply('r1', 'OK'), reply('r2', 'OK')])
+      stop()
+      expect(onUpdate).toHaveBeenCalledTimes(1)
+    })
+
+    it('should stop reporting once the page stops watching', () => {
+      const onUpdate = vi.fn()
+      chat.watch('default', onUpdate)()
+      hold('default', [reply('r1', 'late')])
+      expect(onUpdate).not.toHaveBeenCalled()
+    })
+  })
+
   it.each([
+    [
+      'watching a bot that does not exist',
+      async () => chat.watch('nobody', () => undefined),
+      'There is no bot named "nobody".'
+    ],
     [
       'a bot that does not exist',
       () => chat.send('nobody', 'hi'),

@@ -4,7 +4,12 @@ import { toast } from 'sonner'
 import { useFlash } from '@shared/hooks/useFlash'
 import { useLanguage, type TranslationKey } from '@shared/lib/i18n'
 import { summarizeStatus } from '@features/chat/workflowLines'
-import type { FixedStep, WorkflowBrief, WorkflowStatus } from '@features/chat/workflowLines'
+import type {
+  FixedStep,
+  WorkflowBrief,
+  WorkflowBuild,
+  WorkflowStatus
+} from '@features/chat/workflowLines'
 import { cn } from '@shared/lib/utils'
 
 const COPIED_MS = 1500
@@ -27,7 +32,8 @@ const STEP_TONES: Partial<Record<FixedStep, string>> = {
 
 /**
  * A Workflows brief, sent to Talyx by the module, as a compact card in place of its long text: the
- * task and its workflow, with the full brief a press away and a copy of it.
+ * task and its workflow (a test brief says it runs on sample data), with the full brief a press
+ * away and a copy of it.
  */
 export function WorkflowBriefCard({
   brief,
@@ -37,16 +43,52 @@ export function WorkflowBriefCard({
   text: string
 }): React.JSX.Element {
   const t = useLanguage((s) => s.t)
+  const label = t(brief.test ? 'chat.workflowTest' : 'chat.workflowTask')
+  return (
+    <WorkflowCard
+      label={brief.workflow ? `${label} · ${brief.workflow}` : label}
+      title={brief.title}
+      text={text}
+    />
+  )
+}
+
+/** The workflow builder's request to Talyx, as a compact card: what the user asked for. */
+export function WorkflowBuildCard({
+  build,
+  text
+}: {
+  build: WorkflowBuild
+  text: string
+}): React.JSX.Element {
+  const t = useLanguage((s) => s.t)
+  const label = t('chat.workflowBuild')
+  return (
+    <WorkflowCard
+      label={build.workflow ? `${label} · ${build.workflow}` : label}
+      title={build.request}
+      text={text}
+    />
+  )
+}
+
+function WorkflowCard({
+  label,
+  title,
+  text
+}: {
+  label: string
+  title: string
+  text: string
+}): React.JSX.Element {
+  const t = useLanguage((s) => s.t)
   const [open, setOpen] = useState(false)
   const copy = useCopy(text, 'chat.workflowCopyFailed')
   return (
     <div className="ml-auto flex w-full max-w-[80%] flex-col gap-2 rounded-3xl bg-secondary px-4 py-3">
-      <p className="text-sm text-muted-foreground">
-        {t('chat.workflowTask')}
-        {brief.workflow && ` · ${brief.workflow}`}
-      </p>
+      <p className="text-sm text-muted-foreground">{label}</p>
       <p dir="auto" className="text-base font-medium wrap-anywhere">
-        {brief.title}
+        {title}
       </p>
       <div className="flex items-center gap-2">
         <button

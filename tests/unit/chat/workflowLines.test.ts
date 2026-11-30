@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   BRIEF_MARK,
+  BUILD_MARK,
+  TEST_MARK,
   briefsByRef,
+  isTestRef,
   isProgressReport,
   isQuietReply,
   parseBrief,
+  parseBuild,
   parseStatusLine,
   parseStop,
   splitReply,
@@ -28,14 +32,86 @@ const brief = (lines: string[] = []): string =>
     ...lines
   ].join('\n')
 
+const testBrief = (): string =>
+  [
+    TEST_MARK,
+    'This is a test on sample data. Do not push, open or comment on PRs or issues, or post anywhere.',
+    brief().replace('acme/api#7', 'test#0').replace('acme/api#7@mhq2x1c0', 'test#0@k3p9x2')
+  ].join('\n')
+
+const buildRequest = (lines: string[]): string => [BUILD_MARK, ...lines].join('\n')
+
 describe('workflow lines in a chat', () => {
+  describe('a test brief on sample data', () => {
+    it('should read the brief after the test header, marked as a test', () => {
+      expect(parseBrief(testBrief())).toMatchObject({
+        ref: 'test#0',
+        title: 'Fix the login',
+        workflow: 'Ship a feature',
+        test: true
+      })
+    })
+
+    it('should not take the test header without a brief after it', () => {
+      expect(parseBrief(`${TEST_MARK}\nDo not push.`)).toBeNull()
+    })
+
+    it.each([
+      ['test#0', true],
+      ['test#12', true],
+      ['acme/api#7', false],
+      ['task#mwat3hrn', false],
+      ['test#', false]
+    ])('should read %s as a test ref: %s', (ref, test) => {
+      expect(isTestRef(ref)).toBe(test)
+    })
+
+    it.each(['build', 'done', 'needs-you', 'ready'])(
+      'should keep a test run’s step=%s out of the chat',
+      (step) => {
+        expect(isProgressReport(`[run test#0@k3p9x2] step=${step} round=1`)).toBe(true)
+      }
+    )
+  })
+
+  describe("the builder's request", () => {
+    it('should read the request and the workflow it changes', () => {
+      expect(
+        parseBuild(
+          buildRequest([
+            'Workflow: Fix bugs.',
+            'Request: make review 2 rounds',
+            '',
+            'Current draft:'
+          ])
+        )
+      ).toEqual({ request: 'make review 2 rounds', workflow: 'Fix bugs' })
+    })
+
+    it('should read a request for a new workflow, with no workflow named', () => {
+      expect(parseBuild(buildRequest(['Request: Developer fixes bugs']))).toEqual({
+        request: 'Developer fixes bugs',
+        workflow: null
+      })
+    })
+
+    it.each([
+      ['no marker', 'Request: make review 2 rounds'],
+      ['no request line', buildRequest(['Workflow: Fix bugs.'])],
+      ['a brief', brief()]
+    ])('should not take a message with %s', (_, text) => {
+      expect(parseBuild(text)).toBeNull()
+    })
+  })
+
   describe('a brief', () => {
     it('should read the task, its workflow and its steps', () => {
       expect(parseBrief(brief())).toEqual({
         ref: 'acme/api#7',
         title: 'Fix the login',
         workflow: 'Ship a feature',
-        steps: { issue: 'Issue picked', build: 'Build it' }
+        steps: { issue: 'Issue picked', build: 'Build it' },
+        test: false
       })
     })
 

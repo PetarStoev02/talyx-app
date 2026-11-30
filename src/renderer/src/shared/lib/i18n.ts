@@ -205,6 +205,8 @@ const en = {
   'chat.codeCopied': 'Code copied',
   'chat.copyFailed': 'Copying did not work. Select the code and copy it yourself.',
   'chat.workflowTask': 'Workflows task',
+  'chat.workflowTest': 'Workflows test · sample data',
+  'chat.workflowBuild': 'Build with Talyx',
   'chat.workflowShowBrief': 'Show brief',
   'chat.workflowHideBrief': 'Hide brief',
   'chat.workflowCopyBrief': 'Copy brief',

@@ -13,15 +13,30 @@
 // A status line is one line of fields after the task's ref:
 //   [run acme/api#7@mhq2x1c0] step=build round=2 pr=66
 //   [run task#mwat3hrn@mwat3hrn] step=done result="Provider B, for its price."
+// A test brief is a brief on sample data: the test header and its rules, then the brief as above,
+// for a test ref, whose status lines read the same:
+//   [Workflows test]
+//   This is a test on sample data. Do not push, …
+//   [Workflows brief]
+//   Start a Workflows task for test#0: "Login fails on Safari"
+//   [run test#0@k3p9x2] step=build round=1
+// The workflow builder asks Talyx to build or change a workflow:
+//   [Workflows build]
+//   Workflow: Fix bugs.
+//   Request: when an issue gets the bug label, Developer fixes it …
 
 import type { MessageItem } from './types'
 
 export const BRIEF_MARK = '[Workflows brief]'
+export const TEST_MARK = '[Workflows test]'
+export const BUILD_MARK = '[Workflows build]'
 
 const TASK_LINE = /^Start a Workflows task for (\S+): (.*)$/
 const WORKFLOW_LINE = /^Workflow: (.+?)\.(?: |$)/
 const STOP_LINE = /^Stop (?:working on )?the Workflows task (\S+?)(?: now)?\.(?:\s|$)/
 const STEP_LINE = /^\d+\. \[([^\]\s]+)\] (.+?) \(/
+const REQUEST_LINE = /^Request: (.+)$/
+const TEST_REF = /^test#\d+$/
 // The line is a status line only when nothing but fields follows the ref (quoted values may hold
 // spaces); a code span around the whole line, as some bots write it, is allowed.
 const STATUS_LINE = /^`?\[run ([^\]\s]+)\] ((?:\s*\w+=(?:"[^"]*"|[^\s"`]+))+)\s*`?$/
@@ -37,6 +52,14 @@ export interface WorkflowBrief {
   workflow: string | null
   /** Step titles by step id, to name the step a status line reports. */
   steps: Record<string, string>
+  /** A test on sample data (the test header came first): nothing real is written. */
+  test: boolean
+}
+
+/** What the workflow builder asks Talyx: the user's request and the workflow it changes. */
+export interface WorkflowBuild {
+  request: string
+  workflow: string | null
 }
 
 export interface WorkflowStatus {
@@ -51,9 +74,14 @@ export interface WorkflowStatus {
 
 export type ReplyPart = { kind: 'text'; text: string } | { kind: 'status'; status: WorkflowStatus }
 
-/** The brief a message is, or null when it does not open with the marker and the task line. */
+/**
+ * The brief a message is, or null when it does not open with the marker and the task line; a test
+ * brief opens with the test header and has the brief after it.
+ */
 export function parseBrief(text: string): WorkflowBrief | null {
-  const lines = text.split('\n').map((line) => line.trim())
+  const all = text.split('\n').map((line) => line.trim())
+  const test = all[0] === TEST_MARK
+  const lines = test ? all.slice(all.indexOf(BRIEF_MARK)) : all
   if (lines[0] !== BRIEF_MARK) return null
   const [, ref, title] = TASK_LINE.exec(lines[1] ?? '') ?? []
   if (ref === undefined || title === undefined) return null
@@ -63,7 +91,22 @@ export function parseBrief(text: string): WorkflowBrief | null {
     const [, id, stepTitle] = STEP_LINE.exec(line) ?? []
     if (id !== undefined && stepTitle !== undefined) steps[id] = stepTitle
   }
-  return { ref, title: briefTitle(title), workflow: workflow?.[1] ?? null, steps }
+  return { ref, title: briefTitle(title), workflow: workflow?.[1] ?? null, steps, test }
+}
+
+/** The builder's request a message is, or null when it does not open with the marker. */
+export function parseBuild(text: string): WorkflowBuild | null {
+  const lines = text.split('\n').map((line) => line.trim())
+  if (lines[0] !== BUILD_MARK) return null
+  const request = lines.map((line) => REQUEST_LINE.exec(line)?.[1]).find(Boolean)
+  if (request === undefined) return null
+  const workflow = lines.map((line) => WORKFLOW_LINE.exec(line)?.[1]).find(Boolean)
+  return { request, workflow: workflow ?? null }
+}
+
+/** Whether a task's ref names a test run on sample data (`test#0`), not a real task. */
+export function isTestRef(ref: string): boolean {
+  return TEST_REF.test(ref)
 }
 
 /** The ref of the task a Workflows stop message names, or null when the text is not one. */
@@ -133,12 +176,16 @@ export function splitReply(text: string): ReplyPart[] {
  * Whether a reply only reports a Workflows task moving along (a step of its workflow): the
  * Workflows page shows that, so the chat leaves it out. A reply that ends a task or waits on you
  * (ready, needs-you, merged, done, stopped) still shows, as does any reply without a status line.
+ * A test run's lines never wait on you (the builder reads them), so they are progress whatever
+ * their step.
  */
 export function isProgressReport(text: string): boolean {
   const statuses = splitReply(text).flatMap((part) => (part.kind === 'status' ? [part.status] : []))
   return (
     statuses.length > 0 &&
-    statuses.every((status) => !FIXED_STEPS.some((step) => step === status.fields.step))
+    statuses.every(
+      (status) => isTestRef(status.ref) || !FIXED_STEPS.some((step) => step === status.fields.step)
+    )
   )
 }
 

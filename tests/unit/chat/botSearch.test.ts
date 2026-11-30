@@ -123,7 +123,7 @@ describe("searching a bot's messages", () => {
     expect(hit).toMatchObject({ text: 'Upside: a bigger budget.', match: { start: 0, end: 16 } })
   })
 
-  it('should leave out what the chat does not show: text between tool calls, a hidden brief', () => {
+  it('should leave out what the chat does not show: text between tool calls, hidden briefs', () => {
     const tool: ChatItem = {
       kind: 'tool',
       id: 't1',
@@ -139,7 +139,8 @@ describe("searching a bot's messages", () => {
       replied('b1', 'Checking the budget file first.'),
       tool,
       replied('b2', 'The budget is fine.'),
-      said('u2', '[Workflows brief]\nStart a Workflows task for t-1: budget review')
+      said('u2', '[Workflows brief]\nStart a Workflows task for t-1: budget review'),
+      said('u3', '[Workflows build]\nRequest: a budget review workflow')
     ]
     expect(
       botHits({ manager, profile: BOT, chat: turn, rooms: [] }, 'budget').map(

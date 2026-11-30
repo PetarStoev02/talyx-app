@@ -6,7 +6,7 @@ import { botTitle } from '@features/bots/roster'
 import { useRoster } from '@features/bots/store'
 import { useChat } from '@features/chat/store'
 import type { ChatActions } from '@features/chat/chat'
-import type { ModuleChat } from '@contract/moduleHost'
+import type { ModuleChat, ModuleReply } from '@contract/moduleHost'
 import { provideModuleChat } from '@features/modules/host'
 import { problemText } from '@shared/lib/problem'
 import type { Problem } from '@shared/lib/problem'
@@ -31,7 +31,7 @@ export function useModuleChat(chat: ChatActions | null): void {
   }, [chat])
 }
 
-export function moduleChat(actions: () => ChatActions | null): ModuleChat {
+export function moduleChat(actions: () => ChatActions | null): Required<ModuleChat> {
   const connected = (): ChatActions => {
     const chat = actions()
     if (!chat) throw new ModuleChatError('Talyx is not connected to its engine yet.')
@@ -58,8 +58,29 @@ export function moduleChat(actions: () => ChatActions | null): ModuleChat {
       const chat = connected()
       knownBot(bot)
       return chat.recent(bot, Math.min(Math.max(1, Math.floor(limit)), MAX_REPLIES))
+    },
+    watch: (bot, onUpdate) => {
+      knownBot(bot)
+      // Keyed by the reply's id too, so a new reply that starts like the last one still counts.
+      let last = JSON.stringify(newestReply(bot))
+      return useChat.subscribe(() => {
+        const newest = newestReply(bot)
+        const seen = JSON.stringify(newest)
+        if (seen === last || !newest) return
+        last = seen
+        const { text, streaming, error } = newest
+        onUpdate({ text, streaming, error })
+      })
     }
   }
+}
+
+/** The bot's own newest reply in its chat as Talyx holds it, or null before it has one. */
+function newestReply(bot: string): (ModuleReply & { id: string }) | null {
+  const items = useChat.getState().chats[bot]?.transcript?.items ?? []
+  const reply = items.findLast((item) => item.kind === 'bot' && item.sender === null)
+  if (reply?.kind !== 'bot') return null
+  return { id: reply.id, text: reply.text, streaming: reply.streaming, error: reply.error }
 }
 
 /**
