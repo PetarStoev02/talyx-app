@@ -1,6 +1,7 @@
 // What the Workflows module writes into chats, read back so the chat can leave it to the Workflows
 // page: its briefs, test briefs, builder requests and stops, and the bots' status lines. The
-// grammar lives here only.
+// grammar lives here, on the openings, waiting steps and test refs of
+// `src/renderer/src/shared/lib/workflowMarks.ts`, which the roster reads too.
 //
 // A brief opens with the marker line, then names the task and its workflow:
 //   [Workflows brief]
@@ -26,16 +27,19 @@
 //   Workflow: Fix bugs.
 //   Request: when an issue gets the bug label, Developer fixes it …
 
-import { BRIEF_MARK, BUILD_MARK, TEST_MARK } from '@shared/lib/workflowMarks'
+import {
+  BRIEF_MARK,
+  BUILD_MARK,
+  TEST_MARK,
+  WAITING_STEPS,
+  isTestRef
+} from '@shared/lib/workflowMarks'
 import type { MessageItem } from './types'
-
-export { BRIEF_MARK, BUILD_MARK, TEST_MARK }
 
 const TASK_LINE = /^Start a Workflows task for (\S+): (.*)$/
 const WORKFLOW_LINE = /^Workflow: (.+?)\.(?: |$)/
 const STOP_LINE = /^Stop (?:working on )?the Workflows task (\S+?)(?: now)?\.(?:\s|$)/
 const STEP_LINE = /^\d+\. \[([^\]\s]+)\] (.+?) \(/
-const TEST_REF = /^test#\d+$/
 // The line is a status line only when nothing but fields follows the ref (quoted values may hold
 // spaces); a code span around the whole line, as some bots write it, is allowed.
 const STATUS_LINE = /^`?\[run ([^\]\s]+)\] ((?:\s*\w+=(?:"[^"]*"|[^\s"`]+))+)\s*`?$/
@@ -78,11 +82,6 @@ export function parseBrief(text: string): WorkflowBrief | null {
     if (id !== undefined && stepTitle !== undefined) steps[id] = stepTitle
   }
   return { ref, title: briefTitle(title), workflow: workflow?.[1] ?? null, steps }
-}
-
-/** Whether a task's ref names a test run on sample data (`test#0`), not a real task. */
-export function isTestRef(ref: string): boolean {
-  return TEST_REF.test(ref)
 }
 
 /** The ref of the task a Workflows stop message names, or null when the text is not one. */
@@ -147,10 +146,6 @@ export function splitReply(text: string): ReplyPart[] {
   flush()
   return parts.length > 0 ? parts : [{ kind: 'text', text }]
 }
-
-// The steps that wait on you: a question (needs-you) and an approval (ready to merge). The chat
-// keeps a reply holding one; every other Workflows line is the Workflows page's to show.
-const WAITING_STEPS: readonly string[] = ['needs-you', 'ready']
 
 /**
  * Whether a reply only reports on Workflows tasks: it has status lines, and none waits on you.

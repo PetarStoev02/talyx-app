@@ -244,6 +244,12 @@ describe('roster polls', () => {
     ['a Workflows brief', '[Workflows brief] Start a Workflows task for acme/api#7: Fi...', false],
     ['a status line', '[run acme/api#7@m1] step=done result="Fixed"', false],
     ['a question a task has for you', '[run acme/api#7@m1] step=needs-you reason="Whic...', true],
+    [
+      'a status line another bot delivered',
+      'Message from 🤖 Developer (@developer): [run acme/api#7@m1] step=done',
+      false
+    ],
+    ['a test run waiting on you', '[run test#0@k3p9x2] step=needs-you reason="Which..."', false],
     ['a reply of its own', 'Here is the summary you asked for.', true]
   ])('should mark a bot unread for %s: %s', (_why, preview, unread) => {
     const { snapshot } = useRoster.getState()

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { BRIEF_MARK, BUILD_MARK, TEST_MARK, isTestRef } from '@shared/lib/workflowMarks'
 import {
-  BRIEF_MARK,
-  BUILD_MARK,
-  TEST_MARK,
   briefsByRef,
-  isTestRef,
   isWorkflowMessage,
   isWorkflowReport,
   parseBrief,

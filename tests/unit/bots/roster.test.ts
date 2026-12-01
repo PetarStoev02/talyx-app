@@ -174,7 +174,12 @@ describe('roster previews', () => {
     ['a test brief', '[Workflows test] This is a test run on sample data, so no...'],
     ['a builder request', '[Workflows build] Request: make review 2 rounds'],
     ['a stop', 'Stop the Workflows task acme/api#7 now. Stop its thread.'],
-    ['a status line in a code span', '`[run acme/api#7@m1] step=build round=1`']
+    ['a status line in a code span', '`[run acme/api#7@m1] step=build round=1`'],
+    [
+      'a status line another bot delivered',
+      'Message from 🤖 Developer (@developer): [run acme/api#7@m1] step=done'
+    ],
+    ['a test run waiting on you', '[run test#0@k3p9x2] step=needs-you reason="Which branch?"']
   ])("should show the bot's description, not %s, which the Workflows page shows", (_, preview) => {
     const traffic = { ...bot('a', { description: 'Analyst' }), last_session: { preview } }
     expect(botPreview(traffic, english, manager)).toBe('Analyst')

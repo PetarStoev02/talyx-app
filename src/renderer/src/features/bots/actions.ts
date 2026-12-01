@@ -6,7 +6,6 @@ import {
   saveRoomFolders,
   saveRoomPins
 } from './data'
-import { isWorkflowPreview } from '@shared/lib/workflowMarks'
 import type { RosterStore } from './data'
 import { deleteRows, hideRows, moveRows, pinRows } from './bulk'
 import {
@@ -15,13 +14,13 @@ import {
   itemFolder,
   itemKey,
   itemRef,
+  isWorkflowTraffic,
   orderKey,
   pinnedBots,
   placeFolder,
   placeKey,
   problemOf,
   rowOf,
-  sessionPreview,
   RosterError
 } from './roster'
 import type { RosterProblem } from './roster'
@@ -104,7 +103,7 @@ export function applySnapshot(next: RosterSnapshot): void {
     const before = state.seen[bot.name]
     seen[bot.name] = active
     // Workflows traffic is the Workflows page's to show, so it marks nothing unread.
-    const workflow = isWorkflowPreview(sessionPreview(bot) ?? '')
+    const workflow = isWorkflowTraffic(bot)
     if (before !== undefined && active > before && !workflow)
       unread[bot.name] = !(selection?.kind === 'bot' && selection.id === bot.name)
   }
