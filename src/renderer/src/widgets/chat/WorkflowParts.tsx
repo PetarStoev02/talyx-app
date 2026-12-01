@@ -1,13 +1,7 @@
-import { useState } from 'react'
-import { Check, ChevronRight, Copy } from 'lucide-react'
-import { toast } from 'sonner'
-import { useFlash } from '@shared/hooks/useFlash'
 import { useLanguage, type TranslationKey } from '@shared/lib/i18n'
 import { summarizeStatus } from '@features/chat/workflowLines'
 import type { FixedStep, WorkflowBrief, WorkflowStatus } from '@features/chat/workflowLines'
 import { cn } from '@shared/lib/utils'
-
-const COPIED_MS = 1500
 
 const STEP_KEYS: Record<FixedStep, TranslationKey> = {
   ready: 'chat.workflowStep.ready',
@@ -23,67 +17,6 @@ const STEP_TONES: Partial<Record<FixedStep, string>> = {
   merged: 'bg-success',
   ready: 'bg-success',
   'needs-you': 'bg-warning'
-}
-
-/**
- * A Workflows brief, sent to Talyx by the module, as a compact card in place of its long text: the
- * task and its workflow, with the full brief a press away and a copy of it.
- */
-export function WorkflowBriefCard({
-  brief,
-  text
-}: {
-  brief: WorkflowBrief
-  text: string
-}): React.JSX.Element {
-  const t = useLanguage((s) => s.t)
-  const [open, setOpen] = useState(false)
-  const copy = useCopy(text, 'chat.workflowCopyFailed')
-  return (
-    <div className="ml-auto flex w-full max-w-[80%] flex-col gap-2 rounded-3xl bg-secondary px-4 py-3">
-      <p className="text-sm text-muted-foreground">
-        {t('chat.workflowTask')}
-        {brief.workflow && ` · ${brief.workflow}`}
-      </p>
-      <p dir="auto" className="text-base font-medium wrap-anywhere">
-        {brief.title}
-      </p>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronRight
-            size={16}
-            aria-hidden="true"
-            className={cn(
-              'transition-transform motion-reduce:transition-none',
-              open && 'rotate-90'
-            )}
-          />
-          {t(open ? 'chat.workflowHideBrief' : 'chat.workflowShowBrief')}
-        </button>
-        <button
-          type="button"
-          aria-label={t('chat.workflowCopyBrief')}
-          onClick={copy.copy}
-          className="ms-auto inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
-        >
-          {copy.copied ? <Check size={16} /> : <Copy size={16} />}
-        </button>
-        <span className="sr-only" role="status">
-          {copy.copied && t('chat.workflowBriefCopied')}
-        </span>
-      </div>
-      {open && (
-        <p dir="auto" className="text-sm whitespace-pre-wrap wrap-anywhere">
-          {text}
-        </p>
-      )}
-    </div>
-  )
 }
 
 /**
@@ -128,14 +61,4 @@ export function WorkflowStatusRow({
       </code>
     </details>
   )
-}
-
-/** Copies `text`, saying so for a moment; a refused copy says how to do it by hand. */
-function useCopy(text: string, failed: TranslationKey): { copy: () => void; copied: boolean } {
-  const t = useLanguage((s) => s.t)
-  const [copied, showCopied] = useFlash(COPIED_MS)
-  const copy = (): void => {
-    navigator.clipboard.writeText(text).then(showCopied, () => toast.error(t(failed)))
-  }
-  return { copy, copied }
 }

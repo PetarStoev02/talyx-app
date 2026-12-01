@@ -14,6 +14,7 @@ import type {
   Selection
 } from './types'
 import { deliveryPreview, namedText } from '@shared/lib/delivery'
+import { isWorkflowPreview } from '@shared/lib/workflowMarks'
 import type { ManagerName } from '@shared/lib/delivery'
 
 export const FOLDERS_KEY = 'talyx-folders'
@@ -95,17 +96,34 @@ export function botPreview(
   t: (key: TranslationKey) => string,
   manager: ManagerName
 ): string {
-  const preview = bot.canonical_session?.preview?.trim() || bot.last_session?.preview?.trim()
+  const preview = sessionPreview(bot)
   if (preview === EMPTY_REPLY_PREVIEW) return t('roster.previewNoReply')
   if (preview && FAILED_TURN_PREVIEWS.some((opening) => preview.startsWith(opening)))
     return t('roster.previewFailed')
-  // A message another bot delivered shows as its words, as the chat shows it, without the
-  // engine's wrapper around them.
-  const delivered = preview ? deliveryPreview(preview) : null
   // Bots address Talyx by the engine's handle for it, which is the engine's own name.
-  const words = delivered ?? preview
-  const shown = words ? namedText(words, manager) : words
+  const words = preview && previewWords(preview)
+  const shown = words && !isWorkflowTraffic(bot) ? namedText(words, manager) : null
   return shown || bot.meta.description || bot.description || ''
+}
+
+/**
+ * Whether the bot's newest message is Workflows traffic, also when another bot delivered it: the
+ * Workflows page shows it, so the roster shows neither it nor an unread mark for it.
+ */
+export function isWorkflowTraffic(bot: Bot): boolean {
+  const preview = sessionPreview(bot)
+  return preview !== null && isWorkflowPreview(previewWords(preview))
+}
+
+// A message another bot delivered reads as its words, as the chat shows it, without the engine's
+// wrapper around them.
+function previewWords(preview: string): string {
+  return deliveryPreview(preview) ?? preview
+}
+
+/** The newest message of the bot's chat as the engine previews it, or null before it has one. */
+export function sessionPreview(bot: Bot): string | null {
+  return bot.canonical_session?.preview?.trim() || bot.last_session?.preview?.trim() || null
 }
 
 /** The bot's chat: the profile's canonical session, at the tip of its compression lineage. */

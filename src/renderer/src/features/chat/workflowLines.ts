@@ -1,5 +1,7 @@
-// What the Workflows module writes into chats, read back so the chat can show it compactly: the
-// brief it sends Talyx, and the status lines the bots post for a task. The grammar lives here only.
+// What the Workflows module writes into chats, read back so the chat can leave it to the Workflows
+// page: its briefs, test briefs, builder requests and stops, and the bots' status lines. The
+// grammar lives here, on the openings, waiting steps and test refs of
+// `src/renderer/src/shared/lib/workflowMarks.ts`, which the roster reads too.
 //
 // A brief opens with the marker line, then names the task and its workflow:
 //   [Workflows brief]
@@ -13,10 +15,26 @@
 // A status line is one line of fields after the task's ref:
 //   [run acme/api#7@mhq2x1c0] step=build round=2 pr=66
 //   [run task#mwat3hrn@mwat3hrn] step=done result="Provider B, for its price."
+// A test brief is a brief on sample data: the test header and its rules, then the brief as above,
+// for a test ref, whose status lines read the same:
+//   [Workflows test]
+//   This is a test on sample data. Do not push, …
+//   [Workflows brief]
+//   Start a Workflows task for test#0: "Login fails on Safari"
+//   [run test#0@k3p9x2] step=build round=1
+// The workflow builder asks Talyx to build or change a workflow:
+//   [Workflows build]
+//   Workflow: Fix bugs.
+//   Request: when an issue gets the bug label, Developer fixes it …
 
+import {
+  BRIEF_MARK,
+  BUILD_MARK,
+  TEST_MARK,
+  WAITING_STEPS,
+  isTestRef
+} from '@shared/lib/workflowMarks'
 import type { MessageItem } from './types'
-
-export const BRIEF_MARK = '[Workflows brief]'
 
 const TASK_LINE = /^Start a Workflows task for (\S+): (.*)$/
 const WORKFLOW_LINE = /^Workflow: (.+?)\.(?: |$)/
@@ -130,31 +148,58 @@ export function splitReply(text: string): ReplyPart[] {
 }
 
 /**
- * Whether a reply only reports a Workflows task moving along (a step of its workflow): the
- * Workflows page shows that, so the chat leaves it out. A reply that ends a task or waits on you
- * (ready, needs-you, merged, done, stopped) still shows, as does any reply without a status line.
+ * Whether a reply only reports on Workflows tasks: it has status lines, and none waits on you.
+ * A reply without a status line is the bot's own, and stays.
  */
-export function isProgressReport(text: string): boolean {
+export function isWorkflowReport(text: string): boolean {
   const statuses = splitReply(text).flatMap((part) => (part.kind === 'status' ? [part.status] : []))
   return (
     statuses.length > 0 &&
-    statuses.every((status) => !FIXED_STEPS.some((step) => step === status.fields.step))
+    statuses.every((status) => isTestRef(status.ref) || !WAITING_STEPS.includes(status.fields.step))
   )
 }
 
 /**
- * Whether the chat leaves this item out: a finished bot reply, or another bot's delivery, that only
- * reports progress. A reply that failed or was stopped still shows, so its error or stop mark is
- * never lost.
+ * Whether a message is one Workflows sent: a brief, a test brief, a builder request or a stop.
+ * Also read from a cut-off preview, so the openings alone count.
  */
-export function isQuietReply(item: MessageItem): boolean {
-  if (item.kind === 'delivery') return isProgressReport(item.text)
+export function isWorkflowMessage(text: string): boolean {
+  const start = text.trimStart()
   return (
-    item.kind === 'bot' &&
-    !item.streaming &&
-    item.error === null &&
-    !item.stopped &&
-    isProgressReport(item.text)
+    [BRIEF_MARK, TEST_MARK, BUILD_MARK].some((mark) => start.startsWith(mark)) ||
+    parseStop(text) !== null
+  )
+}
+
+/**
+ * The items of a chat the chat leaves out, as the Workflows page shows them: each turn a Workflows
+ * message opened, with every reply in it, and any reply or delivery that only reports on tasks.
+ * A reply that waits on you, failed, or was stopped still shows, so its question, error or stop
+ * mark is never lost.
+ */
+export function workflowItems(items: MessageItem[]): Set<MessageItem> {
+  const quiet = new Set<MessageItem>()
+  let workflowTurn = false
+  for (const item of items) {
+    if (item.kind === 'user' || item.kind === 'delivery') {
+      workflowTurn = isWorkflowMessage(item.text)
+      if (workflowTurn || (item.kind === 'delivery' && isWorkflowReport(item.text))) quiet.add(item)
+    } else if (item.kind === 'bot' && quietReply(item, workflowTurn)) quiet.add(item)
+  }
+  return quiet
+}
+
+function quietReply(item: Extract<MessageItem, { kind: 'bot' }>, workflowTurn: boolean): boolean {
+  if (item.error !== null || item.stopped || waitsOnYou(item.text)) return false
+  return workflowTurn || (!item.streaming && isWorkflowReport(item.text))
+}
+
+function waitsOnYou(text: string): boolean {
+  return splitReply(text).some(
+    (part) =>
+      part.kind === 'status' &&
+      !isTestRef(part.status.ref) &&
+      WAITING_STEPS.includes(part.status.fields.step)
   )
 }
 

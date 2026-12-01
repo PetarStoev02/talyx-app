@@ -14,6 +14,7 @@ import {
   itemFolder,
   itemKey,
   itemRef,
+  isWorkflowTraffic,
   orderKey,
   pinnedBots,
   placeFolder,
@@ -101,7 +102,9 @@ export function applySnapshot(next: RosterSnapshot): void {
     const active = bot.canonical_session?.last_active ?? 0
     const before = state.seen[bot.name]
     seen[bot.name] = active
-    if (before !== undefined && active > before)
+    // Workflows traffic is the Workflows page's to show, so it marks nothing unread.
+    const workflow = isWorkflowTraffic(bot)
+    if (before !== undefined && active > before && !workflow)
       unread[bot.name] = !(selection?.kind === 'bot' && selection.id === bot.name)
   }
   const roomSeen: Record<string, number> = {}
