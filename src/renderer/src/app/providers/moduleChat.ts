@@ -84,10 +84,12 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
 function replyToNewest(bot: string): ModuleReply | null {
   const transcript = useChat.getState().chats[bot]?.transcript
   const items = transcript?.items ?? []
-  const asked = items.findLastIndex((item) => item.kind === 'user')
-  const reply = items.findLast(
-    (item, index) => index > asked && item.kind === 'bot' && item.sender === null
-  )
+  // Not findLast: the website builds this file for ES2022.
+  const asked = items.map((item) => item.kind).lastIndexOf('user')
+  const reply = items
+    .slice(asked + 1)
+    .reverse()
+    .find((item) => item.kind === 'bot' && item.sender === null)
   if (reply?.kind !== 'bot') return null
   const streaming = reply.streaming || transcript?.running === true
   return { text: reply.text, streaming, error: reply.error }
