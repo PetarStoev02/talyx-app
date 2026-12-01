@@ -125,9 +125,9 @@ describe('a module page talking to the bots', () => {
       hold('default', [...earlier, asked('u1'), reply('r1', '**Intake** then **Build**')])
       stop()
       expect(seen).toEqual([
-        { text: '**Intake**', streaming: true, error: null },
-        { text: '**Intake** then **Build**', streaming: true, error: null },
-        { text: '**Intake** then **Build**', streaming: false, error: null }
+        { text: '**Intake**', streaming: true, error: null, stopped: false },
+        { text: '**Intake** then **Build**', streaming: true, error: null, stopped: false },
+        { text: '**Intake** then **Build**', streaming: false, error: null, stopped: false }
       ])
     })
 
@@ -145,7 +145,12 @@ describe('a module page talking to the bots', () => {
       hold('default', [...earlier, asked('u1'), reply('r1', 'Here is', true)], true)
       const onUpdate = vi.fn()
       chat.watch('default', onUpdate)()
-      expect(onUpdate).toHaveBeenCalledWith({ text: 'Here is', streaming: true, error: null })
+      expect(onUpdate).toHaveBeenCalledWith({
+        text: 'Here is',
+        streaming: true,
+        error: null,
+        stopped: false
+      })
     })
 
     it('should report the turn still streaming while it runs, past text before a tool call', () => {
@@ -157,10 +162,61 @@ describe('a module page talking to the bots', () => {
       hold('default', [asked('u1'), reply('r1', 'Let me look.'), reply('r2', 'Done.')])
       stop()
       expect(seen).toEqual([
-        { text: 'Let me look.', streaming: true, error: null },
-        { text: 'Done.', streaming: true, error: null },
-        { text: 'Done.', streaming: false, error: null }
+        { text: 'Let me look.', streaming: true, error: null, stopped: false },
+        { text: 'Done.', streaming: true, error: null, stopped: false },
+        { text: 'Done.', streaming: false, error: null, stopped: false }
       ])
+    })
+
+    it('should report only the turn that answers a message sent while the bot was busy', async () => {
+      const busy = [...earlier, asked('u1', 'still going'), reply('r1', 'Working', true)]
+      hold('default', busy, true)
+      await chat.send('default', 'Build a workflow')
+      const queued = [...busy, asked('u2')]
+      hold('default', queued, true)
+      const seen: unknown[] = []
+      const stop = chat.watch('default', (update) => seen.push(update))
+      // The busy turn's last words land after the message waiting behind it.
+      hold('default', [...queued, reply('r2', 'Working, done.', true)], true)
+      const ended = [...queued, reply('r2', 'Working, done.')]
+      hold('default', ended)
+      hold('default', [...ended, reply('r3', '**Intake**', true)], true)
+      hold('default', [...ended, reply('r3', '**Intake** then **Build**')])
+      stop()
+      expect(seen).toEqual([
+        { text: '**Intake**', streaming: true, error: null, stopped: false },
+        { text: '**Intake** then **Build**', streaming: false, error: null, stopped: false }
+      ])
+    })
+
+    it('should end the watch of a turn that ended with no words, saying so', async () => {
+      await chat.send('default', 'Build a workflow')
+      hold('default', [asked('u1')], true)
+      const onUpdate = vi.fn()
+      const stop = chat.watch('default', onUpdate)
+      hold('default', [asked('u1')])
+      stop()
+      expect(onUpdate).toHaveBeenCalledExactlyOnceWith({
+        text: '',
+        streaming: false,
+        error: 'The bot ended its turn without a reply.',
+        stopped: false
+      })
+    })
+
+    it('should say a reply was stopped before it finished', async () => {
+      await chat.send('default', 'Build a workflow')
+      const onUpdate = vi.fn()
+      const stop = chat.watch('default', onUpdate)
+      hold('default', [asked('u1'), reply('r1', 'Half')], true)
+      hold('default', [asked('u1'), { ...reply('r1', 'Half'), stopped: true }])
+      stop()
+      expect(onUpdate).toHaveBeenLastCalledWith({
+        text: 'Half',
+        streaming: false,
+        error: null,
+        stopped: true
+      })
     })
 
     it("should leave out other bots' chats and room members' replies", () => {

@@ -19,6 +19,7 @@ export class ModuleChatError extends Error {
 const MAX_TEXT = 20_000
 const DEFAULT_REPLIES = 40
 const MAX_REPLIES = 200
+const NO_REPLY = 'The bot ended its turn without a reply.'
 
 // The app's chat right now; the module chat reads it on every call, so a reconnect needs no new host.
 let current: ChatActions | null = null
@@ -37,6 +38,10 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
     if (!chat) throw new ModuleChatError('Talyx is not connected to its engine yet.')
     return chat
   }
+  const turns = turnCounter()
+  // Per bot, how many turns had started when the page's last message to it went: the turn that
+  // answers it is the next to start, also when it waited behind a turn under way.
+  const sent = new Map<string, number>()
   return {
     bots: () =>
       useRoster.getState().snapshot.bots.map((bot) => ({
@@ -51,8 +56,10 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
       knownBot(bot)
       if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT)
         throw new ModuleChatError(`A message is 1 to ${MAX_TEXT} characters.`)
+      const before = turns.of(bot).started
       const problem = await sendToBot(chat, bot, text)
       if (problem) throw new ModuleChatError(problemText(useLanguage.getState().t, problem))
+      sent.set(bot, before)
     },
     replies: async (bot, limit = DEFAULT_REPLIES) => {
       const chat = connected()
@@ -61,9 +68,12 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
     },
     watch: (bot, onUpdate) => {
       knownBot(bot)
+      // One watch follows one send; a watch with no send of its own follows the newest message.
+      const after = sent.get(bot) ?? null
+      sent.delete(bot)
       let last = ''
       const report = (): void => {
-        const reply = replyToNewest(bot)
+        const reply = after === null ? replyToNewest(bot) : replyToSent(bot, turns.of(bot), after)
         // By what it says, not its id: a reload gives the same reply a new id.
         const seen = JSON.stringify(reply)
         if (!reply || seen === last) return
@@ -74,6 +84,43 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
       return useChat.subscribe(report)
     }
   }
+}
+
+// How many turns each bot's chat started and ended while Talyx watched it.
+interface TurnCount {
+  started: number
+  ended: number
+  running: boolean
+}
+
+// Counted on every change of the chats, so a turn that starts and ends between a send and its
+// watch still counts. It lives as long as the module chat, which is the app's.
+function turnCounter(): { of: (bot: string) => TurnCount } {
+  const counts = new Map<string, TurnCount>()
+  const of = (bot: string): TurnCount => {
+    const running = useChat.getState().chats[bot]?.transcript?.running === true
+    const was = counts.get(bot) ?? { started: 0, ended: 0, running: false }
+    if (running === was.running) return was
+    const now = running
+      ? { ...was, started: was.started + 1, running }
+      : { ...was, ended: was.ended + 1, running }
+    counts.set(bot, now)
+    return now
+  }
+  useChat.subscribe((state) => Object.keys(state.chats).forEach(of))
+  return { of }
+}
+
+/**
+ * The reply to the message sent after `after` turns had started: nothing until the turn that
+ * answers it starts, so the end of a turn it waited behind is never taken for it. A turn that
+ * ended with no words says so, so a page waits no longer.
+ */
+function replyToSent(bot: string, count: TurnCount, after: number): ModuleReply | null {
+  if (count.started <= after) return null
+  const reply = replyToNewest(bot)
+  if (count.ended <= after || reply?.text.trim() || reply?.error || reply?.stopped) return reply
+  return { text: '', streaming: false, error: NO_REPLY, stopped: false }
 }
 
 /**
@@ -92,7 +139,7 @@ function replyToNewest(bot: string): ModuleReply | null {
     .find((item) => item.kind === 'bot' && item.sender === null)
   if (reply?.kind !== 'bot') return null
   const streaming = reply.streaming || transcript?.running === true
-  return { text: reply.text, streaming, error: reply.error }
+  return { text: reply.text, streaming, error: reply.error, stopped: reply.stopped }
 }
 
 /**

@@ -63,8 +63,10 @@ export interface ModuleAvatars {
 export interface ModuleReply {
   text: string
   streaming: boolean
-  /** Why the reply failed, or null. */
+  /** Why the reply failed, or null; also set when the turn ended with no words. */
   error: string | null
+  /** Whether the turn was stopped before it finished (the chat's Stop): `text` is what it had. */
+  stopped: boolean
 }
 
 /**
@@ -78,10 +80,13 @@ export interface ModuleChat {
   /** The bot's newest replies, oldest first. */
   replies: (bot: string, limit?: number) => Promise<string[]>
   /**
-   * Follows the bot's reply to the newest message in its chat: `onUpdate` gets it now if it has
-   * begun, then each time it changes, while it streams and until its turn ends. Call it once
-   * `send` resolved, so the newest message is the one sent. Returns the function that stops
-   * watching. Older Talyx has none, so a page reads `replies` once the reply landed.
+   * Follows the bot's reply to the message `send` just sent: `onUpdate` gets it now if it has
+   * begun, then each time it changes, while it streams and until its turn ends. A message sent
+   * while the bot was busy waits behind that turn, and nothing that turn says is reported for it.
+   * A turn that ends with no words ends with `{ text: '', streaming: false, error }`. Call it once
+   * per `send`, after it resolved; called with no send, it follows the reply to the newest message
+   * in the chat. Returns the function that stops watching. Older Talyx has none, so a page reads
+   * `replies` once the reply landed.
    */
   watch?: (bot: string, onUpdate: (reply: ModuleReply) => void) => () => void
 }
