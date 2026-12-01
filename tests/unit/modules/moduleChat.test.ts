@@ -189,6 +189,25 @@ describe('a module page talking to the bots', () => {
       ])
     })
 
+    it('should report only the answering turn when opening the chat found the bot busy', async () => {
+      const busy = [...earlier, asked('u1', 'a task'), reply('r1', 'Working', true)]
+      open.mockImplementation(async () => hold('t3-tots', busy, true))
+      await chat.send('t3-tots', 'Build a workflow')
+      const queued = [...busy, asked('u2')]
+      hold('t3-tots', queued, true)
+      const seen: unknown[] = []
+      const stop = chat.watch('t3-tots', (update) => seen.push(update))
+      const ended = [...queued, reply('r2', 'Working, done.')]
+      hold('t3-tots', ended)
+      hold('t3-tots', [...ended, reply('r3', 'Planned', true)], true)
+      hold('t3-tots', [...ended, reply('r3', 'Planned.')])
+      stop()
+      expect(seen).toEqual([
+        { text: 'Planned', streaming: true, error: null, stopped: false },
+        { text: 'Planned.', streaming: false, error: null, stopped: false }
+      ])
+    })
+
     it('should end the watch of a turn that ended with no words, saying so', async () => {
       await chat.send('default', 'Build a workflow')
       hold('default', [asked('u1')], true)

@@ -23,6 +23,8 @@ const NO_REPLY = 'The bot ended its turn without a reply.'
 
 // The app's chat right now; the module chat reads it on every call, so a reconnect needs no new host.
 let current: ChatActions | null = null
+// One count for the app: a second module chat (React's dev double effect) adds no listener.
+let turns: ReturnType<typeof turnCounter> | null = null
 
 /** Gives module pages the bots' chats, on whichever chat the app has now. */
 export function useModuleChat(chat: ChatActions | null): void {
@@ -38,7 +40,7 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
     if (!chat) throw new ModuleChatError('Talyx is not connected to its engine yet.')
     return chat
   }
-  const turns = turnCounter()
+  const count = (turns ??= turnCounter())
   // Per bot, how many turns had started when the page's last message to it went: the turn that
   // answers it is the next to start, also when it waited behind a turn under way.
   const sent = new Map<string, number>()
@@ -56,7 +58,10 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
       knownBot(bot)
       if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT)
         throw new ModuleChatError(`A message is 1 to ${MAX_TEXT} characters.`)
-      const before = turns.of(bot).started
+      // Opened first: opening a busy bot's chat starts counting the turn under way, which must
+      // not pass for the turn that answers this message.
+      await openChat(chat, bot)
+      const before = count.of(bot).started
       const problem = await sendToBot(chat, bot, text)
       if (problem) throw new ModuleChatError(problemText(useLanguage.getState().t, problem))
       sent.set(bot, before)
@@ -68,12 +73,13 @@ export function moduleChat(actions: () => ChatActions | null): Required<ModuleCh
     },
     watch: (bot, onUpdate) => {
       knownBot(bot)
-      // One watch follows one send; a watch with no send of its own follows the newest message.
+      // One watch follows one send; a watch with no send of its own follows the newest message. A
+      // send no watch took is followed by the next watch on that bot.
       const after = sent.get(bot) ?? null
       sent.delete(bot)
       let last = ''
       const report = (): void => {
-        const reply = after === null ? replyToNewest(bot) : replyToSent(bot, turns.of(bot), after)
+        const reply = after === null ? replyToNewest(bot) : replyToSent(bot, count.of(bot), after)
         // By what it says, not its id: a reload gives the same reply a new id.
         const seen = JSON.stringify(reply)
         if (!reply || seen === last) return
@@ -116,6 +122,9 @@ function turnCounter(): { of: (bot: string) => TurnCount } {
  * answers it starts, so the end of a turn it waited behind is never taken for it. A turn that
  * ended with no words says so, so a page waits no longer.
  */
+// ponytail: a turn under way when the message went can leave its last words after the message;
+// while the answering turn streams, or when it ends with no words of its own, those words show.
+// Marking where each turn's items begin would close it, if a page ever reads a wrong answer.
 function replyToSent(bot: string, count: TurnCount, after: number): ModuleReply | null {
   if (count.started <= after) return null
   const reply = replyToNewest(bot)
@@ -151,10 +160,14 @@ export async function sendToBot(
   bot: string,
   text: string
 ): Promise<Problem | null> {
-  // As the chat page does: find the bot's chat first, so the send goes there, not a new one.
-  if (!useChat.getState().chats[bot]?.sessionId) await chat.open(bot, null)
+  await openChat(chat, bot)
   if (await chat.send(bot, { text, images: [], whenBusy: 'queue', replaces: null })) return null
   return useChat.getState().chats[bot]?.error ?? { key: 'chat.errorSend', detail: null }
+}
+
+// As the chat page does: find the bot's chat first, so a send goes there, not to a new one.
+async function openChat(chat: ChatActions, bot: string): Promise<void> {
+  if (!useChat.getState().chats[bot]?.sessionId) await chat.open(bot, null)
 }
 
 function knownBot(bot: unknown): void {
