@@ -264,3 +264,19 @@ body {
     @apply border-border outline-ring/50;
   }
 }
+
+/* The download field's bots drift up and down, each on its own beat. */
+@media (prefers-reduced-motion: no-preference) {
+  .bob {
+    animation: bob 4s ease-in-out infinite;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}

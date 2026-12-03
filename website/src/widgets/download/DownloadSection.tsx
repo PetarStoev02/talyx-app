@@ -1,106 +1,127 @@
+import { useRef, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { APP_VERSION, ASSETS, DOWNLOADS } from '../../shared/data/release'
-import { MIN_MACOS } from '../../shared/data/offer'
-import { GUTTER, STEP, stagger } from '../../shared/ui/page'
+import type { BlockShape, BlockState } from '@contract/moduleHost'
+import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
+import { useTurnToCursor } from '@renderer/shared/hooks/useTurnToCursor'
+import { ASSETS, DOWNLOADS } from '../../shared/data/release'
+import { GUTTER, STEP, Wallpaper } from '../../shared/ui/page'
 
 type Asset = keyof typeof ASSETS
-
-const PLATFORMS: { name: string; main: [Asset, string]; other: [Asset, string] }[] = [
-  {
-    name: `${MIN_MACOS} or newer`,
-    main: ['appleSilicon', 'Download for Apple Silicon'],
-    other: ['intel', 'Download for Intel']
-  },
-  {
-    name: 'Linux x64',
-    main: ['appImage', 'Download the AppImage'],
-    other: ['deb', 'Download the deb']
-  }
-]
-
-const REQUIREMENTS = [
-  { need: 'A computer', detail: `A Mac with ${MIN_MACOS} or newer, or Linux x64.` },
-  { need: 'The engine', detail: 'First-run setup installs it, for your user only.' },
-  { need: 'A model', detail: 'An API key or a sign-in with your provider account.' }
-]
 
 /** Every link here is a real file; the click listener reads which one from `data-asset`. */
 function downloadProps(asset: Asset) {
   return { href: DOWNLOADS[asset], 'data-cta': 'download', 'data-asset': ASSETS[asset] }
 }
 
-/** The close, in inverted colours: what you need, then the file for your computer. */
+interface Resident {
+  shape: BlockShape | 'talyx'
+  hue: number
+  size: number
+  /** Where it stands in the field, in percent of the field's width and height. */
+  x: number
+  y: number
+}
+
+// A roster scattered over the field, Talyx in the middle. Hues index the app's block hues.
+const RESIDENTS: Resident[] = [
+  { shape: 'talyx', hue: 0, size: 112, x: 50, y: 42 },
+  { shape: 'cube', hue: 7, size: 64, x: 8, y: 30 },
+  { shape: 'tall', hue: 1, size: 72, x: 19, y: 62 },
+  { shape: 'slab', hue: 4, size: 56, x: 31, y: 24 },
+  { shape: 'stair', hue: 9, size: 64, x: 36, y: 70 },
+  { shape: 'twin', hue: 11, size: 60, x: 63, y: 74 },
+  { shape: 'tower', hue: 2, size: 72, x: 68, y: 22 },
+  { shape: 'cube', hue: 5, size: 56, x: 80, y: 56 },
+  { shape: 'tall', hue: 8, size: 60, x: 91, y: 26 },
+  { shape: 'slab', hue: 0, size: 52, x: 93, y: 78 },
+  { shape: 'twin', hue: 6, size: 48, x: 4, y: 82 }
+]
+
+/** What a bot does on each click: it starts working, then asks for you, then rests. */
+const NEXT_STATE: Record<BlockState, BlockState> = {
+  idle: 'working',
+  working: 'waiting',
+  waiting: 'idle',
+  offline: 'idle'
+}
+
+const HOP: Keyframe[] = [
+  { transform: 'translateY(0)' },
+  { transform: 'translateY(-28%)' },
+  { transform: 'translateY(0)' }
+]
+const HOP_MS = 420
+
+/** The close: a field of bots that watch the cursor, then the file for your computer. */
 export function DownloadSection() {
   return (
     <section
       id="download"
-      className={`flex min-h-[90svh] flex-col justify-between gap-20 bg-[var(--color-text-primary)] ${GUTTER} py-24 text-[var(--color-bg)] md:py-32`}
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden text-white"
     >
-      <h2
-        data-reveal
-        className="leading-[0.92] font-semibold tracking-[-0.045em]"
-        style={STEP.display}
-      >
-        <span className="block">Download</span>
-        <span className="block">Talyx.</span>
-      </h2>
+      <Wallpaper objectPosition="50% 70%" loading="lazy" />
+      <div className="absolute inset-0 -z-10 bg-black/35" />
 
-      <div className="grid gap-14 md:grid-cols-12">
-        <div data-reveal className="md:col-span-6" style={STEP.body}>
-          <p className="max-w-[40ch]" style={STEP.lead}>
-            Free and open source under AGPL-3.0. No account and no card.
-          </p>
-          <dl className="mt-10 space-y-5">
-            {REQUIREMENTS.map(({ need, detail }) => (
-              <div key={need} className="grid gap-1 sm:grid-cols-[10rem_1fr] sm:gap-6">
-                <dt className="font-semibold">{need}</dt>
-                <dd>{detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div
+      <div className={`${GUTTER} pt-28 text-center md:pt-36`}>
+        <h2
           data-reveal
-          style={stagger(1)}
-          className="grid content-start gap-10 sm:grid-cols-2 md:col-span-6"
+          className="leading-[0.95] font-semibold tracking-[-0.045em]"
+          style={STEP.display}
         >
-          {PLATFORMS.map(({ name, main, other }) => (
-            <div key={name} className="flex flex-col items-start gap-3">
-              <h3 className="font-semibold" style={STEP.lead}>
-                {name}
-              </h3>
-              <a
-                {...downloadProps(main[0])}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-bg)] px-6 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                {main[1]}
-                <ArrowRight className="size-4" />
-              </a>
-              <a
-                {...downloadProps(other[0])}
-                className="inline-flex min-h-11 items-center text-[17px] font-medium underline underline-offset-4 transition-opacity hover:opacity-70"
-              >
-                {other[1]}
-              </a>
-            </div>
-          ))}
-          <p className="text-[14px] opacity-75 sm:col-span-2">
-            Version {APP_VERSION}. Not sure which Mac you have? Apple menu, About This Mac: it shows
-            Chip for Apple Silicon or Processor for Intel. Windows comes later.
-          </p>
+          Meet your first bot.
+        </h2>
+        <p data-reveal className="mx-auto mt-5 max-w-[40ch] opacity-85" style={STEP.lead}>
+          Free on your own computer. No account and no card.
+        </p>
+        <div data-reveal className="mt-9 flex flex-wrap justify-center gap-3">
+          <a
+            {...downloadProps('appleSilicon')}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-[17px] font-semibold text-black transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            Download for Apple Silicon
+            <ArrowRight className="size-4" />
+          </a>
+          <a
+            {...downloadProps('appImage')}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/15 px-6 text-[17px] font-semibold backdrop-blur transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            Linux AppImage
+          </a>
         </div>
       </div>
 
-      <p
-        data-reveal
-        className="max-w-[90ch] leading-relaxed opacity-75 [&_code]:rounded [&_code]:bg-[color-mix(in_srgb,var(--color-bg)_14%,transparent)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[15px]"
-        style={STEP.body}
-      >
-        Mac builds are signed with Developer ID and notarized by Apple, so they open with a double
-        click. On Linux, run <code>chmod +x {ASSETS.appImage}</code>, or install the deb with{' '}
-        <code>sudo apt install ./{ASSETS.deb}</code>.
-      </p>
+      <div aria-hidden className="relative mt-10 min-h-[340px] flex-1">
+        {RESIDENTS.map((resident) => (
+          <FieldBot key={`${resident.x}-${resident.y}`} {...resident} />
+        ))}
+      </div>
     </section>
+  )
+}
+
+function FieldBot({ shape, hue, size, x, y }: Resident) {
+  const [anchor, yaw] = useTurnToCursor(true)
+  const [state, setState] = useState<BlockState>('idle')
+  const body = useRef<HTMLSpanElement>(null)
+
+  function poke() {
+    setState((current) => NEXT_STATE[current])
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      body.current?.animate(HOP, { duration: HOP_MS, easing: 'ease-out' })
+  }
+
+  return (
+    <span
+      ref={anchor}
+      onClick={poke}
+      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer max-sm:scale-[0.55]"
+      style={{ left: `${x}%`, top: `${y}%` }}
+    >
+      <span className="bob block" style={{ animationDelay: `${(x * 37) % 2000}ms` }}>
+        <span ref={body} className="block drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)]">
+          <BlockAvatar shape={shape} hue={hue} size={size} state={state} yaw={yaw} animated />
+        </span>
+      </span>
+    </span>
   )
 }

@@ -58,7 +58,8 @@ const ROWS: Row[] = [
 
 const MARK = 'size-2 shrink-0 rounded-full bg-[oklch(0.6_0.15_285)]'
 
-function Avatar({
+/** A roster bot's avatar, drawn by the app's own look rules. */
+export function BotAvatar({
   name,
   meta = { shape: null, color: null, faces: null },
   size,
@@ -96,7 +97,7 @@ export function RosterChatFragment({ className = '' }: { className?: string }) {
                 i === 0 ? 'bg-foreground/10' : 'bg-secondary'
               }`}
             >
-              <Avatar name={pin.name} size={40} state={pin.state} />
+              <BotAvatar name={pin.name} size={40} state={pin.state} />
               <span className="mt-2 w-full truncate font-medium">{pin.title}</span>
               <span className="w-full truncate text-[12px] text-muted-foreground">
                 {pin.status}
@@ -113,7 +114,7 @@ export function RosterChatFragment({ className = '' }: { className?: string }) {
           <ul className="mt-1.5 space-y-0.5">
             {ROWS.map((row) => (
               <li key={row.name} className="flex items-center gap-2.5 rounded-xl px-1 py-1.5">
-                <Avatar name={row.name} meta={row.meta} size={24} />
+                <BotAvatar name={row.name} meta={row.meta} size={24} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-2">
                     <span className="truncate font-medium">{row.title}</span>

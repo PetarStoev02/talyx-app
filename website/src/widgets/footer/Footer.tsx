@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ISSUES_URL, SECURITY_REPORT_URL } from '../../shared/data/release'
+import { ISSUES_URL, REPO_URL, SECURITY_REPORT_URL } from '../../shared/data/release'
 import {
   DOWNLOAD_GROUP,
   PRODUCT_GROUP,
@@ -7,6 +7,7 @@ import {
   type NavGroup
 } from '../../shared/data/navigation'
 import { NavAnchor } from '../../shared/ui/NavAnchor'
+import { GitHubIcon, TalyxLogo } from '../../shared/ui/icons'
 import { ThemeSwitcher } from '../../features/theme/ThemeSwitcher'
 import { useTheme } from '../../features/theme/useTheme'
 
@@ -24,67 +25,71 @@ const COLUMNS: NavGroup[] = [
 ]
 
 const LINK_CLASS =
-  'text-[15px] text-[var(--color-text-primary)] transition-opacity hover:opacity-60'
+  'text-[14px] text-[var(--color-text-primary)] transition-opacity hover:opacity-60'
 
-/** The site map, then the name again at full width. */
+const LEGAL_CLASS = 'hover:text-[var(--color-text-primary)]'
+
+/** The mark and one line, the site map beside it, then the small print. */
 export function Footer() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <footer className="mt-auto overflow-hidden bg-[var(--color-bg-secondary)] px-5 pt-24 pb-8 sm:px-8">
-      <nav aria-label="Site map" className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">
-        {COLUMNS.map(({ title, links }) => (
-          <div key={title}>
-            <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)]">
-              {title}
-            </h2>
-            <ul className="mt-4 space-y-3">
-              {links.map((link) => (
-                <li key={link.label}>
-                  <NavAnchor link={link} className={LINK_CLASS} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
+    <footer className="mt-auto bg-[var(--color-bg)] px-5 pt-20 pb-8 sm:px-8">
+      <div className="mx-auto grid max-w-[1160px] gap-12 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <a href="/" className="inline-flex items-center gap-2 text-[var(--color-text-primary)]">
+            <TalyxLogo className="size-6" />
+            <span className="text-[17px] font-semibold">Talyx</span>
+          </a>
+          <p className="mt-4 max-w-[30ch] text-[15px] text-[var(--color-text-secondary)]">
+            Your bots, in one place. A free desktop app for macOS and Linux.
+          </p>
+          <a
+            href={REPO_URL}
+            className="mt-4 inline-flex items-center gap-2 text-[15px] text-[var(--color-text-primary)] transition-opacity hover:opacity-60"
+          >
+            <GitHubIcon className="size-4" />
+            Source on GitHub
+          </a>
+        </div>
 
-      <p
-        aria-hidden="true"
-        className="mt-24 leading-[0.95] font-semibold tracking-[-0.06em] text-[var(--color-text-primary)] select-none"
-        style={{ fontSize: '42vw' }}
-      >
-        Talyx
-      </p>
+        <nav
+          aria-label="Site map"
+          className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:col-span-8"
+        >
+          {COLUMNS.map(({ title, links }) => (
+            <div key={title}>
+              <h2 className="font-mono text-[12px] tracking-wide text-[var(--color-text-secondary)] lowercase">
+                {title}
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {links.map((link) => (
+                  <li key={link.label}>
+                    <NavAnchor link={link} className={LINK_CLASS} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
 
-      <div className="mt-8 flex flex-col gap-4 text-[14px] text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto mt-16 flex max-w-[1160px] flex-col gap-4 border-t border-[var(--color-border)] pt-6 text-[14px] text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
         <p>&copy; {__BUILD_YEAR__} Talyx · AGPL-3.0 licensed · Set in Geist</p>
         <div className="flex flex-wrap items-center gap-5">
-          <Link
-            to="/legal/$slug"
-            params={{ slug: 'privacy' }}
-            className="hover:text-[var(--color-text-primary)]"
-          >
+          <Link to="/legal/$slug" params={{ slug: 'privacy' }} className={LEGAL_CLASS}>
             Privacy
           </Link>
-          <Link
-            to="/legal/$slug"
-            params={{ slug: 'terms' }}
-            className="hover:text-[var(--color-text-primary)]"
-          >
+          <Link to="/legal/$slug" params={{ slug: 'terms' }} className={LEGAL_CLASS}>
             Terms
           </Link>
-          <Link
-            to="/legal/$slug"
-            params={{ slug: 'refund' }}
-            className="hover:text-[var(--color-text-primary)]"
-          >
+          <Link to="/legal/$slug" params={{ slug: 'refund' }} className={LEGAL_CLASS}>
             Refunds
           </Link>
-          <Link to="/pricing" className="hover:text-[var(--color-text-primary)]">
+          <Link to="/pricing" className={LEGAL_CLASS}>
             Pricing
           </Link>
-          <a href="/OFL-Geist.txt" className="hover:text-[var(--color-text-primary)]">
+          <a href="/OFL-Geist.txt" className={LEGAL_CLASS}>
             Font licence
           </a>
           <ThemeSwitcher theme={theme} setTheme={setTheme} />
