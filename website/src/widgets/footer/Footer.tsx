@@ -34,9 +34,9 @@ export function Footer() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <footer className="mt-auto bg-[var(--color-bg)] px-5 pt-6 pb-6 sm:px-8">
-      <div className="mx-auto max-w-[1340px] overflow-hidden rounded-[28px] bg-[var(--color-bg-secondary)]">
-        <div className="grid gap-12 p-8 md:grid-cols-12 md:p-12">
+    <footer className="mt-auto overflow-hidden bg-[var(--color-bg-secondary)] px-5 pt-16 sm:px-8 md:pt-20">
+      <div className="mx-auto max-w-[1340px]">
+        <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
             <a href="/" className="inline-flex items-center gap-2 text-[var(--color-text-primary)]">
               <TalyxLogo className="size-6" />
@@ -75,36 +75,36 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* The name filled with a voxel world, as the landing page's "Free." is: the site's sign-off. */}
-        <p
-          aria-hidden="true"
-          className="night-text -mb-[0.2em] bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center px-6 text-center text-[clamp(96px,22vw,320px)] leading-none font-black tracking-[-0.06em] text-transparent select-none"
-        >
-          Talyx
-        </p>
-      </div>
-
-      <div className="mx-auto mt-4 flex max-w-[1340px] flex-col gap-4 px-2 text-[13px] text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
-        <p>&copy; {__BUILD_YEAR__} Talyx · AGPL-3.0 licensed · Set in Geist</p>
-        <div className="flex flex-wrap items-center gap-5">
-          <Link to="/legal/$slug" params={{ slug: 'privacy' }} className={LEGAL_CLASS}>
-            Privacy
-          </Link>
-          <Link to="/legal/$slug" params={{ slug: 'terms' }} className={LEGAL_CLASS}>
-            Terms
-          </Link>
-          <Link to="/legal/$slug" params={{ slug: 'refund' }} className={LEGAL_CLASS}>
-            Refunds
-          </Link>
-          <Link to="/pricing" className={LEGAL_CLASS}>
-            Pricing
-          </Link>
-          <a href="/OFL-Geist.txt" className={LEGAL_CLASS}>
-            Font licence
-          </a>
-          <ThemeSwitcher theme={theme} setTheme={setTheme} />
+        <div className="mt-16 flex flex-col gap-4 border-t border-[var(--color-border)] pt-6 text-[13px] text-[var(--color-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {__BUILD_YEAR__} Talyx · AGPL-3.0 licensed · Set in Geist</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link to="/legal/$slug" params={{ slug: 'privacy' }} className={LEGAL_CLASS}>
+              Privacy
+            </Link>
+            <Link to="/legal/$slug" params={{ slug: 'terms' }} className={LEGAL_CLASS}>
+              Terms
+            </Link>
+            <Link to="/legal/$slug" params={{ slug: 'refund' }} className={LEGAL_CLASS}>
+              Refunds
+            </Link>
+            <Link to="/pricing" className={LEGAL_CLASS}>
+              Pricing
+            </Link>
+            <a href="/OFL-Geist.txt" className={LEGAL_CLASS}>
+              Font licence
+            </a>
+            <ThemeSwitcher theme={theme} setTheme={setTheme} />
+          </div>
         </div>
       </div>
+
+      {/* The name filled with a voxel world, as the landing page's "Free." is: the last thing on every page. */}
+      <p
+        aria-hidden="true"
+        className="night-text mt-6 -mb-[0.12em] bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center text-center text-[clamp(96px,38vw,820px)] leading-[0.85] font-black tracking-[-0.06em] text-transparent select-none"
+      >
+        Talyx
+      </p>
     </footer>
   )
 }
