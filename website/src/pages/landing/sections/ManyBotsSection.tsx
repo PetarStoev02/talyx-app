@@ -1,6 +1,5 @@
 import { Pencil } from 'lucide-react'
-import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
-import { BotAvatar } from '../../../shared/ui/RosterChatFragment'
+import { PokeBot } from '../../../shared/ui/RosterChatFragment'
 import { GUTTER, STEP, WorldStrip } from '../../../shared/ui/page'
 import type { SceneName } from '../../../shared/lib/voxelWorld'
 
@@ -129,7 +128,7 @@ function Approval() {
   return (
     <>
       <div className="flex items-center gap-3">
-        <BotAvatar name="developer" size={22} />
+        <PokeBot name="developer" size={26} label="Developer" />
         <span className="font-semibold">Developer wants to run this</span>
       </div>
       <pre className="mt-4 overflow-x-auto rounded-lg bg-[var(--color-bg-secondary)] px-3 py-2.5 font-mono text-[13px]">
@@ -162,7 +161,7 @@ function Routines() {
             key={name}
             className="flex items-center gap-3 rounded-xl bg-[var(--color-bg-secondary)] px-3.5 py-3"
           >
-            <BotAvatar name="analyst" size={22} />
+            <PokeBot name="analyst" size={26} label="Analyst" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{name}</p>
               <p className="font-mono text-[12px] text-[var(--color-text-secondary)]">{when}</p>
@@ -198,7 +197,7 @@ function Memories() {
   return (
     <>
       <div className="flex items-center gap-3">
-        <BotAvatar name="analyst" size={22} />
+        <PokeBot name="analyst" size={26} label="Analyst" />
         <span className="font-semibold">Analyst’s memories</span>
         <span className="font-mono text-[12px] text-[var(--color-text-secondary)]">3 shown</span>
       </div>
@@ -255,15 +254,12 @@ function Room() {
         {ROOM.map(({ name, title, text }) => (
           <li key={name} className="flex gap-3">
             <span className="shrink-0 pt-0.5">
-              {name === 'default' ? (
-                <BlockAvatar shape="talyx" hue={0} size={22} face={false} />
-              ) : (
-                <BotAvatar
-                  name={name}
-                  size={22}
-                  {...(name === 'writer' ? { meta: WRITER_LOOK } : {})}
-                />
-              )}
+              <PokeBot
+                name={name}
+                size={26}
+                label={title}
+                {...(name === 'writer' ? { meta: WRITER_LOOK } : {})}
+              />
             </span>
             <div>
               <p className="font-semibold">{title}</p>

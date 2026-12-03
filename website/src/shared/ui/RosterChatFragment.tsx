@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { ArrowUp, CornerDownRight } from 'lucide-react'
 import type { BlockState } from '@contract/moduleHost'
 import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
@@ -183,5 +184,59 @@ export function RosterChatFragment({ className = '' }: { className?: string }) {
         </div>
       </section>
     </div>
+  )
+}
+
+/** What a bot does on each poke: it gets to work, then asks for you, then rests. */
+const NEXT_STATE: Record<BlockState, BlockState> = {
+  idle: 'working',
+  working: 'waiting',
+  waiting: 'idle',
+  offline: 'idle'
+}
+// The face is drawn only from this size (BlockAvatar's FACE_MIN_SIZE), so small bots are drawn
+// at it and shrunk.
+const FACE_SIZE = 48
+const HOP: Keyframe[] = [
+  { transform: 'translateY(0)' },
+  { transform: 'translateY(-30%)' },
+  { transform: 'translateY(0)' }
+]
+const HOP_MS = 360
+
+/** A bot with its face that hops and changes its state each time it is clicked. */
+export function PokeBot({
+  name,
+  meta,
+  size,
+  label
+}: {
+  name: string
+  meta?: LookMeta
+  /** On screen, in pixels. */
+  size: number
+  /** Who the bot is, for screen readers. */
+  label: string
+}) {
+  const [state, setState] = useState<BlockState>('idle')
+  const body = useRef<HTMLButtonElement>(null)
+
+  function poke(): void {
+    setState((current) => NEXT_STATE[current])
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      body.current?.animate(HOP, { duration: HOP_MS, easing: 'ease-out' })
+  }
+
+  return (
+    <button
+      ref={body}
+      type="button"
+      onClick={poke}
+      aria-label={`${label}, ${state === 'idle' ? 'ready' : state}`}
+      className="inline-block shrink-0 cursor-pointer align-middle transition-transform duration-150 hover:scale-110 [&>svg]:size-full"
+      style={{ width: size, height: size }}
+    >
+      <BotAvatar name={name} size={FACE_SIZE} state={state} animated {...(meta ? { meta } : {})} />
+    </button>
   )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTurnToCursor } from '@renderer/shared/hooks/useTurnToCursor'
-import { BotAvatar } from '../../../shared/ui/RosterChatFragment'
+import { BotAvatar, PokeBot } from '../../../shared/ui/RosterChatFragment'
 import { GUTTER, STEP } from '../../../shared/ui/page'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
 import { World } from '../../../shared/ui/World'
@@ -61,7 +61,7 @@ export function BotsSection() {
             {BOTS.map(({ name, title, description }) => (
               <li key={name} className="flex gap-4">
                 <span className="shrink-0 pt-0.5">
-                  <BotAvatar name={name} size={28} />
+                  <PokeBot name={name} size={36} label={title} />
                 </span>
                 <div>
                   <p className="font-semibold text-[var(--color-text-primary)]">{title}</p>
