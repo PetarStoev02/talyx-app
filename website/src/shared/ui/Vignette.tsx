@@ -93,7 +93,7 @@ function desk(): Drawing {
   }
 }
 
-/** At your model provider: a block of towers with lit windows, one per provider. */
+/** At your model provider: a block of towers with their lights on, one per provider. */
 function city(): Drawing {
   const towers: Array<{ x: number; y: number; w: number; d: number; h: number; tones: Tones }> = [
     { x: 0.3, y: 0.3, w: 1.6, d: 1.6, h: 4.2, tones: ['#c3c6d6', '#9ea1b4', '#7d8094'] },

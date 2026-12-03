@@ -357,7 +357,7 @@ export function cuboid(
   ]
 }
 
-/** A patch of a face, from (u0, v0) to (u1, v1) across and down it, for windows and screens. */
+/** A patch of a face, from (u0, v0) to (u1, v1) across and down it, for lit panes and screens. */
 export function patch(face: Face, from: Point, to: Point, fill: string): Face {
   const [tl, tr, br, bl] = face.points as [Point, Point, Point, Point]
   const at = (u: number, v: number): Point => {
