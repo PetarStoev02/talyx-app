@@ -1,4 +1,5 @@
-import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
+import { useState } from 'react'
+import { useTurnToCursor } from '@renderer/shared/hooks/useTurnToCursor'
 import { BotAvatar } from '../../../shared/ui/RosterChatFragment'
 import { GUTTER, STEP } from '../../../shared/ui/page'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
@@ -37,8 +38,7 @@ export function BotsSection() {
           className="mt-28 leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--color-text-primary)] md:mt-40"
           style={STEP.heading}
         >
-          One roster <InlineBots names={['researcher', 'planner', 'developer']} />, one chat, and a
-          manager bot <InlineAvatar name="default" /> that hands out the work and briefs you.
+          <PromiseLine />
         </p>
       </div>
 
@@ -94,25 +94,69 @@ function WorksWith() {
   )
 }
 
-function InlineBots({ names }: { names: string[] }) {
+/** What each inline bot says it is, shown above it on hover. */
+const INLINE_LABELS: Record<string, string> = {
+  researcher: 'Researcher',
+  planner: 'Planner',
+  developer: 'Developer',
+  default: 'Talyx, the manager'
+}
+
+/**
+ * The promise with its bots in the line. They watch the cursor; a hovered bot hops and gets to
+ * work, and hovering Talyx sets every bot working, as the manager hands out the work.
+ */
+function PromiseLine() {
+  const [active, setActive] = useState<string | null>(null)
+  const busy = (name: string): boolean => active === name || active === 'default'
+  const avatar = (name: string) => (
+    <InlineAvatar name={name} busy={busy(name)} hovered={active === name} onHover={setActive} />
+  )
   return (
-    <span className="inline-flex gap-1 align-[-0.08em]">
-      {names.map((name) => (
-        <InlineAvatar key={name} name={name} />
-      ))}
-    </span>
+    <>
+      One roster{' '}
+      <span className="inline-flex gap-1 align-[-0.08em]">
+        {avatar('researcher')}
+        {avatar('planner')}
+        {avatar('developer')}
+      </span>
+      , one chat, and a manager bot {avatar('default')} that hands out the work and briefs you.
+    </>
   )
 }
 
 /** An avatar sized to sit in a line of heading text. */
-function InlineAvatar({ name }: { name: string }) {
+function InlineAvatar({
+  name,
+  busy,
+  hovered,
+  onHover
+}: {
+  name: string
+  busy: boolean
+  hovered: boolean
+  onHover: (name: string | null) => void
+}) {
+  const [anchor, yaw] = useTurnToCursor(true)
   return (
-    <span className="inline-block size-[0.8em] align-[-0.08em] [&>*]:size-full">
-      {name === 'default' ? (
-        <BlockAvatar shape="talyx" hue={0} size={48} face={false} />
-      ) : (
-        <BotAvatar name={name} size={48} />
-      )}
+    <span
+      ref={anchor}
+      onPointerEnter={() => onHover(name)}
+      onPointerLeave={() => onHover(null)}
+      className={`relative inline-block size-[0.8em] cursor-pointer align-[-0.08em] transition-transform duration-200 ease-out [&>svg]:size-full ${
+        hovered ? '-translate-y-[0.12em] scale-110' : ''
+      }`}
+    >
+      <BotAvatar name={name} size={48} state={busy ? 'working' : 'idle'} yaw={yaw} animated />
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-[var(--color-text-primary)] px-2.5 py-1 text-[13px] font-medium tracking-normal whitespace-nowrap text-[var(--color-bg)] transition-opacity duration-150 ${
+          hovered ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {INLINE_LABELS[name]}
+        {busy && name !== 'default' ? ' · working' : ''}
+      </span>
     </span>
   )
 }

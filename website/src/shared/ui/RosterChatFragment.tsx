@@ -63,16 +63,34 @@ export function BotAvatar({
   name,
   meta = { shape: null, color: null, faces: null },
   size,
-  state
+  state,
+  yaw = 0,
+  animated = false
 }: {
   name: string
   meta?: LookMeta
   size: number
   state?: BlockState
+  /** Degrees the block turns, to face the cursor. */
+  yaw?: number
+  animated?: boolean
 }) {
-  if (name === 'default') return <BlockAvatar shape="talyx" hue={0} size={size} state={state} />
+  if (name === 'default')
+    return (
+      <BlockAvatar shape="talyx" hue={0} size={size} state={state} yaw={yaw} animated={animated} />
+    )
   const { shape, hue, faces } = lookOf({ name, meta })
-  return <BlockAvatar shape={shape} hue={hue} size={size} state={state} face={faces} />
+  return (
+    <BlockAvatar
+      shape={shape}
+      hue={hue}
+      size={size}
+      state={state}
+      face={faces}
+      yaw={yaw}
+      animated={animated}
+    />
+  )
 }
 
 /** The app's main screen in the site's kit: the roster, and Talyx briefing you after asking Analyst. */
