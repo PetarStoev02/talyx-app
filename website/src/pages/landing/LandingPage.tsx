@@ -1,22 +1,18 @@
 import { HeroSection } from './sections/HeroSection'
-import { HowItWorksSection } from './sections/HowItWorksSection'
-import { FeaturesSection } from './sections/FeaturesSection'
-import { PrivacySection } from './sections/PrivacySection'
-import { FAQSection } from './sections/FAQSection'
+import { BotsSection } from './sections/BotsSection'
+import { ManyBotsSection } from './sections/ManyBotsSection'
+import { ClosingSections } from './sections/ClosingSections'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
-import { InstallSteps } from './sections/InstallSteps'
 
 /** The page as a series of claims, each followed by its proof. */
 export function LandingPage() {
   return (
     <>
       <HeroSection />
-      <HowItWorksSection />
-      <FeaturesSection />
-      <PrivacySection />
-      <FAQSection />
+      <BotsSection />
+      <ManyBotsSection />
+      <ClosingSections />
       <DownloadSection />
-      <InstallSteps />
     </>
   )
 }

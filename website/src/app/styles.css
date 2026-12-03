@@ -163,7 +163,7 @@
 }
 
 html {
-  scroll-padding-top: 4rem;
+  scroll-padding-top: 3.5rem;
 }
 
 body {
@@ -224,9 +224,6 @@ body {
   .js [data-reveal].is-in {
     transform: none;
   }
-  .card-swap {
-    animation: card-swap 600ms var(--ease-out);
-  }
   .menu-drop {
     animation: menu-drop 260ms var(--ease-out);
   }
@@ -248,19 +245,70 @@ body {
     transform: none;
   }
 }
-@keyframes card-swap {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+}
+
+/* The dark theme shows every voxel scene at night (shared/ui/World.tsx, shared/ui/Vignette.tsx). */
+.world-night,
+:root[data-theme='dark'] .world-day {
+  display: none;
+}
+:root[data-theme='dark'] .world-night {
+  display: block;
+}
+.night-backdrop {
+  background: var(--day);
+}
+/* The sky behind a diorama sits deeper than the moonlit scene, so the scene reads on top. */
+:root[data-theme='dark'] .night-backdrop {
+  background: color-mix(in srgb, var(--night) 45%, #05070f);
+}
+:root[data-theme='dark'] .night-paint polygon {
+  fill: var(--night);
+}
+:root[data-theme='dark'] .night-paint line {
+  stroke: var(--night);
+}
+/*
+ * Letters filled with a world: an outline in the text colour keeps the word legible over pale sand.
+ * Shadows trace the letters' silhouette; a text stroke would also draw the glyphs' inner overlaps.
+ */
+.night-text {
+  filter: drop-shadow(0 0 1px var(--color-text-primary))
+    drop-shadow(0 0 1px var(--color-text-primary));
+}
+:root[data-theme='dark'] .night-text {
+  background-image: url(/worlds/meadow-night.svg);
+}
+
+/* Accents in a card's hue (`--tint`, an oklch angle): a solid fill and a soft one. */
+.tint-accent {
+  background: oklch(0.52 0.16 var(--tint));
+  color: #ffffff;
+}
+.tint-soft {
+  background: oklch(0.9 0.06 var(--tint));
+  color: oklch(0.38 0.12 var(--tint));
+}
+:root[data-theme='dark'] .tint-soft {
+  background: oklch(0.34 0.07 var(--tint));
+  color: oklch(0.88 0.06 var(--tint));
+}
+
+/* Step badges take turns through four hues. */
+.tint-cycle > :nth-child(4n + 1) {
+  --tint: 250;
+}
+.tint-cycle > :nth-child(4n + 2) {
+  --tint: 295;
+}
+.tint-cycle > :nth-child(4n + 3) {
+  --tint: 75;
+}
+.tint-cycle > :nth-child(4n + 4) {
+  --tint: 160;
 }

@@ -48,50 +48,6 @@ const softwareJsonLd = {
   downloadUrl: LATEST_RELEASE_URL
 }
 
-/**
- * The objections that stop a download, answered in the order they come up. Rendered on the
- * landing page and emitted as FAQ JSON-LD, so the markup and the visible page can never disagree.
- */
-export const faqEntries = [
-  {
-    q: 'What is the engine?',
-    a: 'The engine is the agent backend your bots run on. It runs on your computer, separate from the app, and Talyx\u2019s first-run setup installs it for your user only, with no admin password. Talyx is the window onto it.'
-  },
-  {
-    q: 'Do I need an account or an API key?',
-    a: 'You need no Talyx account. Your bots need a model, so setup asks for one: an API key, a sign-in with an account you already have, or a custom endpoint.'
-  },
-  {
-    q: 'Which model providers work?',
-    a: 'Any provider the engine supports. In Settings, add each one with an API key, by signing in with your account, or as a custom endpoint with its base URL. Each bot then picks its model from what you added.'
-  },
-  {
-    q: 'Is it free?',
-    a: 'Yes. Talyx is free and open source under the AGPL-3.0 licence, with no account and no card. Your model provider bills you for what your bots use, if it charges.'
-  },
-  {
-    q: 'Can Talyx see my chats?',
-    a: 'No. Talyx has no server that your chats could reach, so they never reach us. They pass between the app and the engine on your computer, and each bot sends them on to the model provider you chose, under that provider\u2019s terms. A bot\u2019s tools, like web search or a command it runs, can reach other services too.'
-  },
-  {
-    q: 'Which computers does it run on?',
-    a: `Macs with ${MIN_MACOS} or newer, Apple Silicon or Intel, and Linux x64, as an AppImage or a deb. Windows comes later.`
-  }
-]
-
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqEntries.map((faq) => ({
-    '@type': 'Question',
-    name: faq.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: faq.a
-    }
-  }))
-}
-
 const featureMeta: Record<FeatureSlug, Pick<PageMeta, 'title' | 'description'>> = {
   roster: {
     title: 'Roster: Talyx | Every Bot in One List',
@@ -148,7 +104,7 @@ export const seoData: Record<string, PageMeta> = {
     ogDescription:
       'A free, open-source desktop app: one roster, one chat, and a manager bot that briefs you. macOS and Linux.',
     canonical: '/',
-    jsonLd: [orgJsonLd, softwareJsonLd, faqJsonLd]
+    jsonLd: [orgJsonLd, softwareJsonLd]
   },
   '/roadmap': {
     title: 'Roadmap: Talyx | What 1.0 Ships and What Comes Next',

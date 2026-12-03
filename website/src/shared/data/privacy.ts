@@ -4,8 +4,6 @@ interface LedgerEntry {
   /** Read straight after the figure, so the figure is a count: "0 Talyx servers or accounts behind the free app". */
   counted: string
   detail: string
-  /** Whether the header menu lists this entry, with its counted phrase alone. */
-  inMenu: boolean
 }
 
 /**
@@ -16,28 +14,24 @@ export const PRIVACY_LEDGER: LedgerEntry[] = [
   {
     figure: '0',
     counted: 'Talyx servers or accounts behind the free app',
-    detail: 'There is nothing to sign up for, and the app collects no telemetry.',
-    inMenu: true
+    detail: 'There is nothing to sign up for, and the app collects no telemetry.'
   },
   {
     figure: '1',
     counted: 'source for everything the app downloads itself: GitHub',
     detail:
-      'That is a check for a newer release, the update itself with its checksums, and the engine’s install steps during setup or an engine update. Those steps then download the engine.',
-    inMenu: true
+      'That is a check for a newer release, the update itself with its checksums, and the engine’s install steps during setup or an engine update. Those steps then download the engine.'
   },
   {
     figure: '2',
     counted: 'checks before anything runs',
     detail:
-      'The update must match the release’s checksums, and the install steps must match a hash built into Talyx.',
-    inMenu: false
+      'The update must match the release’s checksums, and the install steps must match a hash built into Talyx.'
   },
   {
     figure: '1',
     counted: 'place your keys and sign-ins live: the engine on your computer',
-    detail: 'Talyx hands them over and keeps no copy.',
-    inMenu: true
+    detail: 'Talyx hands them over and keeps no copy.'
   }
 ]
 

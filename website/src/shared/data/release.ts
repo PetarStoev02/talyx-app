@@ -6,8 +6,6 @@ export const APP_VERSION = version
 export const REPO_URL = 'https://github.com/PetarStoev02/talyx-app'
 export const ISSUES_URL = `${REPO_URL}/issues`
 export const SECURITY_REPORT_URL = `${REPO_URL}/security/advisories/new`
-/** The AUR package talyx-bin: written, not yet pushed to the AUR. */
-export const AUR_PACKAGING_URL = `${REPO_URL}/tree/main/packaging/aur`
 
 /** GitHub's page for the newest release. */
 export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`

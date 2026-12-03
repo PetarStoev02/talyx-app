@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { useNoIndex } from '@/shared/hooks/useNoIndex'
-import { AppScreenshot, GUTTER, STEP, stagger } from '@/shared/ui/page'
+import { AppScreenshot, GUTTER, STEP, stagger, WIDTH } from '@/shared/ui/page'
 
 const ELSEWHERE = [
   { to: '/roadmap', label: 'See the roadmap' },
@@ -14,7 +14,7 @@ export function NotFoundPage() {
 
   return (
     <section
-      className={`${GUTTER} grid flex-1 items-center gap-16 pt-20 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12 lg:gap-x-8`}
+      className={`${GUTTER} ${WIDTH} grid w-full flex-1 items-center gap-16 pt-20 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12 lg:gap-x-8`}
     >
       <div className="lg:col-span-6">
         <h1
@@ -39,7 +39,7 @@ export function NotFoundPage() {
           to="/"
           data-reveal
           style={stagger(3)}
-          className="mt-10 inline-flex min-h-12 items-center rounded-full bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+          className="mt-10 inline-flex min-h-12 items-center rounded-2xl bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
         >
           Go to the home page
         </Link>
@@ -57,7 +57,11 @@ export function NotFoundPage() {
         </ul>
       </div>
       <div data-reveal style={stagger(2)} className="lg:col-span-6">
-        <AppScreenshot src="/previews/chat.jpg" alt="Talyx: the roster and a chat with Talyx" />
+        <AppScreenshot
+          src="/previews/chat.jpg"
+          alt="Talyx: the roster and a chat with Talyx"
+          scene="highlands"
+        />
       </div>
     </section>
   )

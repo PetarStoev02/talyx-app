@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { ArrowUp, CornerDownRight } from 'lucide-react'
 import type { BlockState } from '@contract/moduleHost'
 import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
@@ -58,20 +59,39 @@ const ROWS: Row[] = [
 
 const MARK = 'size-2 shrink-0 rounded-full bg-[oklch(0.6_0.15_285)]'
 
-function Avatar({
+/** A roster bot's avatar, drawn by the app's own look rules. */
+export function BotAvatar({
   name,
   meta = { shape: null, color: null, faces: null },
   size,
-  state
+  state,
+  yaw = 0,
+  animated = false
 }: {
   name: string
   meta?: LookMeta
   size: number
   state?: BlockState
+  /** Degrees the block turns, to face the cursor. */
+  yaw?: number
+  animated?: boolean
 }) {
-  if (name === 'default') return <BlockAvatar shape="talyx" hue={0} size={size} state={state} />
+  if (name === 'default')
+    return (
+      <BlockAvatar shape="talyx" hue={0} size={size} state={state} yaw={yaw} animated={animated} />
+    )
   const { shape, hue, faces } = lookOf({ name, meta })
-  return <BlockAvatar shape={shape} hue={hue} size={size} state={state} face={faces} />
+  return (
+    <BlockAvatar
+      shape={shape}
+      hue={hue}
+      size={size}
+      state={state}
+      face={faces}
+      yaw={yaw}
+      animated={animated}
+    />
+  )
 }
 
 /** The app's main screen in the site's kit: the roster, and Talyx briefing you after asking Analyst. */
@@ -96,7 +116,7 @@ export function RosterChatFragment({ className = '' }: { className?: string }) {
                 i === 0 ? 'bg-foreground/10' : 'bg-secondary'
               }`}
             >
-              <Avatar name={pin.name} size={40} state={pin.state} />
+              <BotAvatar name={pin.name} size={40} state={pin.state} />
               <span className="mt-2 w-full truncate font-medium">{pin.title}</span>
               <span className="w-full truncate text-[12px] text-muted-foreground">
                 {pin.status}
@@ -113,7 +133,7 @@ export function RosterChatFragment({ className = '' }: { className?: string }) {
           <ul className="mt-1.5 space-y-0.5">
             {ROWS.map((row) => (
               <li key={row.name} className="flex items-center gap-2.5 rounded-xl px-1 py-1.5">
-                <Avatar name={row.name} meta={row.meta} size={24} />
+                <BotAvatar name={row.name} meta={row.meta} size={24} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-2">
                     <span className="truncate font-medium">{row.title}</span>
@@ -164,5 +184,59 @@ export function RosterChatFragment({ className = '' }: { className?: string }) {
         </div>
       </section>
     </div>
+  )
+}
+
+/** What a bot does on each poke: it gets to work, then asks for you, then rests. */
+const NEXT_STATE: Record<BlockState, BlockState> = {
+  idle: 'working',
+  working: 'waiting',
+  waiting: 'idle',
+  offline: 'idle'
+}
+// The face is drawn only from this size (BlockAvatar's FACE_MIN_SIZE), so small bots are drawn
+// at it and shrunk.
+const FACE_SIZE = 48
+const HOP: Keyframe[] = [
+  { transform: 'translateY(0)' },
+  { transform: 'translateY(-30%)' },
+  { transform: 'translateY(0)' }
+]
+const HOP_MS = 360
+
+/** A bot with its face that hops and changes its state each time it is clicked. */
+export function PokeBot({
+  name,
+  meta,
+  size,
+  label
+}: {
+  name: string
+  meta?: LookMeta
+  /** On screen, in pixels. */
+  size: number
+  /** Who the bot is, for screen readers. */
+  label: string
+}) {
+  const [state, setState] = useState<BlockState>('idle')
+  const body = useRef<HTMLButtonElement>(null)
+
+  function poke(): void {
+    setState((current) => NEXT_STATE[current])
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      body.current?.animate(HOP, { duration: HOP_MS, easing: 'ease-out' })
+  }
+
+  return (
+    <button
+      ref={body}
+      type="button"
+      onClick={poke}
+      aria-label={`${label}, ${state === 'idle' ? 'ready' : state}`}
+      className="inline-block shrink-0 cursor-pointer align-middle transition-transform duration-150 hover:scale-110 [&>svg]:size-full"
+      style={{ width: size, height: size }}
+    >
+      <BotAvatar name={name} size={FACE_SIZE} state={state} animated {...(meta ? { meta } : {})} />
+    </button>
   )
 }

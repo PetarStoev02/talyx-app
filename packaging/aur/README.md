@@ -49,8 +49,8 @@ When you change the PKGBUILD by hand (a `pkgrel` or dependency fix), make the sa
    cd ~/aur/talyx-bin && git add PKGBUILD .SRCINFO && git commit -m "Initial import" && git push
    ```
 
-5. Then drop "coming soon" for the AUR package in the README's Install section and on the
-   website (`website/src/pages/landing/sections/InstallSteps.tsx`), and link the AUR page.
+5. Then drop "coming soon" for the AUR package in the README's Install section and link the
+   AUR page.
 
 To check a PKGBUILD before pushing, on Arch (or in an `archlinux` container):
 `makepkg --printsrcinfo | diff - .SRCINFO && makepkg -f && namcap *.pkg.tar.zst`.

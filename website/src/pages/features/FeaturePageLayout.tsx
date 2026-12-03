@@ -3,19 +3,23 @@ import { useDocumentTitle } from '../../shared/hooks/useDocumentTitle'
 import { featureBySlug, features, type FeatureNav } from '../../shared/data/navigation'
 import {
   AppScreenshot,
-  Body,
+  CARD,
   GUTTER,
   ItemTitle,
   PageHero,
   SectionHeading,
-  STEP,
-  stagger
+  stagger,
+  WIDTH
 } from '../../shared/ui/page'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
+import type { SceneName } from '../../shared/lib/voxelWorld'
+import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignette'
 
 export interface FeaturePoint {
   title: string
   description: string
+  /** The diorama over the card, showing what it says. */
+  scene: VignetteName
 }
 
 interface FeaturePageLayoutProps {
@@ -31,6 +35,9 @@ interface FeaturePageLayoutProps {
 }
 
 const RELATED_COUNT = 3
+
+/** Each feature page's world behind its screenshot, so no two neighbours look alike. */
+const FEATURE_SCENES: SceneName[] = ['lakes', 'highlands', 'meadow', 'forest', 'dunes']
 
 /** Every feature page: the hero and its screenshot, the steps, the benefits, related features, the download close. */
 export function FeaturePageLayout({
@@ -56,7 +63,14 @@ export function FeaturePageLayout({
   return (
     <>
       <PageHero title={title} lead={lead}>
-        {figure ?? (preview ? <AppScreenshot src={preview} alt={`Talyx: ${title}`} /> : null)}
+        {figure ??
+          (preview ? (
+            <AppScreenshot
+              src={preview}
+              alt={`Talyx: ${title}`}
+              scene={FEATURE_SCENES[at % FEATURE_SCENES.length] ?? 'meadow'}
+            />
+          ) : null)}
       </PageHero>
       <HowItWorks heading={stepsHeading} steps={steps} />
       <Benefits heading={benefitsHeading} benefits={benefits} />
@@ -68,23 +82,32 @@ export function FeaturePageLayout({
 
 function HowItWorks({ heading, steps }: { heading: string; steps: FeaturePoint[] }) {
   return (
-    <section className={`${GUTTER} grid gap-12 py-20 md:grid-cols-12 md:py-28`}>
-      <div className="md:sticky md:top-32 md:col-span-4 md:self-start">
+    <section className={`${GUTTER} py-20 md:py-28`}>
+      <div className={WIDTH}>
         <SectionHeading>{heading}</SectionHeading>
-      </div>
-      <ol className="space-y-20 md:col-span-7 md:col-start-6 md:space-y-28">
-        {steps.map((step, i) => (
-          <li key={step.title} data-reveal style={stagger(i)}>
-            <h3
-              className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"
-              style={STEP.heading}
+        <ol className="tint-cycle mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map((step, i) => (
+            <li
+              key={step.title}
+              data-reveal
+              style={stagger(i)}
+              className={`${CARD} flex flex-col gap-6 p-4 sm:p-4`}
             >
-              {step.title}
-            </h3>
-            <Body className="mt-6">{step.description}</Body>
-          </li>
-        ))}
-      </ol>
+              <Vignette name={step.scene} backdrop={backdropAt(i)} className="h-40 p-3">
+                <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold">
+                  0{i + 1}
+                </span>
+              </Vignette>
+              <div className="px-2 pb-3">
+                <ItemTitle>{step.title}</ItemTitle>
+                <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
+                  {step.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }
@@ -92,15 +115,27 @@ function HowItWorks({ heading, steps }: { heading: string; steps: FeaturePoint[]
 function Benefits({ heading, benefits }: { heading: string; benefits: FeaturePoint[] }) {
   return (
     <section className={`${GUTTER} py-20 md:py-28`}>
-      <SectionHeading>{heading}</SectionHeading>
-      <ul className="mt-16 grid gap-x-16 gap-y-14 md:mt-24 md:grid-cols-2 md:gap-y-20">
-        {benefits.map((benefit, i) => (
-          <li key={benefit.title} data-reveal style={stagger(i % 2)}>
-            <ItemTitle>{benefit.title}</ItemTitle>
-            <Body className="mt-3">{benefit.description}</Body>
-          </li>
-        ))}
-      </ul>
+      <div className={WIDTH}>
+        <SectionHeading>{heading}</SectionHeading>
+        <ul className="mt-12 grid gap-4 md:grid-cols-2">
+          {benefits.map((benefit, i) => (
+            <li
+              key={benefit.title}
+              data-reveal
+              style={stagger(i % 2)}
+              className={`${CARD} grid gap-6 p-4 sm:grid-cols-[240px_1fr] sm:items-center sm:p-4`}
+            >
+              <Vignette name={benefit.scene} backdrop={backdropAt(i + 1)} className="h-44" />
+              <div className="px-2 pb-3 sm:py-3">
+                <ItemTitle>{benefit.title}</ItemTitle>
+                <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
+                  {benefit.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
@@ -108,38 +143,30 @@ function Benefits({ heading, benefits }: { heading: string; benefits: FeaturePoi
 function MoreFeatures({ related }: { related: FeatureNav[] }) {
   return (
     <section className={`${GUTTER} py-20 md:py-28`}>
-      <SectionHeading>More of Talyx</SectionHeading>
-      <ul className="mt-16 space-y-20 md:mt-24 md:space-y-32">
-        {related.map((f) => (
-          <li key={f.slug} data-reveal>
-            <Link
-              to="/features/$slug"
-              params={{ slug: f.slug }}
-              className="group grid items-center gap-8 md:grid-cols-12"
-            >
-              <div className="md:col-span-5">
-                <span
-                  className="block leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)] underline-offset-8 group-hover:underline"
-                  style={STEP.heading}
-                >
-                  {f.title}
-                </span>
-                <span
-                  className="mt-5 block max-w-[40ch] text-[var(--color-text-primary)]"
-                  style={STEP.body}
-                >
-                  {f.shortDescription}
-                </span>
-              </div>
-              {f.preview ? (
-                <div className="md:col-span-6 md:col-start-7">
-                  <AppScreenshot src={f.preview} alt="" />
+      <div className={WIDTH}>
+        <SectionHeading>More of Talyx</SectionHeading>
+        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          {related.map((f, i) => (
+            <li key={f.slug} data-reveal>
+              <Link
+                to="/features/$slug"
+                params={{ slug: f.slug }}
+                className={`${CARD} group flex h-full flex-col gap-6 transition-colors hover:bg-[var(--color-border)]`}
+              >
+                <Vignette name={f.scene} backdrop={backdropAt(i)} className="h-40" />
+                <div>
+                  <span className="block text-[20px] leading-tight font-semibold text-[var(--color-text-primary)] underline-offset-4 group-hover:underline">
+                    {f.title}
+                  </span>
+                  <span className="mt-2 block text-[var(--color-text-secondary)]">
+                    {f.shortDescription}
+                  </span>
                 </div>
-              ) : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
