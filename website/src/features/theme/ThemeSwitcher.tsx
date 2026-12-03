@@ -20,6 +20,7 @@ export function ThemeSwitcher({ theme, setTheme }: { theme: Theme; setTheme: (t:
               : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
           }`}
           aria-label={opt.label}
+          aria-pressed={theme === opt.value}
         >
           {opt.icon}
           <span className="hidden sm:inline">{opt.label}</span>

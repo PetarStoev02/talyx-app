@@ -37,21 +37,33 @@ const SCREENSHOTS = [
 ] as const
 
 const BOILERPLATE = [
-  { title: 'Tagline', text: 'Your bots, in one place.' },
+  { title: 'Tagline', scene: 'signpost', text: 'Your bots, in one place.' },
   {
     title: 'Short description, 50 words',
+    scene: 'noticeBoard',
     text: 'Talyx is a free, open-source desktop app for your AI bots, on macOS and Linux. A roster lists every bot and one chat talks to each. Talyx, the manager bot, hands work to the other bots and briefs you. The bots run on the engine, which Talyx installs during setup.'
   },
   {
     title: 'Long description, about 90 words',
+    scene: 'lectern',
     text: 'Talyx is a desktop app to tally your AI agents. The roster on the left lists every bot, with pins, folders, unread marks and what each bot is doing. The chat on the right talks to the selected bot, with approvals and questions as cards. Talyx, the manager bot, hands work to the other bots and briefs you. Group rooms let several bots answer in one conversation. The bots run on the engine, which first-run setup installs. Talyx is free and open source under the AGPL-3.0 licence, for macOS and Linux.'
   }
-]
+] as const
 
 const ASSETS = [
-  { label: 'Logo (SVG)', description: 'Vector logo for web and print', href: '/talyx-logo.svg' },
-  { label: 'App icon (PNG)', description: '512x512 app icon', href: '/talyx-icon-512.png' }
-]
+  {
+    label: 'Logo (SVG)',
+    description: 'Vector logo for web and print',
+    href: '/talyx-logo.svg',
+    scene: 'paint'
+  },
+  {
+    label: 'App icon (PNG)',
+    description: '512x512 app icon',
+    href: '/talyx-icon-512.png',
+    scene: 'firstBot'
+  }
+] as const
 
 const linkClass =
   'font-semibold text-[var(--color-text-primary)] underline underline-offset-4 transition-opacity hover:opacity-70'
@@ -119,26 +131,29 @@ export function PressKitPage() {
       </PressSection>
 
       <PressSection title="Key facts">
-        <dl className={`${CARD} space-y-6 md:p-10`}>
-          {FACTS.map(({ label, value }, i) => (
-            <div
-              key={label}
-              data-reveal
-              style={stagger(i)}
-              className="grid grid-cols-[minmax(0,2fr)_minmax(0,5fr)] items-baseline gap-6"
-            >
-              <dt className="text-[var(--color-text-secondary)]" style={STEP.body}>
-                {label}
-              </dt>
-              <dd
-                className="leading-snug font-semibold text-[var(--color-text-primary)]"
-                style={STEP.lead}
+        <div className={`${CARD} p-4 sm:p-4`}>
+          <Vignette name="cabinet" backdrop={backdropAt(0)} className="h-40" />
+          <dl className="space-y-6 px-2 pt-8 pb-3 md:px-6 md:pb-6">
+            {FACTS.map(({ label, value }, i) => (
+              <div
+                key={label}
+                data-reveal
+                style={stagger(i)}
+                className="grid grid-cols-[minmax(0,2fr)_minmax(0,5fr)] items-baseline gap-6"
               >
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+                <dt className="text-[var(--color-text-secondary)]" style={STEP.body}>
+                  {label}
+                </dt>
+                <dd
+                  className="leading-snug font-semibold text-[var(--color-text-primary)]"
+                  style={STEP.lead}
+                >
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </PressSection>
 
       <PressSection title="Screenshots">
@@ -163,10 +178,18 @@ export function PressKitPage() {
 
       <PressSection title="Boilerplate">
         <div className="space-y-4">
-          {BOILERPLATE.map(({ title, text }, i) => (
-            <div key={title} data-reveal style={stagger(i)} className={CARD}>
-              <ItemTitle>{title}</ItemTitle>
-              <p className="mt-2 leading-relaxed text-[var(--color-text-primary)]">{text}</p>
+          {BOILERPLATE.map(({ title, text, scene }, i) => (
+            <div
+              key={title}
+              data-reveal
+              style={stagger(i)}
+              className={`${CARD} grid gap-6 p-4 sm:grid-cols-[180px_1fr] sm:items-start sm:p-4`}
+            >
+              <Vignette name={scene} backdrop={backdropAt(i)} className="h-32" />
+              <div className="px-2 pb-3 sm:py-3">
+                <ItemTitle>{title}</ItemTitle>
+                <p className="mt-2 leading-relaxed text-[var(--color-text-primary)]">{text}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -174,12 +197,20 @@ export function PressKitPage() {
 
       <PressSection title="Brand assets">
         <ul className="grid gap-4 sm:grid-cols-2">
-          {ASSETS.map(({ label, description, href }, i) => (
-            <li key={href} data-reveal style={stagger(i)} className={CARD}>
-              <a href={href} download className={linkClass} style={STEP.lead}>
-                {label}
-              </a>
-              <Body className="mt-2">{description}</Body>
+          {ASSETS.map(({ label, description, href, scene }, i) => (
+            <li
+              key={href}
+              data-reveal
+              style={stagger(i)}
+              className={`${CARD} flex flex-col gap-6 p-4 sm:p-4`}
+            >
+              <Vignette name={scene} backdrop={backdropAt(i + 2)} className="h-32" />
+              <div className="px-2 pb-3">
+                <a href={href} download className={linkClass} style={STEP.lead}>
+                  {label}
+                </a>
+                <Body className="mt-2">{description}</Body>
+              </div>
             </li>
           ))}
         </ul>

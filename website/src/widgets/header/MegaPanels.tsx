@@ -9,7 +9,7 @@ import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignett
 // The header's menus: a card per page, each with the diorama its page uses, as the site's cards do.
 
 const CARD =
-  'group flex h-full flex-col gap-3 rounded-2xl p-2 transition-colors duration-150 hover:bg-[var(--color-bg-secondary)] focus-visible:bg-[var(--color-bg-secondary)] focus-visible:outline-none'
+  'group flex h-full flex-col gap-3 rounded-2xl p-2 transition-colors duration-150 hover:bg-[var(--color-bg-secondary)] focus-visible:bg-[var(--color-bg-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text-primary)]'
 
 function CardBody({
   scene,

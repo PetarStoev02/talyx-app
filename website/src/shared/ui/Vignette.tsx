@@ -69,11 +69,9 @@ function desk(): Drawing {
     '#1d1d24'
   ])
   const glass = patch(screen[1]!, [0.06, 0.08], [0.94, 0.88], '#7fc0ff')
-  const lines: Array<[Point, Point, string]> = [0.25, 0.45, 0.65].map((v, n) => [
-    patch(glass, [0.12 + (n % 2) * 0.3, v], [0, 0], '').points[0]!,
-    patch(glass, [0.6 + (n % 2) * 0.3, v], [0, 0], '').points[0]!,
-    '#ffffff'
-  ])
+  const lines = [0.25, 0.45, 0.65].map((v, n) =>
+    stroke(glass, [0.12 + (n % 2) * 0.3, v], [0.6 + (n % 2) * 0.3, v], '#ffffff')
+  )
   const helper = bot(3.9, 2.7, 9, 1)
   return {
     faces: [
@@ -721,7 +719,7 @@ export const VIGNETTES = {
 }
 
 /** The flat colours behind dioramas, taken in turn along a row of cards. */
-export const BACKDROPS = ['#dcefff', '#ece6ff', '#fff1d6', '#e3f5dc'] as const
+const BACKDROPS = ['#dcefff', '#ece6ff', '#fff1d6', '#e3f5dc'] as const
 
 export function backdropAt(index: number): string {
   return BACKDROPS[index % BACKDROPS.length]!

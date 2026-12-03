@@ -197,38 +197,7 @@ export function boxFaces(
 ): Face[] {
   const { i, j, z, height, size } = box
   const o = (1 - size) / 2
-  const a = i + o
-  const b = j + o
-  const top = z + height
-  return [
-    {
-      points: [
-        project(a, b, top),
-        project(a + size, b, top),
-        project(a + size, b + size, top),
-        project(a, b + size, top)
-      ],
-      fill: tones[0]
-    },
-    {
-      points: [
-        project(a, b + size, top),
-        project(a + size, b + size, top),
-        project(a + size, b + size, z),
-        project(a, b + size, z)
-      ],
-      fill: tones[1]
-    },
-    {
-      points: [
-        project(a + size, b + size, top),
-        project(a + size, b, top),
-        project(a + size, b, z),
-        project(a + size, b + size, z)
-      ],
-      fill: tones[2]
-    }
-  ]
+  return cuboid({ x: i + o, y: j + o, z, w: size, d: size, h: height }, tones)
 }
 
 function tonesFor(biome: Biome, i: number, j: number, h: number): Tones {

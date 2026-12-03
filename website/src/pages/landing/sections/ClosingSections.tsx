@@ -8,7 +8,7 @@ import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
 
 const HEADING = 'leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]'
 
-/** The landing page after the feature cards, in the order a visitor's doubts come up. */
+/** The landing page after the bots, in the order a visitor's doubts come up. */
 export function ClosingSections() {
   return (
     <>

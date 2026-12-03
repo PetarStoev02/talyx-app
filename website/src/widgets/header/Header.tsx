@@ -25,7 +25,7 @@ type MenuId = (typeof MENUS)[number]['id']
 const OPEN_DELAY_MS = 90
 const CLOSE_DELAY_MS = 220
 
-/** Wordmark, two menus with previews, one action. */
+/** Wordmark, two menus of diorama cards, one action. */
 export function Header() {
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])

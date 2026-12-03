@@ -146,23 +146,14 @@ function MoreFeatures({ related }: { related: FeatureNav[] }) {
       <div className={WIDTH}>
         <SectionHeading>More of Talyx</SectionHeading>
         <ul className="mt-12 grid gap-4 md:grid-cols-3">
-          {related.map((f) => (
+          {related.map((f, i) => (
             <li key={f.slug} data-reveal>
               <Link
                 to="/features/$slug"
                 params={{ slug: f.slug }}
                 className={`${CARD} group flex h-full flex-col gap-6 transition-colors hover:bg-[var(--color-border)]`}
               >
-                {f.preview ? (
-                  <img
-                    src={f.preview}
-                    alt=""
-                    width={1100}
-                    height={720}
-                    loading="lazy"
-                    className="w-full rounded-xl"
-                  />
-                ) : null}
+                <Vignette name={f.scene} backdrop={backdropAt(i)} className="h-40" />
                 <div>
                   <span className="block text-[20px] leading-tight font-semibold text-[var(--color-text-primary)] underline-offset-4 group-hover:underline">
                     {f.title}

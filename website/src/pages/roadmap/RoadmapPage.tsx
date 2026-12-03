@@ -99,23 +99,15 @@ const next: RoadmapItem[] = [
   }
 ]
 
-const SHIPPED_SCREENS = [
-  { src: '/previews/chat.jpg', alt: 'Talyx: the roster and a chat with Talyx' },
-  { src: '/previews/details.jpg', alt: 'A bot’s details panel in Talyx' },
-  { src: '/previews/room.jpg', alt: 'A group room in Talyx' }
-]
-
 /** A status: its heading and lead, then its items as cards. */
 function StatusSection({
   title,
   lead,
-  items,
-  children
+  items
 }: {
   title: string
   lead: string
   items: RoadmapItem[]
-  children?: React.ReactNode
 }) {
   return (
     <section className={`${GUTTER} py-16 md:py-24`}>
@@ -148,7 +140,6 @@ function StatusSection({
             </li>
           ))}
         </ul>
-        {children}
       </div>
     </section>
   )
@@ -163,43 +154,31 @@ export function RoadmapPage() {
         title="In 1.0"
         lead="Everything here is in the app you can download today."
         items={shipped}
-      >
-        <ul className="mt-4 grid gap-4 md:grid-cols-3">
-          {SHIPPED_SCREENS.map(({ src, alt }, i) => (
-            <li key={src} data-reveal style={stagger(i)} className={`${CARD} p-3 sm:p-3`}>
-              <img
-                src={src}
-                alt={alt}
-                width={1100}
-                height={720}
-                loading="lazy"
-                className="w-full rounded-2xl"
-              />
-            </li>
-          ))}
-        </ul>
-      </StatusSection>
+      />
       <StatusSection title="Next" lead="Not in 1.0 yet, and no dates set." items={next} />
 
       <section className={`${GUTTER} pt-8 pb-24 md:pb-32`}>
         <div
           data-reveal
-          className={`${WIDTH} ${CARD} grid gap-8 md:grid-cols-2 md:items-center md:p-14`}
+          className={`${WIDTH} ${CARD} grid gap-8 p-4 sm:p-4 md:grid-cols-2 md:items-center`}
         >
-          <SectionHeading>Ask for it</SectionHeading>
-          <p
-            className="max-w-[40ch] leading-snug text-[var(--color-text-primary)]"
-            style={STEP.lead}
-          >
-            Missing something you need?{' '}
-            <a
-              href={ISSUES_URL}
-              className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-70"
+          <Vignette name="ask" backdrop={backdropAt(0)} className="h-56 md:h-72" />
+          <div className="px-2 pb-3 md:px-6">
+            <SectionHeading>Ask for it</SectionHeading>
+            <p
+              className="mt-6 max-w-[40ch] leading-snug text-[var(--color-text-primary)]"
+              style={STEP.lead}
             >
-              Ask for it in a GitHub issue
-            </a>
-            . Issues are public, and requests there help decide what comes next.
-          </p>
+              Missing something you need?{' '}
+              <a
+                href={ISSUES_URL}
+                className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-70"
+              >
+                Ask for it in a GitHub issue
+              </a>
+              . Issues are public, and requests there help decide what comes next.
+            </p>
+          </div>
         </div>
       </section>
 

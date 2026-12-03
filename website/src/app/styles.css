@@ -224,9 +224,6 @@ body {
   .js [data-reveal].is-in {
     transform: none;
   }
-  .card-swap {
-    animation: card-swap 600ms var(--ease-out);
-  }
   .menu-drop {
     animation: menu-drop 260ms var(--ease-out);
   }
@@ -245,16 +242,6 @@ body {
 
 @keyframes line-up {
   to {
-    transform: none;
-  }
-}
-@keyframes card-swap {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -286,13 +273,17 @@ body {
 :root[data-theme='dark'] .night-paint line {
   stroke: var(--night);
 }
+/* Letters filled with a world: an outline in the text colour keeps the word legible over pale sand. */
+.night-text {
+  -webkit-text-stroke: 0.02em var(--color-text-primary);
+}
 :root[data-theme='dark'] .night-text {
   background-image: url(/worlds/meadow-night.svg);
 }
 
 /* Accents in a card's hue (`--tint`, an oklch angle): a solid fill and a soft one. */
 .tint-accent {
-  background: oklch(0.56 0.16 var(--tint));
+  background: oklch(0.52 0.16 var(--tint));
   color: #ffffff;
 }
 .tint-soft {

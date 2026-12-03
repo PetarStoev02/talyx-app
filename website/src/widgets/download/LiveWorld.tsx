@@ -383,9 +383,14 @@ export function LiveWorld() {
       if (!frame) draw()
     }
 
-    // Left alone, one bot at a time takes a short stroll.
+    // Left alone, one bot at a time takes a short stroll, only while the world is on screen.
+    let onScreen = false
+    const sight = new IntersectionObserver(([entry]) => {
+      onScreen = entry?.isIntersecting ?? false
+    })
+    sight.observe(el)
     const wander = window.setInterval(() => {
-      if (still || document.hidden) return
+      if (still || !onScreen || document.hidden) return
       const idle = bots.filter((b) => b !== selected && !b.path.length && b.t >= 1)
       const bot = idle[Math.floor(Math.random() * idle.length)]
       if (!bot) return
@@ -408,6 +413,7 @@ export function LiveWorld() {
     return () => {
       observer.disconnect()
       theme.disconnect()
+      sight.disconnect()
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerleave', onLeave)
       el.removeEventListener('click', onClick)
@@ -421,7 +427,8 @@ export function LiveWorld() {
       <World scene="home" />
       <canvas
         ref={canvas}
-        aria-label="A world of Talyx bots. Click a bot, then click the ground to send it there."
+        role="img"
+        aria-label="A small world of blocks where Talyx bots wander."
         className="absolute inset-0 size-full"
       />
     </div>
