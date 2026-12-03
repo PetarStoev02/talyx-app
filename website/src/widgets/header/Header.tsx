@@ -25,8 +25,6 @@ type MenuId = (typeof MENUS)[number]['id']
 const OPEN_DELAY_MS = 90
 const CLOSE_DELAY_MS = 220
 
-const FAQ_HREF = '/#faq'
-
 /** Wordmark, two menus with previews, one action. */
 export function Header() {
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -147,12 +145,6 @@ function DesktopNav({ menu }: { menu: ReturnType<typeof useHoverMenu> }) {
           ) : null}
         </Fragment>
       ))}
-      <a
-        href={FAQ_HREF}
-        className="inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-bg-secondary)]"
-      >
-        FAQ
-      </a>
     </nav>
   )
 }
@@ -196,11 +188,7 @@ function HeaderActions({
   )
 }
 
-const SHEET_GROUPS: NavGroup[] = [
-  PRODUCT_GROUP,
-  { ...RESOURCES_GROUP, links: [...RESOURCES_GROUP.links, { label: 'FAQ', href: FAQ_HREF }] },
-  DOWNLOAD_GROUP
-]
+const SHEET_GROUPS: NavGroup[] = [PRODUCT_GROUP, RESOURCES_GROUP, DOWNLOAD_GROUP]
 
 const SHEET_LINK =
   'block py-2 text-[24px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]'

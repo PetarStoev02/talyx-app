@@ -1,6 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react'
-import { faqEntries } from '../../../shared/data/seo'
-import { ISSUES_URL, REPO_URL } from '../../../shared/data/release'
+import { REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
 import { CARD, GUTTER, STEP, WIDTH } from '../../../shared/ui/page'
 import { GitHubIcon } from '../../../shared/ui/icons'
@@ -16,7 +15,6 @@ export function ClosingSections() {
       <OwnModels />
       <Free />
       <FirstBot />
-      <Questions />
     </>
   )
 }
@@ -201,36 +199,6 @@ function FirstBot() {
             </li>
           ))}
         </ol>
-      </div>
-    </section>
-  )
-}
-
-function Questions() {
-  return (
-    <section id="faq" className={`${GUTTER} py-32 md:py-48`}>
-      <div className={`${WIDTH} grid gap-12 md:grid-cols-12`}>
-        <div data-reveal className="md:col-span-4">
-          <h2 className={HEADING} style={STEP.heading}>
-            Questions.
-          </h2>
-          <a
-            href={ISSUES_URL}
-            className="mt-6 inline-block text-[var(--color-text-secondary)] underline underline-offset-4"
-          >
-            Ask on GitHub
-          </a>
-        </div>
-        <dl className="grid gap-x-10 gap-y-10 sm:grid-cols-2 md:col-span-8">
-          {faqEntries.map(({ q, a }) => (
-            <div key={q} data-reveal>
-              <dt className="font-semibold text-[var(--color-text-primary)]" style={STEP.lead}>
-                {q}
-              </dt>
-              <dd className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">{a}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   )
