@@ -273,9 +273,13 @@ body {
 :root[data-theme='dark'] .night-paint line {
   stroke: var(--night);
 }
-/* Letters filled with a world: an outline in the text colour keeps the word legible over pale sand. */
+/*
+ * Letters filled with a world: an outline in the text colour keeps the word legible over pale sand.
+ * Shadows trace the letters' silhouette; a text stroke would also draw the glyphs' inner overlaps.
+ */
 .night-text {
-  -webkit-text-stroke: 0.02em var(--color-text-primary);
+  filter: drop-shadow(0 0 1px var(--color-text-primary))
+    drop-shadow(0 0 1px var(--color-text-primary));
 }
 :root[data-theme='dark'] .night-text {
   background-image: url(/worlds/meadow-night.svg);
