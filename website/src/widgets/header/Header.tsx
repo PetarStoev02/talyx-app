@@ -38,8 +38,8 @@ export function Header() {
       onMouseEnter={menu.cancelScheduledMenu}
     >
       <div className={`flex h-14 items-center justify-between gap-6 ${GUTTER}`}>
-        <div className="mx-auto flex w-full max-w-[1340px] items-center justify-between gap-6">
-          <Link to="/" className="flex items-center gap-2.5 text-[var(--color-text-primary)]">
+        <div className="mx-auto grid w-full max-w-[1340px] grid-cols-[1fr_auto_1fr] items-center gap-6">
+          <Link to="/" className="flex w-fit items-center gap-2.5 text-[var(--color-text-primary)]">
             <TalyxLogo className="size-6" />
             <span className="text-[16px] font-semibold tracking-tight">Talyx</span>
           </Link>
@@ -159,7 +159,7 @@ function HeaderActions({
   onToggleSheet: () => void
 }) {
   return (
-    <div className="flex items-center gap-2 sm:gap-4">
+    <div className="col-start-3 flex items-center justify-self-end gap-2 sm:gap-4">
       <a
         href={REPO_URL}
         aria-label="Talyx on GitHub"
