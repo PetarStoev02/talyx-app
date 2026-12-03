@@ -90,7 +90,7 @@ function HowItWorks({ heading, steps }: { heading: string; steps: FeaturePoint[]
               style={stagger(i)}
               className={`${CARD} flex flex-col gap-10`}
             >
-              <span className="font-mono text-[13px] text-[var(--color-text-secondary)]">
+              <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold">
                 0{i + 1}
               </span>
               <div>

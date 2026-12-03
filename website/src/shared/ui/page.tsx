@@ -9,8 +9,8 @@ import { World } from './World'
 export const GUTTER = 'px-5 sm:px-8'
 /** The content column every section lines up on. */
 export const WIDTH = 'mx-auto max-w-[1160px]'
-/** A grey rounded card, the page's one container. */
-export const CARD = 'rounded-[28px] bg-[var(--color-bg-secondary)] p-6 sm:p-8'
+/** A rounded card in a pale tint; cards side by side take turns through four hues (styles.css). */
+export const CARD = 'card rounded-[28px] p-6 sm:p-8'
 
 /** The type steps as inline styles; spread one when the style needs more keys. */
 export const STEP = {

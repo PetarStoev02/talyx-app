@@ -179,7 +179,7 @@ const STEPS = [
 
 function FirstBot() {
   return (
-    <section className={`${GUTTER} pt-32 md:pt-48`}>
+    <section className={`${GUTTER} py-32 md:py-48`}>
       <div className={WIDTH}>
         <h2 data-reveal className={`${HEADING} max-w-[16ch]`} style={STEP.heading}>
           From download to your first bot.
@@ -187,7 +187,7 @@ function FirstBot() {
         <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ title, text }, i) => (
             <li key={title} data-reveal className={`${CARD} flex flex-col gap-10`}>
-              <span className="font-mono text-[13px] text-[var(--color-text-secondary)]">
+              <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold">
                 0{i + 1}
               </span>
               <div>

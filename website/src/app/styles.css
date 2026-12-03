@@ -289,3 +289,21 @@ body {
   background: oklch(0.34 0.07 var(--tint));
   color: oklch(0.88 0.06 var(--tint));
 }
+
+/* Cards (shared/ui/page.tsx CARD) take a pale wash of a hue; side by side they take turns. */
+.card {
+  --tint: 250;
+  background: oklch(0.965 0.025 var(--tint));
+}
+.card:nth-child(4n + 2) {
+  --tint: 295;
+}
+.card:nth-child(4n + 3) {
+  --tint: 75;
+}
+.card:nth-child(4n + 4) {
+  --tint: 160;
+}
+:root[data-theme='dark'] .card {
+  background: oklch(0.26 0.04 var(--tint));
+}
