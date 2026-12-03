@@ -1,8 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react'
 import { REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
-import { CARD, GUTTER, STEP, WIDTH, WorldStrip } from '../../../shared/ui/page'
-import type { SceneName } from '../../../shared/lib/voxelWorld'
+import { CARD, GUTTER, STEP, WIDTH } from '../../../shared/ui/page'
 import { Vignette, type VignetteName } from '../../../shared/ui/Vignette'
 import { GitHubIcon } from '../../../shared/ui/icons'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
@@ -175,25 +174,29 @@ function Free() {
   )
 }
 
-const STEPS: Array<{ title: string; scene: SceneName; text: string }> = [
+const STEPS: Array<{ title: string; vignette: VignetteName; backdrop: string; text: string }> = [
   {
     title: 'Download it and open it',
-    scene: 'meadow',
+    vignette: 'download',
+    backdrop: '#dcefff',
     text: `A Mac with ${MIN_MACOS} or newer, or Linux x64. Mac builds are signed and notarized, so they open with a double click.`
   },
   {
     title: 'Let setup install the engine',
-    scene: 'highlands',
+    vignette: 'engine',
+    backdrop: '#ece6ff',
     text: 'It installs for your user only, with no admin password.'
   },
   {
     title: 'Add a model',
-    scene: 'lakes',
+    vignette: 'key',
+    backdrop: '#fff1d6',
     text: 'An API key, a sign-in with an account you already have, or a custom endpoint.'
   },
   {
     title: 'Make your first bot',
-    scene: 'forest',
+    vignette: 'firstBot',
+    backdrop: '#e3f5dc',
     text: 'Click + in the roster, name it, say what it does and pick its look. Then talk to it.'
   }
 ]
@@ -206,13 +209,13 @@ function FirstBot() {
           From download to your first bot.
         </h2>
         <ol className="tint-cycle mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(({ title, text, scene }, i) => (
+          {STEPS.map(({ title, text, vignette, backdrop }, i) => (
             <li key={title} data-reveal className={`${CARD} flex flex-col gap-6 p-3 sm:p-3`}>
-              <WorldStrip scene={scene} className="h-28 p-3">
+              <Vignette name={vignette} backdrop={backdrop} className="h-36 p-3">
                 <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold shadow-md">
                   0{i + 1}
                 </span>
-              </WorldStrip>
+              </Vignette>
               <div className="px-3 pb-4">
                 <h3 className="text-[19px] leading-tight font-semibold text-[var(--color-text-primary)]">
                   {title}

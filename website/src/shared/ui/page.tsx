@@ -112,24 +112,6 @@ export function ItemTitle({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A window onto a voxel world inside a card, for colour; children sit on top of it. */
-export function WorldStrip({
-  scene,
-  className = '',
-  children
-}: {
-  scene: SceneName
-  className?: string
-  children?: React.ReactNode
-}) {
-  return (
-    <div className={`relative isolate overflow-hidden rounded-2xl ${className}`}>
-      <World scene={scene} />
-      {children}
-    </div>
-  )
-}
-
 /** The app in a Mac window on the world backdrop, as the landing page's demo shows it. */
 export function AppWindow({
   scene,

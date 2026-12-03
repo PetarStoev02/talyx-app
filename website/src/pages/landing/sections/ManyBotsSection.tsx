@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { PokeBot } from '../../../shared/ui/RosterChatFragment'
-import { GUTTER, STEP, WorldStrip } from '../../../shared/ui/page'
-import type { SceneName } from '../../../shared/lib/voxelWorld'
+import { GUTTER, STEP } from '../../../shared/ui/page'
+import { Vignette, type VignetteName } from '../../../shared/ui/Vignette'
 
 // Each card's mock-up shows what the live demo holds (tests/fixtures/roster), in the app's words.
 
@@ -68,12 +68,12 @@ export function ManyBotsSection() {
 
 /** Each card's hue (an oklch angle), so the four read apart; styles.css turns it into colours. */
 const TINT = { charge: 250, routines: 295, memories: 75, rooms: 160 }
-/** The world each card's mock-up floats on. */
-const SCENE: Record<keyof typeof TINT, SceneName> = {
-  charge: 'highlands',
-  routines: 'lakes',
-  memories: 'forest',
-  rooms: 'meadow'
+/** The scene each card's mock-up stands in front of, and its backdrop. */
+const SCENE: Record<keyof typeof TINT, { name: VignetteName; backdrop: string }> = {
+  charge: { name: 'gate', backdrop: '#dcefff' },
+  routines: { name: 'clockTower', backdrop: '#ece6ff' },
+  memories: { name: 'shelf', backdrop: '#fff1d6' },
+  rooms: { name: 'meeting', backdrop: '#e3f5dc' }
 }
 
 function Card({
@@ -84,7 +84,7 @@ function Card({
   children
 }: {
   tint: number
-  scene: SceneName
+  scene: { name: VignetteName; backdrop: string }
   title: string
   text: string
   children: React.ReactNode
@@ -101,11 +101,12 @@ function Card({
         </h3>
         <p className="mt-2 max-w-[48ch] text-[var(--color-text-secondary)]">{text}</p>
       </div>
-      <WorldStrip scene={scene} className="mt-auto p-3 sm:p-4">
-        <div className="rounded-2xl bg-[var(--color-bg)] p-4 text-[13px] text-[var(--color-text-primary)] shadow-xl">
+      <div className="mt-auto">
+        <Vignette name={scene.name} backdrop={scene.backdrop} className="h-40" />
+        <div className="relative mx-3 -mt-12 rounded-2xl bg-[var(--color-bg)] p-4 text-[13px] text-[var(--color-text-primary)] shadow-xl">
           {children}
         </div>
-      </WorldStrip>
+      </div>
     </article>
   )
 }
