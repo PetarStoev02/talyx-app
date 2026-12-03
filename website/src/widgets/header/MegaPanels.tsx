@@ -113,7 +113,7 @@ export function ResourcesPanel() {
               <li key={link.label}>
                 <NavAnchor
                   link={link}
-                  className="flex min-h-12 items-center rounded-full bg-[var(--color-bg)] px-6 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 active:translate-y-0"
+                  className="flex min-h-12 items-center rounded-2xl bg-[var(--color-bg)] px-6 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 active:translate-y-0"
                 />
               </li>
             ))}

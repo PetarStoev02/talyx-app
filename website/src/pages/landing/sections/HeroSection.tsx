@@ -36,7 +36,7 @@ export function HeroSection() {
             <div className="flex flex-col items-start gap-4 md:col-span-6 md:items-end lg:col-span-1 lg:items-start">
               <a
                 href="/#download"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+                className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
               >
                 {CTA_LABEL}
                 <ArrowRight className="size-4" />

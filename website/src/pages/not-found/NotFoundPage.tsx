@@ -39,7 +39,7 @@ export function NotFoundPage() {
           to="/"
           data-reveal
           style={stagger(3)}
-          className="mt-10 inline-flex min-h-12 items-center rounded-full bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+          className="mt-10 inline-flex min-h-12 items-center rounded-2xl bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
         >
           Go to the home page
         </Link>

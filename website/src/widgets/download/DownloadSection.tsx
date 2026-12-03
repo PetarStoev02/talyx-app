@@ -34,14 +34,14 @@ export function DownloadSection() {
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <a
             {...downloadProps('appleSilicon')}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-btn-primary-bg)] px-6 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5"
+            className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-btn-primary-bg)] px-6 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5"
           >
             Download for Apple Silicon
             <ArrowRight className="size-4" />
           </a>
           <a
             {...downloadProps('appImage')}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-bg-secondary)] px-6 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5"
+            className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-bg-secondary)] px-6 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5"
           >
             Linux AppImage
           </a>

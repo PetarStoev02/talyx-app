@@ -117,7 +117,7 @@ function DesktopNav({ menu }: { menu: ReturnType<typeof useHoverMenu> }) {
             aria-controls={`menu-${id}`}
             onClick={() => toggleMenu(id)}
             onMouseEnter={() => scheduleMenu(id, openMenuId ? 0 : OPEN_DELAY_MS)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors aria-expanded:bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-secondary)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl px-4 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors aria-expanded:bg-[var(--color-bg-secondary)] hover:bg-[var(--color-bg-secondary)]"
           >
             {label}
             <ChevronDown
@@ -169,7 +169,7 @@ function HeaderActions({
       <a
         href="/#download"
         data-cta="download-header"
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--color-btn-primary-bg)] px-4 text-[15px] font-medium text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-2xl bg-[var(--color-btn-primary-bg)] px-4 text-[15px] font-medium text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
       >
         <span className="sm:hidden">Download</span>
         <span className="hidden sm:inline">{CTA_LABEL}</span>

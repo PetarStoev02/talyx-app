@@ -51,7 +51,7 @@ export function ContactPage() {
                 href={href}
                 // A mail link opens the mail app; a new tab for it would stay empty.
                 {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
-                className="mt-auto inline-flex min-h-11 w-fit items-center rounded-full bg-[var(--color-bg)] px-5 font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5"
+                className="mt-auto inline-flex min-h-11 w-fit items-center rounded-2xl bg-[var(--color-bg)] px-5 font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5"
               >
                 {cta}
               </a>

@@ -139,14 +139,14 @@ function Free() {
           <div className="flex flex-wrap gap-3">
             <a
               href="/#download"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5"
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5"
             >
               {CTA_LABEL}
               <ArrowRight className="size-4" />
             </a>
             <a
               href={REPO_URL}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-bg)] px-7 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5"
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-bg)] px-7 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5"
             >
               <GitHubIcon className="size-4" />
               Source on GitHub

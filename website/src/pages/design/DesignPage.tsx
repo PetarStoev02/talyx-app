@@ -133,7 +133,7 @@ export function DesignPage() {
         <div data-reveal className="flex flex-wrap items-center gap-6 md:col-span-7">
           <a
             href="#"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-btn-primary-bg)] px-7 text-[17px] font-semibold text-[var(--color-btn-primary-text)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
           >
             {CTA_LABEL}
             <ArrowRight className="size-4" />
@@ -147,7 +147,7 @@ export function DesignPage() {
           <div className="w-full rounded-2xl bg-[var(--color-text-primary)] p-8">
             <a
               href="#"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-bg)] px-7 text-[17px] font-semibold text-[var(--color-text-primary)]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[var(--color-bg)] px-7 text-[17px] font-semibold text-[var(--color-text-primary)]"
             >
               On the inverted close
               <ArrowRight className="size-4" />
