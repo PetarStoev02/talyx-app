@@ -281,45 +281,13 @@ body {
   }
 }
 
-/* The backdrop's colours (shared/ui/World.tsx): day in the light theme, night in the dark one. */
+/* The backdrop's sky (shared/ui/World.tsx): day in the light theme, night in the dark one. */
 .world {
   --world-sky: #8fd0ff;
-  --world-star: #ffffff;
   --world-stars: 0;
-  --world-light: #ffd84a;
-  --world-moon: 0;
-  --world-cloud: #ffffff;
-  --world-far: #a9dba0;
-  --world-near: #7cc672;
-  --world-water: #4ba3ea;
-  --world-ripple: #c9e9ff;
-  --world-grass: #82cf6e;
-  --world-ground: #dcbc7c;
 }
-:root[data-theme='dark'] .world {
+:root[data-theme='dark'] .world,
+.world[data-night] {
   --world-sky: #14131f;
   --world-stars: 0.85;
-  --world-light: #f3efd6;
-  --world-moon: 1;
-  --world-cloud: #262438;
-  --world-far: #22363a;
-  --world-near: #1b2c2e;
-  --world-water: #1c3a60;
-  --world-ripple: #5f86b8;
-  --world-grass: #2d5a3c;
-  --world-ground: #3c3246;
-}
-.world[data-time='sunset'],
-:root[data-theme='dark'] .world[data-time='sunset'] {
-  --world-sky: #5a3478;
-  --world-stars: 0.6;
-  --world-light: #ffb26b;
-  --world-moon: 0;
-  --world-cloud: #ff9a86;
-  --world-far: #7a4380;
-  --world-near: #4e3566;
-  --world-water: #5c4588;
-  --world-ripple: #ffb48c;
-  --world-grass: #4f6a5a;
-  --world-ground: #6e4a5e;
 }

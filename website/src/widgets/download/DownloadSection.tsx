@@ -6,6 +6,7 @@ import { useTurnToCursor } from '@renderer/shared/hooks/useTurnToCursor'
 import { ASSETS, DOWNLOADS } from '../../shared/data/release'
 import { GUTTER, STEP } from '../../shared/ui/page'
 import { World } from '../../shared/ui/World'
+import { stepsFrom, tileTop } from '../../shared/lib/voxelWorld'
 
 type Asset = keyof typeof ASSETS
 
@@ -17,25 +18,25 @@ function downloadProps(asset: Asset) {
 interface Resident {
   shape: BlockShape | 'talyx'
   hue: number
+  /** In world units (the island is 2400 wide). */
   size: number
-  /** Where it stands in the field, in percent of the field's width and height. */
-  x: number
-  y: number
+  /** The island tile it starts on. */
+  tile: [number, number]
 }
 
-// A roster scattered over the field, Talyx in the middle. Hues index the app's block hues.
+// A roster on the island, Talyx on the hill in the middle. Hues index the app's block hues.
 const RESIDENTS: Resident[] = [
-  { shape: 'talyx', hue: 0, size: 112, x: 50, y: 70 },
-  { shape: 'cube', hue: 7, size: 64, x: 8, y: 84 },
-  { shape: 'tall', hue: 1, size: 72, x: 19, y: 78 },
-  { shape: 'slab', hue: 4, size: 56, x: 30, y: 88 },
-  { shape: 'stair', hue: 9, size: 64, x: 38, y: 76 },
-  { shape: 'twin', hue: 11, size: 60, x: 62, y: 86 },
-  { shape: 'tower', hue: 2, size: 72, x: 70, y: 74 },
-  { shape: 'cube', hue: 5, size: 56, x: 80, y: 86 },
-  { shape: 'tall', hue: 8, size: 60, x: 90, y: 78 },
-  { shape: 'slab', hue: 0, size: 52, x: 96, y: 90 },
-  { shape: 'twin', hue: 6, size: 48, x: 3, y: 92 }
+  { shape: 'talyx', hue: 0, size: 150, tile: [16, 16] },
+  { shape: 'cube', hue: 7, size: 96, tile: [8, 14] },
+  { shape: 'tall', hue: 1, size: 104, tile: [12, 8] },
+  { shape: 'slab', hue: 4, size: 90, tile: [10, 20] },
+  { shape: 'stair', hue: 9, size: 96, tile: [14, 24] },
+  { shape: 'twin', hue: 11, size: 92, tile: [20, 12] },
+  { shape: 'tower', hue: 2, size: 104, tile: [24, 8] },
+  { shape: 'cube', hue: 5, size: 90, tile: [24, 18] },
+  { shape: 'tall', hue: 8, size: 92, tile: [28, 14] },
+  { shape: 'slab', hue: 0, size: 86, tile: [30, 8] },
+  { shape: 'twin', hue: 6, size: 84, tile: [12, 26] }
 ]
 
 /** What a bot does on each click: it starts working, then asks for you, then rests. */
@@ -52,6 +53,8 @@ const HOP: Keyframe[] = [
   { transform: 'translateY(0)' }
 ]
 const HOP_MS = 420
+/** How long a step to the next tile takes; the hop plays over it. */
+const WALK_MS = 420
 
 /** The close: a field of bots that watch the cursor, then the file for your computer. */
 export function DownloadSection() {
@@ -60,18 +63,25 @@ export function DownloadSection() {
       id="download"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden text-white"
     >
-      <World time="sunset" className="[&_.world-bots]:hidden" />
-      <div className="absolute inset-0 -z-10 bg-black/20" />
+      <World night>
+        {RESIDENTS.map((resident) => (
+          <FieldBot key={resident.tile.join()} {...resident} />
+        ))}
+      </World>
 
       <div className={`${GUTTER} pt-28 text-center md:pt-36`}>
         <h2
           data-reveal
-          className="leading-[0.95] font-semibold tracking-[-0.045em]"
+          className="leading-[0.95] font-semibold tracking-[-0.045em] [text-shadow:0_2px_16px_rgba(0,0,0,0.45)]"
           style={STEP.display}
         >
           Meet your first bot.
         </h2>
-        <p data-reveal className="mx-auto mt-5 max-w-[40ch] opacity-85" style={STEP.lead}>
+        <p
+          data-reveal
+          className="mx-auto mt-5 max-w-[40ch] [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]"
+          style={STEP.lead}
+        >
           Free on your own computer. No account and no card.
         </p>
         <div data-reveal className="mt-9 flex flex-wrap justify-center gap-3">
@@ -90,39 +100,51 @@ export function DownloadSection() {
           </a>
         </div>
       </div>
-
-      <div aria-hidden className="relative mt-10 min-h-[340px] flex-1">
-        {RESIDENTS.map((resident) => (
-          <FieldBot key={`${resident.x}-${resident.y}`} {...resident} />
-        ))}
-      </div>
     </section>
   )
 }
 
-function FieldBot({ shape, hue, size, x, y }: Resident) {
+/**
+ * A bot standing on its tile. It turns toward the cursor; a click wakes it through its states and
+ * walks it one tile, onto land it can climb.
+ */
+function FieldBot({ shape, hue, size, tile }: Resident) {
   const [anchor, yaw] = useTurnToCursor(true)
   const [state, setState] = useState<BlockState>('idle')
+  const [[i, j], setTile] = useState(tile)
   const body = useRef<HTMLSpanElement>(null)
+  const [x, y] = tileTop(i, j)
 
   function poke() {
     setState((current) => NEXT_STATE[current])
+    const steps = stepsFrom(i, j)
+    const next = steps[Math.floor(Math.random() * steps.length)]
+    if (next) setTile(next)
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
       body.current?.animate(HOP, { duration: HOP_MS, easing: 'ease-out' })
   }
 
   return (
-    <span
-      ref={anchor}
-      onClick={poke}
-      className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer max-sm:scale-[0.55]"
-      style={{ left: `${x}%`, top: `${y}%` }}
+    <g
+      style={{
+        transform: `translate(${x - size / 2}px, ${y - size * 0.86}px)`,
+        transition: `transform ${WALK_MS}ms ease-out`
+      }}
     >
-      <span className="bob block" style={{ animationDelay: `${(x * 37) % 2000}ms` }}>
-        <span ref={body} className="block drop-shadow-[0_12px_18px_rgba(0,0,0,0.35)]">
-          <BlockAvatar shape={shape} hue={hue} size={size} state={state} yaw={yaw} animated />
+      <foreignObject width={size} height={size} className="overflow-visible">
+        <span
+          ref={anchor}
+          onClick={poke}
+          className="pointer-events-auto block cursor-pointer"
+          aria-hidden
+        >
+          <span className="bob block" style={{ animationDelay: `${(i * 137 + j * 71) % 2000}ms` }}>
+            <span ref={body} className="block drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]">
+              <BlockAvatar shape={shape} hue={hue} size={size} state={state} yaw={yaw} animated />
+            </span>
+          </span>
         </span>
-      </span>
-    </span>
+      </foreignObject>
+    </g>
   )
 }
