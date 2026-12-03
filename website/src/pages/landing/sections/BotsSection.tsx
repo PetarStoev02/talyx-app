@@ -46,7 +46,7 @@ export function BotsSection() {
         data-reveal
         className="relative isolate mx-auto mt-28 max-w-[1160px] overflow-hidden rounded-[28px] p-4 sm:p-12 md:mt-40 md:p-20"
       >
-        <World />
+        <World scene="forest" />
         <div className="rounded-2xl bg-[var(--color-bg)] p-6 shadow-2xl sm:p-12">
           <h2
             className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"

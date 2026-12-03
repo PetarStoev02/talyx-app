@@ -1,94 +1,320 @@
-// The site's backdrop world: an isometric voxel island in a flat sea, in flat colours. Pure and
-// deterministic, so the drawn file (scripts/drawWorld.ts) and the bots standing on it agree.
+// The site's voxel worlds: endless isometric terrain seen from above, in flat colours. Pure and
+// deterministic, so the drawn files (scripts/drawWorld.ts) and the live scene agree.
 
-export const WORLD_WIDTH = 2400
-export const WORLD_HEIGHT = 1350
-/** The straight line where the sea meets the sky. */
-export const HORIZON = 300
+export const VIEW_WIDTH = 2400
+export const VIEW_HEIGHT = 1350
 
-const TILES = 40
-const TILE = 96
-const STEP = 22
-const ORIGIN = { x: WORLD_WIDTH / 2, y: HORIZON + 10 }
+const HALF_W = 48
+const HALF_H = 24
+/** How tall one block is on screen. */
+const STEP = 40
+const ORIGIN = { x: VIEW_WIDTH / 2, y: -160 }
 
 export type Point = [number, number]
-
-// Each band is the top, left and right face of a column, lightest on top.
-const BANDS = [
-  { upTo: 0, faces: ['#4f8fe0', '#3a6fb8', '#2c5590'] },
-  { upTo: 1, faces: ['#e9d9a6', '#c9b47c', '#a8935e'] },
-  { upTo: 4, faces: ['#7fc46a', '#5c9a4c', '#47783b'] },
-  { upTo: 6, faces: ['#5aa05a', '#457c45', '#355f35'] },
-  { upTo: 9, faces: ['#9a94a8', '#787286', '#5c576a'] },
-  { upTo: Infinity, faces: ['#f1f0f6', '#c9c7d6', '#a5a2b6'] }
-]
-const SEA = '#4f8fe0'
-
-/** How many blocks tall the column at a tile is; 0 is the sea. */
-export function heightAt(i: number, j: number): number {
-  if (i < 0 || j < 0 || i >= TILES || j >= TILES) return 0
-  const u = i / TILES - 0.5
-  const v = j / TILES - 0.5
-  const island = 1 - Math.min(1, Math.hypot(u, v) * 1.35)
-  const ripple =
-    Math.sin(i * 0.55) * Math.cos(j * 0.43) * 1.6 + Math.sin((i + j) * 0.31) * 1.2 + 1.4
-  return Math.max(0, Math.round(island * 9 + ripple * island * 1.6 - 1.2))
+export type Tones = [top: string, left: string, right: string]
+export interface Face {
+  points: Point[]
+  fill: string
 }
 
-function project(i: number, j: number, h: number): Point {
-  return [ORIGIN.x + ((i - j) * TILE) / 2, ORIGIN.y + ((i + j) * TILE) / 4 - h * STEP]
+interface Palette {
+  grass: Tones
+  grassDark: Tones
+  sand: Tones
+  stone: Tones
+  snow: Tones
+  water: string
+  waterLight: string
+  trunk: Tones
+  leaves: Tones
 }
 
-/** The middle of a tile's top face, where a bot stands. */
-export function tileTop(i: number, j: number): Point {
-  return project(i + 0.5, j + 0.5, heightAt(i, j))
+export interface Biome {
+  seed: number
+  /** Tiles per noise cell: bigger is smoother land. */
+  scale: number
+  /** How many blocks tall the land runs. */
+  levels: number
+  /** Columns at or below this height are water. */
+  water: number
+  stone: number
+  snow: number
+  /** The share of grass tiles with a tree. */
+  trees: number
+  palette: Palette
 }
 
-/** The land tiles next to a tile that a bot can step onto: no sea, no cliff. */
-export function stepsFrom(i: number, j: number): Array<[number, number]> {
-  const here = heightAt(i, j)
-  return (
-    [
-      [i + 1, j],
-      [i - 1, j],
-      [i, j + 1],
-      [i, j - 1]
-    ] as Array<[number, number]>
-  ).filter(([a, b]) => {
-    const there = heightAt(a, b)
-    return there >= 1 && Math.abs(there - here) <= 2
-  })
+const GREEN: Palette = {
+  grass: ['#86d06f', '#62a650', '#4c843e'],
+  grassDark: ['#72bf5f', '#559546', '#417336'],
+  sand: ['#eedca8', '#cdb882', '#ab9763'],
+  stone: ['#a19cae', '#7d788b', '#615c6f'],
+  snow: ['#f4f3f8', '#cfcddb', '#aba8bb'],
+  water: '#4f9be6',
+  waterLight: '#69adf0',
+  trunk: ['#a5774c', '#7d5634', '#5f4027'],
+  leaves: ['#4fa453', '#3a8040', '#2c6331']
 }
 
-const polygon = (points: Point[], fill: string): string =>
-  `<polygon points="${points.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' ')}" fill="${fill}"/>`
-
-function column(i: number, j: number): string {
-  const h = heightAt(i, j)
-  const faces = BANDS.find((band) => h <= band.upTo)?.faces ?? BANDS[0]!.faces
-  const [top, left, right] = faces as [string, string, string]
-  const frontLeft = heightAt(i, j + 1)
-  const frontRight = heightAt(i + 1, j)
-  const a = project(i, j, h)
-  const b = project(i + 1, j, h)
-  const c = project(i + 1, j + 1, h)
-  const d = project(i, j + 1, h)
-  let out = h === 0 ? '' : polygon([a, b, c, d], top)
-  if (h > frontLeft)
-    out += polygon([d, c, project(i + 1, j + 1, frontLeft), project(i, j + 1, frontLeft)], left)
-  if (h > frontRight)
-    out += polygon([c, b, project(i + 1, j, frontRight), project(i + 1, j + 1, frontRight)], right)
-  return out
-}
-
-/** The island over a flat sea that runs from the horizon down; the sky is left transparent. */
-export function worldSvg(): string {
-  let shapes = `<rect y="${HORIZON}" width="${WORLD_WIDTH}" height="${WORLD_HEIGHT - HORIZON}" fill="${SEA}"/>`
-  for (let sum = 0; sum <= 2 * (TILES - 1); sum += 1) {
-    for (let i = 0; i < TILES; i += 1) {
-      const j = sum - i
-      if (j >= 0 && j < TILES) shapes += column(i, j)
+export const SCENES = {
+  meadow: {
+    seed: 11,
+    scale: 9,
+    levels: 6,
+    water: 1,
+    stone: 5,
+    snow: 6,
+    trees: 0.06,
+    palette: GREEN
+  },
+  forest: {
+    seed: 23,
+    scale: 8,
+    levels: 6,
+    water: 0,
+    stone: 6,
+    snow: 7,
+    trees: 0.2,
+    palette: { ...GREEN, grass: GREEN.grassDark, leaves: ['#3f9447', '#2f7337', '#245a2b'] }
+  },
+  lakes: {
+    seed: 37,
+    scale: 10,
+    levels: 5,
+    water: 2,
+    stone: 5,
+    snow: 6,
+    trees: 0.08,
+    palette: GREEN
+  },
+  highlands: {
+    seed: 41,
+    scale: 7,
+    levels: 9,
+    water: 1,
+    stone: 5,
+    snow: 7,
+    trees: 0.04,
+    palette: GREEN
+  },
+  dunes: {
+    seed: 53,
+    scale: 11,
+    levels: 5,
+    water: 0,
+    stone: 5,
+    snow: 9,
+    trees: 0.015,
+    palette: {
+      ...GREEN,
+      grass: ['#f0d79b', '#cdb174', '#a98f58'],
+      grassDark: ['#e8cd8c', '#c5a86a', '#a1874f'],
+      sand: ['#f6e3b4', '#d6c08a', '#b49f6c'],
+      stone: ['#c99a6c', '#a47952', '#815e3f'],
+      leaves: ['#6fae5a', '#548c44', '#416d35']
     }
+  },
+  home: { seed: 67, scale: 9, levels: 5, water: 1, stone: 5, snow: 6, trees: 0.05, palette: GREEN }
+} satisfies Record<string, Biome>
+
+export type SceneName = keyof typeof SCENES
+
+/** A number in 0..1 that is always the same for the same tile and seed. */
+export function hash(i: number, j: number, seed: number): number {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(seed, 2246822519)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
+function smooth(t: number): number {
+  return t * t * (3 - 2 * t)
+}
+
+function valueNoise(x: number, y: number, seed: number): number {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  const u = smooth(x - xi)
+  const v = smooth(y - yi)
+  const a = hash(xi, yi, seed)
+  const b = hash(xi + 1, yi, seed)
+  const c = hash(xi, yi + 1, seed)
+  const d = hash(xi + 1, yi + 1, seed)
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
+}
+
+/** How many blocks tall the land is at a tile. */
+export function heightAt(biome: Biome, i: number, j: number): number {
+  const { scale, seed, levels } = biome
+  const n =
+    valueNoise(i / scale, j / scale, seed) * 0.62 +
+    valueNoise(i / (scale / 2), j / (scale / 2), seed + 1) * 0.28 +
+    valueNoise(i / (scale / 4), j / (scale / 4), seed + 2) * 0.1
+  return Math.floor(n * (levels + 1))
+}
+
+export function isWater(biome: Biome, i: number, j: number): boolean {
+  return heightAt(biome, i, j) <= biome.water
+}
+
+/** The height a bot or tree stands at: the land, or the water's surface. */
+export function surfaceAt(biome: Biome, i: number, j: number): number {
+  return Math.max(heightAt(biome, i, j), biome.water)
+}
+
+export function hasTree(biome: Biome, i: number, j: number): boolean {
+  const h = heightAt(biome, i, j)
+  return h > biome.water + 1 && h < biome.stone && hash(i, j, biome.seed + 7) < biome.trees
+}
+
+export function project(i: number, j: number, z: number): Point {
+  return [ORIGIN.x + (i - j) * HALF_W, ORIGIN.y + (i + j) * HALF_H - z * STEP]
+}
+
+/** Every tile the view can show, back row first, as [i, j]. */
+export function visibleRows(): Array<Array<[number, number]>> {
+  const rows: Array<Array<[number, number]>> = []
+  const dMax = Math.ceil(VIEW_WIDTH / 2 / HALF_W) + 2
+  const rMin = Math.floor(-ORIGIN.y / HALF_H) - 2
+  const rMax = Math.ceil((VIEW_HEIGHT - ORIGIN.y + 12 * STEP) / HALF_H) + 2
+  for (let r = rMin; r <= rMax; r += 1) {
+    const row: Array<[number, number]> = []
+    for (let d = -dMax; d <= dMax; d += 1) {
+      if ((r + d) % 2 !== 0) continue
+      row.push([(r + d) / 2, (r - d) / 2])
+    }
+    rows.push(row)
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}" width="${WORLD_WIDTH}" height="${WORLD_HEIGHT}">${shapes}</svg>\n`
+  return rows
+}
+
+/**
+ * A box of blocks from `z` up `height`, `size` of a tile wide and centred on it: its top, its
+ * front-left face and its front-right face.
+ */
+export function boxFaces(
+  box: { i: number; j: number; z: number; height: number; size: number },
+  tones: Tones
+): Face[] {
+  const { i, j, z, height, size } = box
+  const o = (1 - size) / 2
+  const a = i + o
+  const b = j + o
+  const top = z + height
+  return [
+    {
+      points: [
+        project(a, b, top),
+        project(a + size, b, top),
+        project(a + size, b + size, top),
+        project(a, b + size, top)
+      ],
+      fill: tones[0]
+    },
+    {
+      points: [
+        project(a, b + size, top),
+        project(a + size, b + size, top),
+        project(a + size, b + size, z),
+        project(a, b + size, z)
+      ],
+      fill: tones[1]
+    },
+    {
+      points: [
+        project(a + size, b + size, top),
+        project(a + size, b, top),
+        project(a + size, b, z),
+        project(a + size, b + size, z)
+      ],
+      fill: tones[2]
+    }
+  ]
+}
+
+function tonesFor(biome: Biome, i: number, j: number, h: number): Tones {
+  const { palette } = biome
+  if (h >= biome.snow) return palette.snow
+  if (h >= biome.stone) return palette.stone
+  if (h === biome.water + 1) return palette.sand
+  return hash(i, j, biome.seed + 3) < 0.35 ? palette.grassDark : palette.grass
+}
+
+/** A tile's own faces: the land column (down to its front neighbours) or the water, and a tree. */
+export function tileFaces(biome: Biome, i: number, j: number): Face[] {
+  const h = heightAt(biome, i, j)
+  if (h <= biome.water) {
+    const z = biome.water
+    const fill = hash(i, j, biome.seed + 5) < 0.12 ? biome.palette.waterLight : biome.palette.water
+    return [
+      {
+        points: [
+          project(i, j, z),
+          project(i + 1, j, z),
+          project(i + 1, j + 1, z),
+          project(i, j + 1, z)
+        ],
+        fill
+      }
+    ]
+  }
+  const [top, left, right] = tonesFor(biome, i, j, h)
+  const frontLeft = surfaceAt(biome, i, j + 1)
+  const frontRight = surfaceAt(biome, i + 1, j)
+  const faces: Face[] = [
+    {
+      points: [
+        project(i, j, h),
+        project(i + 1, j, h),
+        project(i + 1, j + 1, h),
+        project(i, j + 1, h)
+      ],
+      fill: top
+    }
+  ]
+  if (h > frontLeft)
+    faces.push({
+      points: [
+        project(i, j + 1, h),
+        project(i + 1, j + 1, h),
+        project(i + 1, j + 1, frontLeft),
+        project(i, j + 1, frontLeft)
+      ],
+      fill: left
+    })
+  if (h > frontRight)
+    faces.push({
+      points: [
+        project(i + 1, j + 1, h),
+        project(i + 1, j, h),
+        project(i + 1, j, frontRight),
+        project(i + 1, j + 1, frontRight)
+      ],
+      fill: right
+    })
+  if (hasTree(biome, i, j)) {
+    faces.push(...boxFaces({ i, j, z: h, height: 0.8, size: 0.26 }, biome.palette.trunk))
+    faces.push(...boxFaces({ i, j, z: h + 0.8, height: 1, size: 0.86 }, biome.palette.leaves))
+  }
+  return faces
+}
+
+const pointList = (points: Point[]): string =>
+  points.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join(' ')
+
+/**
+ * The whole view as an SVG file. Tiles in one row never overlap, so each row's faces are merged
+ * into one path per colour and the rows are painted back to front.
+ */
+export function sceneSvg(biome: Biome): string {
+  let body = ''
+  for (const row of visibleRows()) {
+    const byFill = new Map<string, string>()
+    for (const [i, j] of row) {
+      for (const { points, fill } of tileFaces(biome, i, j)) {
+        byFill.set(fill, `${byFill.get(fill) ?? ''}M${pointList(points)}Z`)
+      }
+    }
+    for (const [fill, d] of byFill) body += `<path fill="${fill}" d="${d}"/>`
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}">${body}</svg>\n`
 }

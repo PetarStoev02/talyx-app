@@ -1,7 +1,11 @@
-// Writes public/world.svg from src/shared/lib/voxelWorld.ts. Run after changing the world:
-// node scripts/drawWorld.ts
-import { writeFileSync } from 'node:fs'
+// Writes public/worlds/<scene>.svg for every scene in src/shared/lib/voxelWorld.ts. Run after
+// changing a world: node scripts/drawWorld.ts
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { worldSvg } from '../src/shared/lib/voxelWorld.ts'
+import { SCENES, sceneSvg } from '../src/shared/lib/voxelWorld.ts'
 
-writeFileSync(fileURLToPath(new URL('../public/world.svg', import.meta.url)), worldSvg())
+const folder = fileURLToPath(new URL('../public/worlds/', import.meta.url))
+mkdirSync(folder, { recursive: true })
+for (const [name, biome] of Object.entries(SCENES)) {
+  writeFileSync(`${folder}${name}.svg`, sceneSvg(biome))
+}

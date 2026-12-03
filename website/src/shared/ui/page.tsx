@@ -1,3 +1,4 @@
+import type { SceneName } from '../lib/voxelWorld'
 import { World } from './World'
 /**
  * The building blocks every inner page is set in, so they share the landing
@@ -113,16 +114,19 @@ export function ItemTitle({ children }: { children: React.ReactNode }) {
 
 /** The app in a Mac window on the world backdrop, as the landing page's demo shows it. */
 export function AppWindow({
+  scene,
   caption,
   children
 }: {
+  /** The world behind the window; each place on the site picks its own. */
+  scene: SceneName
   /** Mono text at the bar's right end, hidden on phones. */
   caption?: string
   children: React.ReactNode
 }) {
   return (
     <div className="relative isolate overflow-hidden rounded-[28px] px-3 pt-3 pb-6 sm:px-8 sm:pt-10 sm:pb-8">
-      <World />
+      <World scene={scene} />
       <div className="overflow-hidden rounded-xl bg-[var(--color-bg)] shadow-2xl">
         <WindowBar caption={caption} />
         {children}
@@ -153,9 +157,9 @@ function WindowBar({ caption }: { caption?: string | undefined }) {
 }
 
 /** A screenshot of the real app in its window on the world backdrop. */
-export function AppScreenshot({ src, alt }: { src: string; alt: string }) {
+export function AppScreenshot({ src, alt, scene }: { src: string; alt: string; scene: SceneName }) {
   return (
-    <AppWindow>
+    <AppWindow scene={scene}>
       <img src={src} alt={alt} width={1100} height={720} loading="lazy" className="block w-full" />
     </AppWindow>
   )

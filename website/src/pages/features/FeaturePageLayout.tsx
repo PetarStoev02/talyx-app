@@ -12,6 +12,7 @@ import {
   WIDTH
 } from '../../shared/ui/page'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
+import type { SceneName } from '../../shared/lib/voxelWorld'
 
 export interface FeaturePoint {
   title: string
@@ -31,6 +32,9 @@ interface FeaturePageLayoutProps {
 }
 
 const RELATED_COUNT = 3
+
+/** Each feature page's world behind its screenshot, so no two neighbours look alike. */
+const FEATURE_SCENES: SceneName[] = ['lakes', 'highlands', 'meadow', 'forest', 'dunes']
 
 /** Every feature page: the hero and its screenshot, the steps, the benefits, related features, the download close. */
 export function FeaturePageLayout({
@@ -56,7 +60,14 @@ export function FeaturePageLayout({
   return (
     <>
       <PageHero title={title} lead={lead}>
-        {figure ?? (preview ? <AppScreenshot src={preview} alt={`Talyx: ${title}`} /> : null)}
+        {figure ??
+          (preview ? (
+            <AppScreenshot
+              src={preview}
+              alt={`Talyx: ${title}`}
+              scene={FEATURE_SCENES[at % FEATURE_SCENES.length] ?? 'meadow'}
+            />
+          ) : null)}
       </PageHero>
       <HowItWorks heading={stepsHeading} steps={steps} />
       <Benefits heading={benefitsHeading} benefits={benefits} />

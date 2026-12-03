@@ -265,29 +265,7 @@ body {
   }
 }
 
-/* The download field's bots drift up and down, each on its own beat. */
-@media (prefers-reduced-motion: no-preference) {
-  .bob {
-    animation: bob 4s ease-in-out infinite;
-  }
-}
-@keyframes bob {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -10px;
-  }
-}
-
-/* The backdrop's sky (shared/ui/World.tsx): day in the light theme, night in the dark one. */
-.world {
-  --world-sky: #8fd0ff;
-  --world-stars: 0;
-}
-:root[data-theme='dark'] .world,
-.world[data-night] {
-  --world-sky: #14131f;
-  --world-stars: 0.85;
+/* The voxel worlds (shared/ui/World.tsx) dim with the dark theme. */
+:root[data-theme='dark'] .world {
+  filter: brightness(0.72) saturate(0.9);
 }

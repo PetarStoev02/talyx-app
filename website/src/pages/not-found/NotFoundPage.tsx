@@ -57,7 +57,11 @@ export function NotFoundPage() {
         </ul>
       </div>
       <div data-reveal style={stagger(2)} className="lg:col-span-6">
-        <AppScreenshot src="/previews/chat.jpg" alt="Talyx: the roster and a chat with Talyx" />
+        <AppScreenshot
+          src="/previews/chat.jpg"
+          alt="Talyx: the roster and a chat with Talyx"
+          scene="highlands"
+        />
       </div>
     </section>
   )

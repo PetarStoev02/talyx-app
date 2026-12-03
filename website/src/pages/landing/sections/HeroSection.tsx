@@ -56,7 +56,7 @@ export function HeroSection() {
       </section>
       <div data-reveal style={stagger(2)} className={GUTTER}>
         <div className="mx-auto max-w-[1340px]">
-          <AppWindow caption="A live demo. Click around.">
+          <AppWindow scene="meadow" caption="A live demo. Click around.">
             {/* A set height on wider screens even before hydration, so the swap from the still to
                 the live demo shifts nothing. */}
             <div className="sm:h-[min(760px,calc(100svh-12rem))] sm:overflow-hidden">

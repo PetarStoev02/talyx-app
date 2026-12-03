@@ -30,10 +30,10 @@ const FACTS = [
 ]
 
 const SCREENSHOTS = [
-  { src: '/previews/chat.jpg', caption: 'The roster and a chat with Talyx' },
-  { src: '/previews/details.jpg', caption: 'A bot\u2019s details panel' },
-  { src: '/previews/room.jpg', caption: 'A group room' }
-]
+  { src: '/previews/chat.jpg', caption: 'The roster and a chat with Talyx', scene: 'meadow' },
+  { src: '/previews/details.jpg', caption: 'A bot\u2019s details panel', scene: 'forest' },
+  { src: '/previews/room.jpg', caption: 'A group room', scene: 'highlands' }
+] as const
 
 const BOILERPLATE = [
   { title: 'Tagline', text: 'Your bots, in one place.' },
@@ -76,7 +76,11 @@ export function PressKitPage() {
         title="Press kit"
         lead="Facts, screenshots, descriptions and logos for writing about Talyx 1.0."
       >
-        <AppScreenshot src="/previews/chat.jpg" alt="Talyx: the roster and a chat with Talyx" />
+        <AppScreenshot
+          src="/previews/chat.jpg"
+          alt="Talyx: the roster and a chat with Talyx"
+          scene="lakes"
+        />
       </PageHero>
 
       <PressSection title="About Talyx">
@@ -130,14 +134,14 @@ export function PressKitPage() {
 
       <PressSection title="Screenshots">
         <ul className="grid gap-10 sm:grid-cols-2">
-          {SCREENSHOTS.map(({ src, caption }, i) => (
+          {SCREENSHOTS.map(({ src, caption, scene }, i) => (
             <li
               key={src}
               data-reveal
               style={stagger(i)}
               className={i === 0 ? 'sm:col-span-2' : undefined}
             >
-              <AppScreenshot src={src} alt={`Talyx: ${caption}`} />
+              <AppScreenshot src={src} alt={`Talyx: ${caption}`} scene={scene} />
               <p className="mt-4" style={STEP.body}>
                 <a href={src} download className={linkClass}>
                   {caption}

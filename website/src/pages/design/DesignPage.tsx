@@ -176,10 +176,14 @@ export function DesignPage() {
         </div>
         <div data-reveal className="space-y-8 md:col-span-7">
           <div className="relative isolate overflow-hidden rounded-2xl px-3 py-6 sm:p-8">
-            <World />
+            <World scene="meadow" />
             <RosterChatFragment />
           </div>
-          <AppScreenshot src="/previews/chat.jpg" alt="Talyx: the roster and a chat with Talyx" />
+          <AppScreenshot
+            src="/previews/chat.jpg"
+            alt="Talyx: the roster and a chat with Talyx"
+            scene="meadow"
+          />
         </div>
       </section>
     </>

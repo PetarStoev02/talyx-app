@@ -58,7 +58,7 @@ export function ProductPanel() {
       ))}
       preview={
         <figure className="relative isolate overflow-hidden rounded-2xl p-6">
-          <World />
+          <World scene="lakes" />
           {active.preview ? (
             <img
               key={active.preview}
