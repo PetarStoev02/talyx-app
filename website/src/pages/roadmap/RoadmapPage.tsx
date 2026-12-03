@@ -10,50 +10,60 @@ import {
   stagger,
   WIDTH
 } from '../../shared/ui/page'
+import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignette'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
 
 interface RoadmapItem {
   title: string
   description: string
+  scene: VignetteName
 }
 
 /** What 1.0 ships, from docs/release-notes/1.0.0.md. */
 const shipped: RoadmapItem[] = [
   {
     title: 'Roster',
+    scene: 'row',
     description:
       'Every bot in one list, with pins, folders, unread marks and what each bot is doing. Each bot wears its own block avatar.'
   },
   {
     title: 'Talyx, the manager',
+    scene: 'handoff',
     description: 'A manager bot that hands work to the other bots and briefs you.'
   },
   {
     title: 'One chat per bot',
+    scene: 'desk',
     description:
       'Approvals and questions arrive as cards. Add images, dictate a message, and pick the model and how hard it reasons.'
   },
   {
     title: 'Bot details',
+    scene: 'lectern',
     description:
       'Title, description, model, routines, look and SOUL in one panel. Create a bot from the roster.'
   },
   {
     title: 'Group rooms',
+    scene: 'meeting',
     description: 'Several bots answer in one conversation, hosted by the engine.'
   },
   {
     title: 'Settings',
+    scene: 'panel',
     description:
       'Model providers (API keys, account sign-ins and custom endpoints), the engine, launch at login and the theme.'
   },
   {
     title: 'First-run setup',
+    scene: 'engine',
     description:
       'Installs the engine for your user only, with no admin password, then helps you add a provider and a first bot.'
   },
   {
     title: 'Updates in the background',
+    scene: 'download',
     description:
       'On macOS and in the AppImage, Talyx downloads a new release in the background, checks it and installs it when you click Restart to update or quit. A deb install updates from the release page.'
   }
@@ -64,23 +74,28 @@ const next: RoadmapItem[] = [
   // The platform rule in websiteClaims.test.ts allows this title only with this exact description.
   {
     title: 'Windows',
-    description: 'It comes once the engine runs there.'
+    description: 'It comes once the engine runs there.',
+    scene: 'desk'
   },
   {
     title: 'Remote engines',
+    scene: 'antenna',
     description:
       'Talyx attaches only to an engine on the same computer, so it cannot reach bots on another one yet.'
   },
   {
     title: 'The model’s reasoning',
+    scene: 'shelf',
     description: 'The transcript shows each answer, but not the reasoning behind it yet.'
   },
   {
     title: 'Voice mode',
+    scene: 'ask',
     description: 'You can dictate a message today. Spoken conversations come later.'
   },
   {
     title: 'Other languages',
+    scene: 'signpost',
     description: 'The app is in English only for now.'
   }
 ]
@@ -118,11 +133,19 @@ function StatusSection({
         </div>
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, i) => (
-            <li key={item.title} data-reveal style={stagger(i % 3)} className={CARD}>
-              <ItemTitle>{item.title}</ItemTitle>
-              <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
-                {item.description}
-              </p>
+            <li
+              key={item.title}
+              data-reveal
+              style={stagger(i % 3)}
+              className={`${CARD} flex flex-col gap-6 p-4 sm:p-4`}
+            >
+              <Vignette name={item.scene} backdrop={backdropAt(i)} className="h-40" />
+              <div className="px-2 pb-3">
+                <ItemTitle>{item.title}</ItemTitle>
+                <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
+                  {item.description}
+                </p>
+              </div>
             </li>
           ))}
         </ul>

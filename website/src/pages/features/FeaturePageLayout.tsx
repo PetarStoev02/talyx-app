@@ -13,10 +13,13 @@ import {
 } from '../../shared/ui/page'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
 import type { SceneName } from '../../shared/lib/voxelWorld'
+import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignette'
 
 export interface FeaturePoint {
   title: string
   description: string
+  /** The diorama over the card, showing what it says. */
+  scene: VignetteName
 }
 
 interface FeaturePageLayoutProps {
@@ -82,18 +85,20 @@ function HowItWorks({ heading, steps }: { heading: string; steps: FeaturePoint[]
     <section className={`${GUTTER} py-20 md:py-28`}>
       <div className={WIDTH}>
         <SectionHeading>{heading}</SectionHeading>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="tint-cycle mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((step, i) => (
             <li
               key={step.title}
               data-reveal
               style={stagger(i)}
-              className={`${CARD} flex flex-col gap-10`}
+              className={`${CARD} flex flex-col gap-6 p-4 sm:p-4`}
             >
-              <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold">
-                0{i + 1}
-              </span>
-              <div>
+              <Vignette name={step.scene} backdrop={backdropAt(i)} className="h-40 p-3">
+                <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold">
+                  0{i + 1}
+                </span>
+              </Vignette>
+              <div className="px-2 pb-3">
                 <ItemTitle>{step.title}</ItemTitle>
                 <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
                   {step.description}
@@ -114,11 +119,19 @@ function Benefits({ heading, benefits }: { heading: string; benefits: FeaturePoi
         <SectionHeading>{heading}</SectionHeading>
         <ul className="mt-12 grid gap-4 md:grid-cols-2">
           {benefits.map((benefit, i) => (
-            <li key={benefit.title} data-reveal style={stagger(i % 2)} className={CARD}>
-              <ItemTitle>{benefit.title}</ItemTitle>
-              <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
-                {benefit.description}
-              </p>
+            <li
+              key={benefit.title}
+              data-reveal
+              style={stagger(i % 2)}
+              className={`${CARD} grid gap-6 p-4 sm:grid-cols-[240px_1fr] sm:items-center sm:p-4`}
+            >
+              <Vignette name={benefit.scene} backdrop={backdropAt(i + 1)} className="h-44" />
+              <div className="px-2 pb-3 sm:py-3">
+                <ItemTitle>{benefit.title}</ItemTitle>
+                <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
+                  {benefit.description}
+                </p>
+              </div>
             </li>
           ))}
         </ul>

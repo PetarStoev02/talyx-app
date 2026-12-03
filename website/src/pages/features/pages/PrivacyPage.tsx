@@ -37,26 +37,31 @@ export function PrivacyPage() {
       steps={[
         {
           title: 'Your chats',
+          scene: 'desk',
           description:
             'Each bot sends its conversation, with any images you add, to the model provider it uses. You choose the provider in Settings.'
         },
         {
           title: 'A bot’s tools',
+          scene: 'toolbox',
           description:
             'Web search, a command the bot runs and its other tools can reach other services. Some ask for your approval first, in a card in the chat.'
         },
         {
           title: 'Your keys and sign-ins',
+          scene: 'safe',
           description:
             'The engine stores them on your computer. Talyx hands them over when you add a provider and keeps no copy.'
         },
         {
           title: 'Release checks and downloads',
+          scene: 'download',
           description:
             'Talyx asks GitHub whether a newer release exists. On macOS and in the AppImage it downloads the update in the background and checks it against the release’s checksums; on a Mac the new build must also carry the same Developer ID signature. Nothing installs until you restart Talyx or quit it.'
         },
         {
           title: 'This website',
+          scene: 'signpost',
           description: `${SITE_ANALYTICS} The app counts nothing.`
         }
       ]}
@@ -64,15 +69,18 @@ export function PrivacyPage() {
       benefits={[
         {
           title: 'No account',
+          scene: 'emptyLot',
           description: 'There is nothing to sign up for. Download Talyx, open it and add a bot.'
         },
         {
           title: 'No telemetry',
+          scene: 'antenna',
           description:
             'The app collects no usage data and sends no crash reports. The engine has its own anonymous usage metrics. They are off by default, and Talyx never turns them on.'
         },
         {
           title: 'Open source',
+          scene: 'shelf',
           description:
             'Every line of the Talyx app is on GitHub under the AGPL-3.0 licence, so each claim on this page can be checked. Paid modules are separate and closed source.'
         }
