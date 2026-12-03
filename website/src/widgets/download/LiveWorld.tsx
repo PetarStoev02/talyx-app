@@ -5,6 +5,7 @@ import {
   boxFaces,
   hasTree,
   isWater,
+  night,
   project,
   SCENES,
   surfaceAt,
@@ -184,11 +185,13 @@ function rowOf(bot: Bot): number {
   return TILES.get(key(near))?.row ?? 0
 }
 
-function fill(ctx: CanvasRenderingContext2D, { points, fill: colour }: Face): void {
+const isDark = (): boolean => document.documentElement.dataset.theme === 'dark'
+
+function fill(ctx: CanvasRenderingContext2D, { points, fill: colour }: Face, dark: boolean): void {
   ctx.beginPath()
   points.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
   ctx.closePath()
-  ctx.fillStyle = colour
+  ctx.fillStyle = dark ? night(colour) : colour
   ctx.fill()
 }
 
@@ -253,16 +256,18 @@ export function LiveWorld() {
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, el.width, el.height)
       ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y)
+      const dark = isDark()
       const byRow = new Map<number, Bot[]>()
       for (const bot of bots) byRow.set(rowOf(bot), [...(byRow.get(rowOf(bot)) ?? []), bot])
       TERRAIN.forEach((faces, row) => {
-        for (const f of faces) fill(ctx, f)
+        for (const f of faces) fill(ctx, f, dark)
         if (hover && TILES.get(key(hover))?.row === row)
           outline(ctx, TILES.get(key(hover))!.top, 'rgba(255,255,255,0.7)')
         for (const bot of byRow.get(row) ?? []) {
           if (bot === selected) outline(ctx, TILES.get(key(bot.to))!.top, '#ffffff')
           const { faces: body, front, ink } = botFaces(bot)
-          for (const f of body) fill(ctx, f)
+          // The bots keep their colours at night, so they stand out on the dark land.
+          for (const f of body) fill(ctx, f, false)
           face(ctx, front, ink)
         }
       })
@@ -393,11 +398,16 @@ export function LiveWorld() {
 
     const observer = new ResizeObserver(resize)
     observer.observe(el)
+    const theme = new MutationObserver(() => {
+      if (!frame) draw()
+    })
+    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerleave', onLeave)
     el.addEventListener('click', onClick)
     return () => {
       observer.disconnect()
+      theme.disconnect()
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerleave', onLeave)
       el.removeEventListener('click', onClick)
@@ -412,7 +422,7 @@ export function LiveWorld() {
       <canvas
         ref={canvas}
         aria-label="A world of Talyx bots. Click a bot, then click the ground to send it there."
-        className="world absolute inset-0 size-full"
+        className="absolute inset-0 size-full"
       />
     </div>
   )

@@ -1,5 +1,5 @@
 import { blockTones } from '@renderer/shared/ui/blockGeometry'
-import { cuboid, patch, type Face, type Point, type Tones } from '../lib/voxelWorld'
+import { cuboid, night, patch, type Face, type Point, type Tones } from '../lib/voxelWorld'
 
 // Small isometric dioramas that show what a card says, in the voxel worlds' style: a block of
 // ground with a scene on it, on a flat backdrop. Each is a list of boxes painted back to front.
@@ -423,17 +423,22 @@ export function Vignette({
   ].map(Math.round)
   return (
     <div
-      className={`relative isolate overflow-hidden rounded-2xl ${className}`}
-      style={{ background: backdrop }}
+      className={`night-backdrop relative isolate overflow-hidden rounded-2xl ${className}`}
+      style={{ '--day': backdrop, '--night': night(backdrop) } as React.CSSProperties}
     >
       <svg
         aria-hidden="true"
         viewBox={box.join(' ')}
-        className="absolute inset-0 -z-10 size-full"
+        className="night-paint absolute inset-0 -z-10 size-full"
         preserveAspectRatio="xMidYMid meet"
       >
         {faces.map((f, n) => (
-          <polygon key={n} points={pointList(f.points)} fill={f.fill} />
+          <polygon
+            key={n}
+            points={pointList(f.points)}
+            fill={f.fill}
+            style={{ '--night': night(f.fill) } as React.CSSProperties}
+          />
         ))}
         {lines.map(([a, b, colour], n) => (
           <line
@@ -443,6 +448,7 @@ export function Vignette({
             x2={b[0]}
             y2={b[1]}
             stroke={colour}
+            style={{ '--night': night(colour) } as React.CSSProperties}
             strokeWidth={5}
             strokeLinecap="round"
           />

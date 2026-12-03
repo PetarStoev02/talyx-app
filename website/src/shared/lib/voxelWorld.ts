@@ -301,11 +301,26 @@ export function tileFaces(biome: Biome, i: number, j: number): Face[] {
 const pointList = (points: Point[]): string =>
   points.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join(' ')
 
+/** Lights that stay lit at night: lit panes, screens and white signs. */
+const GLOWS = new Set(['#fff3c4', '#7fc0ff', '#ffffff'])
+
+/** A colour as moonlight shows it, for the dark theme: darker and bluer. Lights stay as they are. */
+export function night(colour: string): string {
+  if (GLOWS.has(colour) || !/^#[0-9a-f]{6}$/i.test(colour)) return colour
+  const [r, g, b] = [1, 3, 5].map((n) => parseInt(colour.slice(n, n + 2), 16)) as [
+    number,
+    number,
+    number
+  ]
+  const hex = (v: number): string => Math.round(Math.min(255, v)).toString(16).padStart(2, '0')
+  return `#${hex(r * 0.3 + 8)}${hex(g * 0.37 + 12)}${hex(b * 0.54 + 30)}`
+}
+
 /**
  * The whole view as an SVG file. Tiles in one row never overlap, so each row's faces are merged
  * into one path per colour and the rows are painted back to front.
  */
-export function sceneSvg(biome: Biome): string {
+export function sceneSvg(biome: Biome, paint: (colour: string) => string = (c) => c): string {
   let body = ''
   for (const row of visibleRows()) {
     const byFill = new Map<string, string>()
@@ -314,7 +329,7 @@ export function sceneSvg(biome: Biome): string {
         byFill.set(fill, `${byFill.get(fill) ?? ''}M${pointList(points)}Z`)
       }
     }
-    for (const [fill, d] of byFill) body += `<path fill="${fill}" d="${d}"/>`
+    for (const [fill, d] of byFill) body += `<path fill="${paint(fill)}" d="${d}"/>`
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}">${body}</svg>\n`
 }

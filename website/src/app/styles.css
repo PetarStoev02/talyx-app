@@ -265,9 +265,29 @@ body {
   }
 }
 
-/* The voxel worlds (shared/ui/World.tsx) dim with the dark theme. */
-:root[data-theme='dark'] .world {
-  filter: brightness(0.72) saturate(0.9);
+/* The dark theme shows every voxel scene at night (shared/ui/World.tsx, shared/ui/Vignette.tsx). */
+.world-night,
+:root[data-theme='dark'] .world-day {
+  display: none;
+}
+:root[data-theme='dark'] .world-night {
+  display: block;
+}
+.night-backdrop {
+  background: var(--day);
+}
+/* The sky behind a diorama sits deeper than the moonlit scene, so the scene reads on top. */
+:root[data-theme='dark'] .night-backdrop {
+  background: color-mix(in srgb, var(--night) 45%, #05070f);
+}
+:root[data-theme='dark'] .night-paint polygon {
+  fill: var(--night);
+}
+:root[data-theme='dark'] .night-paint line {
+  stroke: var(--night);
+}
+:root[data-theme='dark'] .night-text {
+  background-image: url(/worlds/meadow-night.svg);
 }
 
 /* Accents in a card's hue (`--tint`, an oklch angle): a solid fill and a soft one. */

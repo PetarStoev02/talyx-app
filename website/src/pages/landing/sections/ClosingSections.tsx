@@ -134,7 +134,7 @@ function Free() {
           </p>
           {/* The word filled with a voxel world, so the price reads as the brightest thing here. */}
           <p
-            className="bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center leading-none font-black tracking-[-0.045em] text-transparent"
+            className="night-text bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center leading-none font-black tracking-[-0.045em] text-transparent"
             style={STEP.display}
           >
             Free.
