@@ -1,9 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import { REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
-import { GUTTER, STEP, stagger } from '../../../shared/ui/page'
+import { AppWindow, GUTTER, STEP, stagger } from '../../../shared/ui/page'
 import { AppDemo } from '../../../features/app-demo/AppEmbed'
-import { World } from '../../../shared/ui/World'
 
 export function HeroSection() {
   return (
@@ -56,10 +55,8 @@ export function HeroSection() {
         </div>
       </section>
       <div data-reveal style={stagger(2)} className={GUTTER}>
-        <div className="relative isolate mx-auto max-w-[1340px] overflow-hidden rounded-[28px] px-3 pt-3 pb-6 sm:px-8 sm:pt-10 sm:pb-8">
-          <World />
-          <div className="overflow-hidden rounded-xl bg-[var(--color-bg)] shadow-2xl">
-            <WindowBar />
+        <div className="mx-auto max-w-[1340px]">
+          <AppWindow caption="A live demo. Click around.">
             {/* A set height on wider screens even before hydration, so the swap from the still to
                 the live demo shifts nothing. */}
             <div className="sm:h-[min(760px,calc(100svh-12rem))] sm:overflow-hidden">
@@ -70,28 +67,9 @@ export function HeroSection() {
                 className="h-full"
               />
             </div>
-          </div>
+          </AppWindow>
         </div>
       </div>
     </>
-  )
-}
-
-/** A macOS title bar, so the demo reads as the desktop app it is. */
-function WindowBar() {
-  return (
-    <div className="relative flex h-9 items-center border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3.5">
-      <div className="flex gap-2" aria-hidden>
-        <span className="size-3 rounded-full bg-[#ff5f57]" />
-        <span className="size-3 rounded-full bg-[#febc2e]" />
-        <span className="size-3 rounded-full bg-[#28c840]" />
-      </div>
-      <span className="absolute inset-x-0 text-center text-[13px] font-medium text-[var(--color-text-primary)]">
-        Talyx
-      </span>
-      <span className="ml-auto hidden font-mono text-[12px] text-[var(--color-text-secondary)] sm:block">
-        A live demo. Click around.
-      </span>
-    </div>
   )
 }

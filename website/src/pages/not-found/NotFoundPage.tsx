@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { useNoIndex } from '@/shared/hooks/useNoIndex'
-import { AppScreenshot, GUTTER, STEP, stagger } from '@/shared/ui/page'
+import { AppScreenshot, GUTTER, STEP, stagger, WIDTH } from '@/shared/ui/page'
 
 const ELSEWHERE = [
   { to: '/roadmap', label: 'See the roadmap' },
@@ -14,7 +14,7 @@ export function NotFoundPage() {
 
   return (
     <section
-      className={`${GUTTER} grid flex-1 items-center gap-16 pt-20 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12 lg:gap-x-8`}
+      className={`${GUTTER} ${WIDTH} grid w-full flex-1 items-center gap-16 pt-20 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12 lg:gap-x-8`}
     >
       <div className="lg:col-span-6">
         <h1

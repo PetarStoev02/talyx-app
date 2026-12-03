@@ -4,12 +4,14 @@ import { APP_VERSION, ISSUES_URL, REPO_URL } from '../../shared/data/release'
 import {
   AppScreenshot,
   Body,
+  CARD,
   GUTTER,
   ItemTitle,
   PageHero,
   SectionHeading,
   STEP,
-  stagger
+  stagger,
+  WIDTH
 } from '../../shared/ui/page'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
 
@@ -56,11 +58,13 @@ const linkClass =
 /** A section: heading on the left, content on the right, the way the landing page sets it. */
 function PressSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className={`${GUTTER} grid gap-12 py-16 md:grid-cols-12 md:py-24`}>
-      <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
-        <SectionHeading>{title}</SectionHeading>
+    <section className={`${GUTTER} py-16 md:py-24`}>
+      <div className={`${WIDTH} grid gap-12 md:grid-cols-12`}>
+        <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
+          <SectionHeading>{title}</SectionHeading>
+        </div>
+        <div className="md:col-span-8">{children}</div>
       </div>
-      <div className="md:col-span-8">{children}</div>
     </section>
   )
 }
@@ -89,18 +93,20 @@ export function PressKitPage() {
             and no telemetry.
           </Body>
         </div>
-        <ul className="mt-16 grid gap-x-10 gap-y-10 sm:grid-cols-2">
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2">
           {features.map(({ slug, title, shortDescription }, i) => (
-            <li key={slug} data-reveal style={stagger(i % 4)}>
+            <li key={slug} data-reveal style={stagger(i % 4)} className={CARD}>
               <ItemTitle>{title}</ItemTitle>
-              <Body className="mt-3">{shortDescription}</Body>
+              <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
+                {shortDescription}
+              </p>
             </li>
           ))}
         </ul>
       </PressSection>
 
       <PressSection title="Key facts">
-        <dl className="space-y-8">
+        <dl className={`${CARD} space-y-6 md:p-10`}>
           {FACTS.map(({ label, value }, i) => (
             <div
               key={label}
@@ -143,20 +149,20 @@ export function PressKitPage() {
       </PressSection>
 
       <PressSection title="Boilerplate">
-        <div className="space-y-12">
+        <div className="space-y-4">
           {BOILERPLATE.map(({ title, text }, i) => (
-            <div key={title} data-reveal style={stagger(i)}>
+            <div key={title} data-reveal style={stagger(i)} className={CARD}>
               <ItemTitle>{title}</ItemTitle>
-              <Body className="mt-3">{text}</Body>
+              <p className="mt-2 leading-relaxed text-[var(--color-text-primary)]">{text}</p>
             </div>
           ))}
         </div>
       </PressSection>
 
       <PressSection title="Brand assets">
-        <ul className="space-y-8">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {ASSETS.map(({ label, description, href }, i) => (
-            <li key={href} data-reveal style={stagger(i)}>
+            <li key={href} data-reveal style={stagger(i)} className={CARD}>
               <a href={href} download className={linkClass} style={STEP.lead}>
                 {label}
               </a>

@@ -2,13 +2,11 @@ import { ArrowRight, Check } from 'lucide-react'
 import { faqEntries } from '../../../shared/data/seo'
 import { ISSUES_URL, REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
-import { GUTTER, STEP } from '../../../shared/ui/page'
+import { CARD, GUTTER, STEP, WIDTH } from '../../../shared/ui/page'
 import { GitHubIcon } from '../../../shared/ui/icons'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
 
-const WIDTH = 'mx-auto max-w-[1160px]'
 const HEADING = 'leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]'
-const CARD = 'rounded-[28px] bg-[var(--color-bg-secondary)] p-6 sm:p-8'
 
 /** The landing page after the feature cards, in the order a visitor's doubts come up. */
 export function ClosingSections() {

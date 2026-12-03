@@ -1,13 +1,14 @@
 import { ISSUES_URL } from '../../shared/data/release'
 import {
   AppScreenshot,
-  Body,
+  CARD,
   GUTTER,
   ItemTitle,
   PageHero,
   SectionHeading,
   STEP,
-  stagger
+  stagger,
+  WIDTH
 } from '../../shared/ui/page'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
 
@@ -90,7 +91,7 @@ const SHIPPED_SCREENS = [
   { src: '/previews/room.jpg', alt: 'A group room in Talyx' }
 ]
 
-/** A status as a heading on the left and its items, unboxed, on the right. */
+/** A status: its heading and lead, then its items as cards. */
 function StatusSection({
   title,
   lead,
@@ -103,20 +104,30 @@ function StatusSection({
   children?: React.ReactNode
 }) {
   return (
-    <section className={`${GUTTER} grid gap-12 py-16 md:grid-cols-12 md:py-24`}>
-      <div className="md:col-span-4">
-        <SectionHeading>{title}</SectionHeading>
-        <Body className="mt-6">{lead}</Body>
+    <section className={`${GUTTER} py-16 md:py-24`}>
+      <div className={WIDTH}>
+        <div className="grid gap-6 md:grid-cols-2 md:items-end">
+          <SectionHeading>{title}</SectionHeading>
+          <p
+            data-reveal
+            className="max-w-[44ch] text-[var(--color-text-secondary)] md:justify-self-end"
+            style={STEP.body}
+          >
+            {lead}
+          </p>
+        </div>
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, i) => (
+            <li key={item.title} data-reveal style={stagger(i % 3)} className={CARD}>
+              <ItemTitle>{item.title}</ItemTitle>
+              <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">
+                {item.description}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {children}
       </div>
-      <ul className="grid gap-x-10 gap-y-12 sm:grid-cols-2 md:col-span-8">
-        {items.map((item, i) => (
-          <li key={item.title} data-reveal style={stagger(i % 4)}>
-            <ItemTitle>{item.title}</ItemTitle>
-            <Body className="mt-3">{item.description}</Body>
-          </li>
-        ))}
-      </ul>
-      {children ? <div className="md:col-span-12">{children}</div> : null}
     </section>
   )
 }
@@ -133,34 +144,43 @@ export function RoadmapPage() {
         lead="Everything here is in the app you can download today."
         items={shipped}
       >
-        <ul className="mt-12 grid gap-10 md:grid-cols-3">
+        <ul className="mt-4 grid gap-4 md:grid-cols-3">
           {SHIPPED_SCREENS.map(({ src, alt }, i) => (
-            <li key={src} data-reveal style={stagger(i)}>
-              <AppScreenshot src={src} alt={alt} />
+            <li key={src} data-reveal style={stagger(i)} className={`${CARD} p-3 sm:p-3`}>
+              <img
+                src={src}
+                alt={alt}
+                width={1100}
+                height={720}
+                loading="lazy"
+                className="w-full rounded-2xl"
+              />
             </li>
           ))}
         </ul>
       </StatusSection>
       <StatusSection title="Next" lead="Not in 1.0 yet, and no dates set." items={next} />
 
-      <section className={`${GUTTER} grid gap-12 py-16 md:grid-cols-12 md:py-24`}>
-        <div className="md:col-span-4">
-          <SectionHeading>Ask for it</SectionHeading>
-        </div>
-        <p
+      <section className={`${GUTTER} pt-8 pb-24 md:pb-32`}>
+        <div
           data-reveal
-          className="max-w-[40ch] leading-snug text-[var(--color-text-primary)] md:col-span-8"
-          style={STEP.lead}
+          className={`${WIDTH} ${CARD} grid gap-8 md:grid-cols-2 md:items-center md:p-14`}
         >
-          Missing something you need?{' '}
-          <a
-            href={ISSUES_URL}
-            className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-70"
+          <SectionHeading>Ask for it</SectionHeading>
+          <p
+            className="max-w-[40ch] leading-snug text-[var(--color-text-primary)]"
+            style={STEP.lead}
           >
-            Ask for it in a GitHub issue
-          </a>
-          . Issues are public, and requests there help decide what comes next.
-        </p>
+            Missing something you need?{' '}
+            <a
+              href={ISSUES_URL}
+              className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-70"
+            >
+              Ask for it in a GitHub issue
+            </a>
+            . Issues are public, and requests there help decide what comes next.
+          </p>
+        </div>
       </section>
 
       <DownloadSection />

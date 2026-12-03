@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams } from '@tanstack/react-router'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { GUTTER, STEP } from '@/shared/ui/page'
+import { GUTTER, STEP, WIDTH } from '@/shared/ui/page'
 
 import privacyMd from './content/privacy.md?raw'
 import refundMd from './content/refund.md?raw'
@@ -145,7 +145,7 @@ export function LegalPage() {
 
   if (!page) {
     return (
-      <section className={`${GUTTER} pt-20 pb-32 md:pt-32 md:pb-48`}>
+      <section className={`${GUTTER} ${WIDTH} pt-20 pb-32 md:pt-32 md:pb-48`}>
         <h1
           className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"
           style={STEP.heading}
@@ -166,7 +166,7 @@ export function LegalPage() {
   }
 
   return (
-    <div className={`${GUTTER} grid gap-12 pt-20 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12`}>
+    <div className={`${GUTTER} ${WIDTH} grid gap-12 pt-20 pb-32 md:pt-32 md:pb-48 lg:grid-cols-12`}>
       {headings.length > 0 && (
         <nav
           aria-label="Contents"
