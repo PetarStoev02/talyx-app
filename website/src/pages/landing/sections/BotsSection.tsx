@@ -1,7 +1,8 @@
 import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
 import { BotAvatar } from '../../../shared/ui/RosterChatFragment'
-import { GUTTER, STEP, Wallpaper } from '../../../shared/ui/page'
+import { GUTTER, STEP } from '../../../shared/ui/page'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
+import { World } from '../../../shared/ui/World'
 
 /** Bots from the live demo's roster (tests/fixtures/roster), with their looks and descriptions. */
 const BOTS = [
@@ -45,7 +46,7 @@ export function BotsSection() {
         data-reveal
         className="relative isolate mx-auto mt-28 max-w-[1160px] overflow-hidden rounded-[28px] p-4 sm:p-12 md:mt-40 md:p-20"
       >
-        <Wallpaper objectPosition="60% 60%" loading="lazy" />
+        <World />
         <div className="rounded-2xl bg-[var(--color-bg)] p-6 shadow-2xl sm:p-12">
           <h2
             className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"

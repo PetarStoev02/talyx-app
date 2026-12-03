@@ -10,10 +10,10 @@ import {
   ItemTitle,
   PageHero,
   SectionHeading,
-  STEP,
-  Wallpaper
+  STEP
 } from '../../shared/ui/page'
 import { RosterChatFragment } from '../../shared/ui/RosterChatFragment'
+import { World } from '../../shared/ui/World'
 
 const TYPE_STEPS = [
   {
@@ -176,7 +176,7 @@ export function DesignPage() {
         </div>
         <div data-reveal className="space-y-8 md:col-span-7">
           <div className="relative isolate overflow-hidden rounded-2xl px-3 py-6 sm:p-8">
-            <Wallpaper loading="lazy" />
+            <World />
             <RosterChatFragment />
           </div>
           <AppScreenshot src="/previews/chat.jpg" alt="Talyx: the roster and a chat with Talyx" />

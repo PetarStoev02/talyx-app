@@ -5,7 +5,7 @@ import { MIN_MACOS } from '../../shared/data/offer'
 import { PRIVACY_LEDGER } from '../../shared/data/privacy'
 import { APP_VERSION } from '../../shared/data/release'
 import { NavAnchor } from '../../shared/ui/NavAnchor'
-import { Wallpaper } from '../../shared/ui/page'
+import { World } from '../../shared/ui/World'
 
 const MENU_LEDGER = PRIVACY_LEDGER.flatMap(({ figure, counted, inMenu }) =>
   inMenu ? [{ figure, caption: counted }] : []
@@ -58,7 +58,7 @@ export function ProductPanel() {
       ))}
       preview={
         <figure className="relative isolate overflow-hidden rounded-2xl p-6">
-          <Wallpaper />
+          <World />
           {active.preview ? (
             <img
               key={active.preview}

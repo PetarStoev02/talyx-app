@@ -1,3 +1,4 @@
+import { World } from './World'
 /**
  * The building blocks every inner page is set in, so they share the landing
  * page's margins, five type steps and full-ink text.
@@ -106,37 +107,11 @@ export function ItemTitle({ children }: { children: React.ReactNode }) {
   )
 }
 
-/**
- * The voxel island (scripts/voxelWorld.mjs), filling its `relative isolate` parent behind
- * everything else in it. `objectPosition` picks which part of the picture shows.
- */
-export function Wallpaper({
-  className = '',
-  objectPosition,
-  loading
-}: {
-  className?: string
-  objectPosition?: string
-  loading?: 'lazy' | 'eager'
-}) {
-  return (
-    <img
-      src="/voxel-world.svg"
-      alt=""
-      width={2400}
-      height={1350}
-      loading={loading}
-      className={`absolute inset-0 -z-10 size-full object-cover ${className}`}
-      style={objectPosition ? { objectPosition } : undefined}
-    />
-  )
-}
-
-/** A screenshot of the real app on the voxel island, the way the landing page shows it. */
+/** A screenshot of the real app in the world backdrop, the way the landing page shows it. */
 export function AppScreenshot({ src, alt }: { src: string; alt: string }) {
   return (
     <figure className="relative isolate overflow-hidden rounded-2xl p-4 md:p-8">
-      <Wallpaper loading="lazy" />
+      <World />
       <img
         src={src}
         alt={alt}

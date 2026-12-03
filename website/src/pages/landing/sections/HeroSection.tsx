@@ -1,8 +1,9 @@
 import { ArrowRight } from 'lucide-react'
 import { REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
-import { GUTTER, STEP, stagger, Wallpaper } from '../../../shared/ui/page'
+import { GUTTER, STEP, stagger } from '../../../shared/ui/page'
 import { AppDemo } from '../../../features/app-demo/AppEmbed'
+import { World } from '../../../shared/ui/World'
 
 export function HeroSection() {
   return (
@@ -56,7 +57,7 @@ export function HeroSection() {
       </section>
       <div data-reveal style={stagger(2)} className={GUTTER}>
         <div className="relative isolate mx-auto max-w-[1340px] overflow-hidden rounded-[28px] px-3 pt-3 pb-6 sm:px-8 sm:pt-10 sm:pb-8">
-          <Wallpaper objectPosition="50% 80%" loading="eager" />
+          <World />
           <div className="overflow-hidden rounded-xl bg-[var(--color-bg)] shadow-2xl">
             <WindowBar />
             {/* A set height on wider screens even before hydration, so the swap from the still to

@@ -4,7 +4,8 @@ import type { BlockShape, BlockState } from '@contract/moduleHost'
 import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
 import { useTurnToCursor } from '@renderer/shared/hooks/useTurnToCursor'
 import { ASSETS, DOWNLOADS } from '../../shared/data/release'
-import { GUTTER, STEP, Wallpaper } from '../../shared/ui/page'
+import { GUTTER, STEP } from '../../shared/ui/page'
+import { World } from '../../shared/ui/World'
 
 type Asset = keyof typeof ASSETS
 
@@ -24,17 +25,17 @@ interface Resident {
 
 // A roster scattered over the field, Talyx in the middle. Hues index the app's block hues.
 const RESIDENTS: Resident[] = [
-  { shape: 'talyx', hue: 0, size: 112, x: 50, y: 42 },
-  { shape: 'cube', hue: 7, size: 64, x: 8, y: 30 },
-  { shape: 'tall', hue: 1, size: 72, x: 19, y: 62 },
-  { shape: 'slab', hue: 4, size: 56, x: 31, y: 24 },
-  { shape: 'stair', hue: 9, size: 64, x: 36, y: 70 },
-  { shape: 'twin', hue: 11, size: 60, x: 63, y: 74 },
-  { shape: 'tower', hue: 2, size: 72, x: 68, y: 22 },
-  { shape: 'cube', hue: 5, size: 56, x: 80, y: 56 },
-  { shape: 'tall', hue: 8, size: 60, x: 91, y: 26 },
-  { shape: 'slab', hue: 0, size: 52, x: 93, y: 78 },
-  { shape: 'twin', hue: 6, size: 48, x: 4, y: 82 }
+  { shape: 'talyx', hue: 0, size: 112, x: 50, y: 70 },
+  { shape: 'cube', hue: 7, size: 64, x: 8, y: 84 },
+  { shape: 'tall', hue: 1, size: 72, x: 19, y: 78 },
+  { shape: 'slab', hue: 4, size: 56, x: 30, y: 88 },
+  { shape: 'stair', hue: 9, size: 64, x: 38, y: 76 },
+  { shape: 'twin', hue: 11, size: 60, x: 62, y: 86 },
+  { shape: 'tower', hue: 2, size: 72, x: 70, y: 74 },
+  { shape: 'cube', hue: 5, size: 56, x: 80, y: 86 },
+  { shape: 'tall', hue: 8, size: 60, x: 90, y: 78 },
+  { shape: 'slab', hue: 0, size: 52, x: 96, y: 90 },
+  { shape: 'twin', hue: 6, size: 48, x: 3, y: 92 }
 ]
 
 /** What a bot does on each click: it starts working, then asks for you, then rests. */
@@ -59,8 +60,8 @@ export function DownloadSection() {
       id="download"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden text-white"
     >
-      <Wallpaper objectPosition="50% 70%" loading="lazy" />
-      <div className="absolute inset-0 -z-10 bg-black/35" />
+      <World time="sunset" className="[&_.world-bots]:hidden" />
+      <div className="absolute inset-0 -z-10 bg-black/20" />
 
       <div className={`${GUTTER} pt-28 text-center md:pt-36`}>
         <h2
