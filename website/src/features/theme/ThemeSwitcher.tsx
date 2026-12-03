@@ -9,7 +9,7 @@ export function ThemeSwitcher({ theme, setTheme }: { theme: Theme; setTheme: (t:
   ]
 
   return (
-    <div className="inline-flex items-center overflow-hidden rounded-2xl bg-[var(--color-bg-secondary)] p-1">
+    <div className="inline-flex items-center overflow-hidden rounded-2xl bg-[var(--color-bg)] p-1">
       {options.map((opt) => (
         <button
           key={opt.value}
