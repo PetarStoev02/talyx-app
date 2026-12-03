@@ -139,9 +139,11 @@ function DesktopNav({ menu }: { menu: ReturnType<typeof useHoverMenu> }) {
                 id={`menu-${id}`}
                 role="region"
                 aria-label={label}
-                className={`menu-drop absolute inset-x-0 top-full bg-[var(--color-bg)] pt-6 pb-10 ${GUTTER}`}
+                className={`menu-drop absolute inset-x-0 top-full bg-[var(--color-bg)] pt-3 pb-6 ${GUTTER}`}
               >
-                <Panel />
+                <div className="mx-auto max-w-[1340px]">
+                  <Panel />
+                </div>
               </div>
             </>
           ) : null}

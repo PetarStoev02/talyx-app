@@ -1,126 +1,107 @@
-import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { features, INSTALLER_LINKS, resources, type FeatureNav } from '../../shared/data/navigation'
+import { ArrowRight } from 'lucide-react'
+import { features, INSTALLER_LINKS, resources } from '../../shared/data/navigation'
 import { MIN_MACOS } from '../../shared/data/offer'
-import { PRIVACY_LEDGER } from '../../shared/data/privacy'
 import { APP_VERSION } from '../../shared/data/release'
 import { NavAnchor } from '../../shared/ui/NavAnchor'
-import { World } from '../../shared/ui/World'
+import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignette'
 
-const MENU_LEDGER = PRIVACY_LEDGER.flatMap(({ figure, counted, inMenu }) =>
-  inMenu ? [{ figure, caption: counted }] : []
-)
+// The header's menus: a card per page, each with the diorama its page uses, as the site's cards do.
 
-const ITEM =
-  'block rounded-xl px-4 py-3 transition-colors duration-150 data-[active=true]:bg-[var(--color-bg-secondary)] focus-visible:bg-[var(--color-bg-secondary)] focus-visible:outline-none'
+const CARD =
+  'group flex h-full flex-col gap-3 rounded-2xl p-2 transition-colors duration-150 hover:bg-[var(--color-bg-secondary)] focus-visible:bg-[var(--color-bg-secondary)] focus-visible:outline-none'
 
-function ItemText({ title, description }: { title: string; description: string }) {
+function CardBody({
+  scene,
+  index,
+  title,
+  description
+}: {
+  scene: VignetteName
+  index: number
+  title: string
+  description: string
+}) {
   return (
     <>
-      <span className="block text-[17px] font-semibold text-[var(--color-text-primary)]">
-        {title}
-      </span>
-      <span className="mt-0.5 block text-[15px] text-[var(--color-text-secondary)]">
-        {description}
+      <Vignette name={scene} backdrop={backdropAt(index)} className="h-24" />
+      <span className="px-1 pb-1">
+        <span className="block text-[15px] font-semibold text-[var(--color-text-primary)] underline-offset-4 group-hover:underline">
+          {title}
+        </span>
+        <span className="mt-0.5 block text-[13px] leading-snug text-[var(--color-text-secondary)]">
+          {description}
+        </span>
       </span>
     </>
   )
 }
 
-/** The panel's two halves: what you can open on the left, what it looks like on the right. */
-function PanelGrid({ list, preview }: { list: React.ReactNode; preview: React.ReactNode }) {
-  return (
-    <div className="grid gap-8 lg:grid-cols-12">
-      <ul className="space-y-1 lg:col-span-5">{list}</ul>
-      <div className="hidden lg:col-span-7 lg:block">{preview}</div>
-    </div>
-  )
-}
-
 export function ProductPanel() {
-  const [active, setActive] = useState<FeatureNav>(features[0])
-
   return (
-    <PanelGrid
-      list={features.map((feature) => (
+    <ul className="grid grid-cols-4 gap-2">
+      {features.map((feature, i) => (
         <li key={feature.slug}>
-          <Link
-            to="/features/$slug"
-            params={{ slug: feature.slug }}
-            data-active={feature.slug === active.slug}
-            onMouseEnter={() => setActive(feature)}
-            onFocus={() => setActive(feature)}
-            className={ITEM}
-          >
-            <ItemText title={feature.title} description={feature.shortDescription} />
+          <Link to="/features/$slug" params={{ slug: feature.slug }} className={CARD}>
+            <CardBody
+              scene={feature.scene}
+              index={i}
+              title={feature.title}
+              description={feature.shortDescription}
+            />
           </Link>
         </li>
       ))}
-      preview={
-        <figure className="relative isolate overflow-hidden rounded-2xl p-6">
-          <World scene="lakes" />
-          {active.preview ? (
-            <img
-              key={active.preview}
-              src={active.preview}
-              alt={`Talyx: ${active.title}`}
-              width={1100}
-              height={720}
-              className="card-swap w-full rounded-xl"
-            />
-          ) : (
-            <dl
-              key={active.slug}
-              className="card-swap grid aspect-[1100/720] content-center gap-8 rounded-xl bg-[var(--color-bg)] p-10 text-[var(--color-text-primary)]"
-            >
-              {MENU_LEDGER.map(({ figure, caption }) => (
-                <div key={caption} className="grid grid-cols-[4rem_1fr] items-baseline gap-5">
-                  <dt className="text-right text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-                    {figure}
-                  </dt>
-                  <dd className="text-[17px]">{caption}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <figcaption className="mt-4 text-[15px] text-white">{active.shortDescription}</figcaption>
-        </figure>
-      }
-    />
+      <li>
+        <Link
+          to="/pricing"
+          className="flex h-full flex-col justify-end gap-2 rounded-2xl bg-[var(--color-bg-secondary)] p-5 transition-colors hover:bg-[var(--color-border)]"
+        >
+          <span className="text-[22px] leading-tight font-semibold tracking-tight text-[var(--color-text-primary)]">
+            Free, and open source.
+          </span>
+          <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-text-secondary)]">
+            See pricing <ArrowRight className="size-3.5" />
+          </span>
+        </Link>
+      </li>
+    </ul>
   )
 }
 
 export function ResourcesPanel() {
   return (
-    <PanelGrid
-      list={resources.map((resource) => (
-        <li key={resource.to}>
-          <Link to={resource.to} className={`${ITEM} hover:bg-[var(--color-bg-secondary)]`}>
-            <ItemText title={resource.title} description={resource.shortDescription} />
-          </Link>
-        </li>
-      ))}
-      preview={
-        <div className="rounded-2xl bg-[var(--color-text-primary)] p-10 text-[var(--color-bg)]">
-          <p className="text-[44px] leading-none font-semibold tracking-[-0.03em]">
-            Download Talyx.
-          </p>
-          <p className="mt-4 text-[17px]">
-            Free and open source. Version {APP_VERSION}, for {MIN_MACOS} or newer and Linux x64.
-          </p>
-          <ul className="mt-8 grid grid-cols-2 gap-3">
-            {INSTALLER_LINKS.map((link) => (
-              <li key={link.label}>
-                <NavAnchor
-                  link={link}
-                  className="flex min-h-12 items-center rounded-2xl bg-[var(--color-bg)] px-6 text-[17px] font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 active:translate-y-0"
-                />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-[15px] opacity-75">Windows comes later.</p>
-        </div>
-      }
-    />
+    <div className="grid grid-cols-4 gap-2">
+      <ul className="col-span-3 grid grid-cols-3 gap-2">
+        {resources.map((resource, i) => (
+          <li key={resource.to}>
+            <Link to={resource.to} className={CARD}>
+              <CardBody
+                scene={resource.scene}
+                index={i}
+                title={resource.title}
+                description={resource.shortDescription}
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col rounded-2xl bg-[var(--color-text-primary)] p-5 text-[var(--color-bg)]">
+        <p className="text-[22px] leading-tight font-semibold tracking-tight">Download Talyx.</p>
+        <p className="mt-1 text-[13px] opacity-75">
+          Version {APP_VERSION}, for {MIN_MACOS} or newer and Linux x64. Windows comes later.
+        </p>
+        <ul className="mt-auto grid grid-cols-2 gap-1.5 pt-4">
+          {INSTALLER_LINKS.map((link) => (
+            <li key={link.label}>
+              <NavAnchor
+                link={link}
+                className="flex min-h-9 items-center rounded-xl bg-[var(--color-bg)] px-3 py-1.5 text-[13px] leading-tight font-semibold text-[var(--color-text-primary)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 active:translate-y-0"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }

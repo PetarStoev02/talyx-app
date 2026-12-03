@@ -1,4 +1,4 @@
-import { features, type FeatureSlug } from '../../shared/data/navigation'
+import { features } from '../../shared/data/navigation'
 import { MIN_MACOS } from '../../shared/data/offer'
 import { APP_VERSION, ISSUES_URL, REPO_URL } from '../../shared/data/release'
 import {
@@ -13,19 +13,8 @@ import {
   stagger,
   WIDTH
 } from '../../shared/ui/page'
-import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignette'
+import { backdropAt, Vignette } from '../../shared/ui/Vignette'
 import { DownloadSection } from '../../widgets/download/DownloadSection'
-
-/** The diorama on each feature's card. */
-const FEATURE_SCENES: Record<FeatureSlug, VignetteName> = {
-  roster: 'row',
-  manager: 'handoff',
-  rooms: 'meeting',
-  routines: 'clockTower',
-  'bot-details': 'lectern',
-  'models-and-keys': 'key',
-  privacy: 'safe'
-}
 
 const FACTS = [
   { label: 'Version', value: APP_VERSION },
@@ -110,14 +99,14 @@ export function PressKitPage() {
           </Body>
         </div>
         <ul className="mt-12 grid gap-4 sm:grid-cols-2">
-          {features.map(({ slug, title, shortDescription }, i) => (
+          {features.map(({ slug, title, shortDescription, scene }, i) => (
             <li
               key={slug}
               data-reveal
               style={stagger(i % 4)}
               className={`${CARD} grid gap-6 p-4 sm:grid-cols-[180px_1fr] sm:items-center sm:p-4`}
             >
-              <Vignette name={FEATURE_SCENES[slug]} backdrop={backdropAt(i)} className="h-32" />
+              <Vignette name={scene} backdrop={backdropAt(i)} className="h-32" />
               <div className="px-2 pb-3 sm:py-3">
                 <ItemTitle>{title}</ItemTitle>
                 <p className="mt-2 leading-relaxed text-[var(--color-text-secondary)]">

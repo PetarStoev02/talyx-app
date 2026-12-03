@@ -1,3 +1,4 @@
+import type { VignetteName } from '../ui/Vignette'
 import { ASSETS, DOWNLOADS, REPO_URL } from './release'
 
 /** Every feature page the header's menus and the footer link to. */
@@ -7,6 +8,8 @@ export interface FeatureNav {
   shortDescription: string
   /** A screenshot of the app view that does this, from /previews; null when no single screen shows it. */
   preview: string | null
+  /** The diorama on its card in the menu and the press kit. */
+  scene: VignetteName
 }
 
 export const features = [
@@ -14,43 +17,50 @@ export const features = [
     slug: 'roster',
     title: 'Roster',
     shortDescription: 'Every bot in one list, with pins, folders and what each one is doing.',
-    preview: '/previews/chat.jpg'
+    preview: '/previews/chat.jpg',
+    scene: 'row'
   },
   {
     slug: 'manager',
     title: 'Talyx, the manager',
     shortDescription: 'Ask Talyx and it hands the work to the right bot, then briefs you.',
-    preview: '/previews/chat.jpg'
+    preview: '/previews/chat.jpg',
+    scene: 'handoff'
   },
   {
     slug: 'rooms',
     title: 'Group rooms',
     shortDescription: 'Two to six bots in one conversation, hosted by the engine.',
-    preview: '/previews/room.jpg'
+    preview: '/previews/room.jpg',
+    scene: 'meeting'
   },
   {
     slug: 'routines',
     title: 'Routines',
     shortDescription: 'Jobs a bot runs on a schedule, even with Talyx closed.',
-    preview: '/previews/details.jpg'
+    preview: '/previews/details.jpg',
+    scene: 'clockTower'
   },
   {
     slug: 'bot-details',
     title: 'Bot details',
     shortDescription: 'A bot\u2019s title, model, look and SOUL in one panel.',
-    preview: '/previews/details.jpg'
+    preview: '/previews/details.jpg',
+    scene: 'lectern'
   },
   {
     slug: 'models-and-keys',
     title: 'Models and keys',
     shortDescription: 'Use your own API keys, account sign-ins or custom endpoints.',
-    preview: '/previews/details.jpg'
+    preview: '/previews/details.jpg',
+    scene: 'key'
   },
   {
     slug: 'privacy',
     title: 'Privacy',
     shortDescription: 'No account, no server and no telemetry in the free app.',
-    preview: null
+    preview: null,
+    scene: 'safe'
   }
 ] as const satisfies readonly FeatureNav[]
 
@@ -58,10 +68,30 @@ export const features = [
 export type FeatureSlug = (typeof features)[number]['slug']
 
 export const resources = [
-  { to: '/roadmap', title: 'Roadmap', shortDescription: 'What is shipped and what is next.' },
-  { to: '/press', title: 'Press kit', shortDescription: 'Logos, screenshots and the facts.' },
-  { to: '/contact', title: 'Contact', shortDescription: 'Questions, bugs and ideas.' }
-] as const
+  {
+    to: '/roadmap',
+    title: 'Roadmap',
+    shortDescription: 'What is shipped and what is next.',
+    scene: 'signpost'
+  },
+  {
+    to: '/press',
+    title: 'Press kit',
+    shortDescription: 'Logos, screenshots and the facts.',
+    scene: 'noticeBoard'
+  },
+  {
+    to: '/contact',
+    title: 'Contact',
+    shortDescription: 'Questions, bugs and ideas.',
+    scene: 'mailbox'
+  }
+] as const satisfies ReadonlyArray<{
+  to: string
+  title: string
+  shortDescription: string
+  scene: VignetteName
+}>
 
 /** A link in a menu or the footer: a route in this site, or a plain URL. */
 export type NavLink =
