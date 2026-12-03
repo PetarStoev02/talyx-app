@@ -1,6 +1,5 @@
 import { ISSUES_URL } from '../../shared/data/release'
 import {
-  AppScreenshot,
   CARD,
   GUTTER,
   ItemTitle,
@@ -158,13 +157,7 @@ function StatusSection({
 export function RoadmapPage() {
   return (
     <>
-      <PageHero title="Roadmap" lead="What Talyx 1.0 does today, and what comes next.">
-        <AppScreenshot
-          src="/previews/chat.jpg"
-          alt="Talyx: the roster and a chat with Talyx"
-          scene="dunes"
-        />
-      </PageHero>
+      <PageHero title="Roadmap" lead="What Talyx 1.0 does today, and what comes next." />
 
       <StatusSection
         title="In 1.0"
