@@ -8,7 +8,7 @@ export function HeroSection() {
   return (
     <>
       <section className={`${GUTTER} pt-16 pb-12 md:pt-24 md:pb-16`}>
-        <div className="grid gap-10 md:gap-14 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <div className="mx-auto grid max-w-[1340px] gap-10 md:gap-14 lg:grid-cols-12 lg:items-end lg:gap-8">
           <h1
             className="lines leading-[0.98] font-semibold tracking-[-0.045em] text-[var(--color-text-primary)] lg:col-span-8"
             style={STEP.display}
