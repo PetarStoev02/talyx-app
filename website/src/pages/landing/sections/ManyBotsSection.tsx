@@ -1,7 +1,8 @@
 import { Pencil } from 'lucide-react'
 import { BlockAvatar } from '@renderer/shared/ui/BlockAvatar'
 import { BotAvatar } from '../../../shared/ui/RosterChatFragment'
-import { GUTTER, STEP } from '../../../shared/ui/page'
+import { GUTTER, STEP, WorldStrip } from '../../../shared/ui/page'
+import type { SceneName } from '../../../shared/lib/voxelWorld'
 
 // Each card's mock-up shows what the live demo holds (tests/fixtures/roster), in the app's words.
 
@@ -32,6 +33,7 @@ export function ManyBotsSection() {
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           <Card
             tint={TINT.charge}
+            scene={SCENE.charge}
             title="You stay in charge"
             text="A bot asks before it runs a command. Allow it once, for the rest of the chat or always, or say no."
           >
@@ -39,6 +41,7 @@ export function ManyBotsSection() {
           </Card>
           <Card
             tint={TINT.routines}
+            scene={SCENE.routines}
             title="Routines"
             text="Give a bot a job on a schedule, such as a Monday cash report. The engine runs it even with Talyx closed."
           >
@@ -46,6 +49,7 @@ export function ManyBotsSection() {
           </Card>
           <Card
             tint={TINT.memories}
+            scene={SCENE.memories}
             title="Memories"
             text="The bot saves what it learns as you work together, and reads its memories at the start of every conversation."
           >
@@ -53,6 +57,7 @@ export function ManyBotsSection() {
           </Card>
           <Card
             tint={TINT.rooms}
+            scene={SCENE.rooms}
             title="Group rooms"
             text="Put several bots in one room and they answer in one conversation. You see who is answering and approve what they ask for."
           >
@@ -66,14 +71,23 @@ export function ManyBotsSection() {
 
 /** Each card's hue (an oklch angle), so the four read apart; styles.css turns it into colours. */
 const TINT = { charge: 250, routines: 295, memories: 75, rooms: 160 }
+/** The world each card's mock-up floats on. */
+const SCENE: Record<keyof typeof TINT, SceneName> = {
+  charge: 'highlands',
+  routines: 'lakes',
+  memories: 'forest',
+  rooms: 'meadow'
+}
 
 function Card({
   tint,
+  scene,
   title,
   text,
   children
 }: {
   tint: number
+  scene: SceneName
   title: string
   text: string
   children: React.ReactNode
@@ -81,7 +95,7 @@ function Card({
   return (
     <article
       data-reveal
-      className="tinted flex flex-col gap-8 rounded-[28px] p-6 sm:p-8"
+      className="flex flex-col gap-8 rounded-[28px] bg-[var(--color-bg-secondary)] p-6 sm:p-8"
       style={{ '--tint': tint } as React.CSSProperties}
     >
       <div>
@@ -90,9 +104,11 @@ function Card({
         </h3>
         <p className="mt-2 max-w-[48ch] text-[var(--color-text-secondary)]">{text}</p>
       </div>
-      <div className="mt-auto rounded-2xl bg-[var(--color-bg)] p-4 text-[14px] text-[var(--color-text-primary)] sm:p-5">
-        {children}
-      </div>
+      <WorldStrip scene={scene} className="mt-auto p-3 sm:p-6">
+        <div className="rounded-2xl bg-[var(--color-bg)] p-4 text-[14px] text-[var(--color-text-primary)] shadow-xl sm:p-5">
+          {children}
+        </div>
+      </WorldStrip>
     </article>
   )
 }

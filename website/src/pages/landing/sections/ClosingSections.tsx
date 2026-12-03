@@ -1,7 +1,8 @@
 import { ArrowRight, Check } from 'lucide-react'
 import { REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
-import { CARD, GUTTER, STEP, WIDTH } from '../../../shared/ui/page'
+import { CARD, GUTTER, STEP, WIDTH, WorldStrip } from '../../../shared/ui/page'
+import type { SceneName } from '../../../shared/lib/voxelWorld'
 import { GitHubIcon } from '../../../shared/ui/icons'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
 
@@ -19,20 +20,23 @@ export function ClosingSections() {
   )
 }
 
-const PLACES = [
+const PLACES: Array<{ title: string; tag: string; scene: SceneName; text: string }> = [
   {
     title: 'On your computer',
     tag: 'This computer',
+    scene: 'meadow',
     text: 'The engine runs here, and your keys and sign-ins live here. Talyx hands them over and keeps no copy.'
   },
   {
     title: 'At your model provider',
     tag: 'Your provider',
+    scene: 'lakes',
     text: 'Each bot sends its chats to the provider it uses, under that provider’s terms. A bot’s tools, like web search, can reach other services too.'
   },
   {
     title: 'Nowhere else',
     tag: '0 Talyx servers',
+    scene: 'dunes',
     text: 'There is no Talyx server or account behind the free app, and the app collects no telemetry.'
   }
 ]
@@ -45,12 +49,14 @@ function WhereChatsGo() {
           Where your chats go.
         </h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {PLACES.map(({ title, tag, text }) => (
-            <article key={title} data-reveal className={`${CARD} flex flex-col gap-6`}>
-              <span className="w-fit rounded-full bg-[var(--color-bg)] px-3 py-1 font-mono text-[12px] text-[var(--color-text-secondary)]">
-                {tag}
-              </span>
-              <div>
+          {PLACES.map(({ title, tag, scene, text }) => (
+            <article key={title} data-reveal className={`${CARD} flex flex-col gap-6 p-3 sm:p-3`}>
+              <WorldStrip scene={scene} className="flex h-40 items-end p-4">
+                <span className="rounded-full bg-[var(--color-bg)] px-3 py-1 font-mono text-[12px] text-[var(--color-text-secondary)] shadow-md">
+                  {tag}
+                </span>
+              </WorldStrip>
+              <div className="px-3 pb-4">
                 <h3 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
                   {title}
                 </h3>
@@ -117,8 +123,9 @@ function Free() {
           <p className="text-[var(--color-text-secondary)]" style={STEP.body}>
             Talyx is
           </p>
+          {/* The word filled with a voxel world, so the price reads as the brightest thing here. */}
           <p
-            className="leading-none font-semibold tracking-[-0.045em] text-[var(--color-text-primary)]"
+            className="bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center leading-none font-black tracking-[-0.045em] text-transparent"
             style={STEP.display}
           >
             Free.
@@ -158,21 +165,25 @@ function Free() {
   )
 }
 
-const STEPS = [
+const STEPS: Array<{ title: string; scene: SceneName; text: string }> = [
   {
     title: 'Download it and open it',
+    scene: 'meadow',
     text: `A Mac with ${MIN_MACOS} or newer, or Linux x64. Mac builds are signed and notarized, so they open with a double click.`
   },
   {
     title: 'Let setup install the engine',
+    scene: 'highlands',
     text: 'It installs for your user only, with no admin password.'
   },
   {
     title: 'Add a model',
+    scene: 'lakes',
     text: 'An API key, a sign-in with an account you already have, or a custom endpoint.'
   },
   {
     title: 'Make your first bot',
+    scene: 'forest',
     text: 'Click + in the roster, name it, say what it does and pick its look. Then talk to it.'
   }
 ]
@@ -184,13 +195,15 @@ function FirstBot() {
         <h2 data-reveal className={`${HEADING} max-w-[16ch]`} style={STEP.heading}>
           From download to your first bot.
         </h2>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(({ title, text }, i) => (
-            <li key={title} data-reveal className={`${CARD} flex flex-col gap-10`}>
-              <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold">
-                0{i + 1}
-              </span>
-              <div>
+        <ol className="tint-cycle mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map(({ title, text, scene }, i) => (
+            <li key={title} data-reveal className={`${CARD} flex flex-col gap-6 p-3 sm:p-3`}>
+              <WorldStrip scene={scene} className="h-28 p-3">
+                <span className="tint-accent grid size-9 place-items-center rounded-xl font-mono text-[13px] font-semibold shadow-md">
+                  0{i + 1}
+                </span>
+              </WorldStrip>
+              <div className="px-3 pb-4">
                 <h3 className="text-[19px] leading-tight font-semibold text-[var(--color-text-primary)]">
                   {title}
                 </h3>

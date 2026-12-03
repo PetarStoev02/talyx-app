@@ -1,9 +1,17 @@
 import { Link } from '@tanstack/react-router'
-import { CARD, GUTTER, PageHero, STEP, stagger, WIDTH } from '../../shared/ui/page'
+import { CARD, GUTTER, PageHero, STEP, stagger, WIDTH, WorldStrip } from '../../shared/ui/page'
+import type { SceneName } from '../../shared/lib/voxelWorld'
 
-const PLANS = [
+const PLANS: Array<{
+  name: string
+  scene: SceneName
+  price: string
+  term: string
+  detail: string
+}> = [
   {
     name: 'Talyx',
+    scene: 'meadow',
     price: 'Free',
     term: 'for good',
     detail:
@@ -11,12 +19,14 @@ const PLANS = [
   },
   {
     name: 'Workflows',
+    scene: 'lakes',
     price: '$47',
     term: 'one-time',
     detail: 'The Workflows module. Every later update is included.'
   },
   {
     name: 'Talyx Pro',
+    scene: 'highlands',
     price: '$92',
     term: 'one-time',
     detail: 'Every Talyx module, including the ones still to come. Every later update is included.'
@@ -34,26 +44,29 @@ export function PricingPage() {
       <section className={`${GUTTER} pb-32 md:pb-48`}>
         <div className={WIDTH}>
           <ul className="grid gap-4 md:grid-cols-3">
-            {PLANS.map(({ name, price, term, detail }, i) => (
+            {PLANS.map(({ name, scene, price, term, detail }, i) => (
               <li
                 key={name}
                 data-reveal
                 style={stagger(i)}
-                className={`${CARD} flex flex-col gap-8 md:p-10`}
+                className={`${CARD} flex flex-col gap-6 p-3 sm:p-3`}
               >
-                <h2 className="text-[22px] leading-tight font-semibold text-[var(--color-text-primary)]">
-                  {name}
-                </h2>
-                <p
-                  className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"
-                  style={STEP.heading}
-                >
-                  {price}{' '}
-                  <span className="text-[17px] font-medium tracking-normal text-[var(--color-text-secondary)]">
-                    {term}
-                  </span>
-                </p>
-                <p className="leading-relaxed text-[var(--color-text-secondary)]">{detail}</p>
+                <WorldStrip scene={scene} className="h-32" />
+                <div className="flex flex-col gap-6 px-4 pb-5">
+                  <h2 className="text-[22px] leading-tight font-semibold text-[var(--color-text-primary)]">
+                    {name}
+                  </h2>
+                  <p
+                    className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"
+                    style={STEP.heading}
+                  >
+                    {price}{' '}
+                    <span className="text-[17px] font-medium tracking-normal text-[var(--color-text-secondary)]">
+                      {term}
+                    </span>
+                  </p>
+                  <p className="leading-relaxed text-[var(--color-text-secondary)]">{detail}</p>
+                </div>
               </li>
             ))}
           </ul>
