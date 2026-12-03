@@ -3,6 +3,7 @@ import { REPO_URL } from '../../../shared/data/release'
 import { CTA_LABEL, MIN_MACOS } from '../../../shared/data/offer'
 import { CARD, GUTTER, STEP, WIDTH, WorldStrip } from '../../../shared/ui/page'
 import type { SceneName } from '../../../shared/lib/voxelWorld'
+import { Vignette, type VignetteName } from '../../../shared/ui/Vignette'
 import { GitHubIcon } from '../../../shared/ui/icons'
 import { PROVIDER_LOGOS } from '../../../shared/ui/providerLogos'
 
@@ -20,23 +21,32 @@ export function ClosingSections() {
   )
 }
 
-const PLACES: Array<{ title: string; tag: string; scene: SceneName; text: string }> = [
+const PLACES: Array<{
+  title: string
+  tag: string
+  vignette: VignetteName
+  backdrop: string
+  text: string
+}> = [
   {
     title: 'On your computer',
     tag: 'This computer',
-    scene: 'meadow',
+    vignette: 'desk',
+    backdrop: '#ece6ff',
     text: 'The engine runs here, and your keys and sign-ins live here. Talyx hands them over and keeps no copy.'
   },
   {
     title: 'At your model provider',
     tag: 'Your provider',
-    scene: 'lakes',
+    vignette: 'city',
+    backdrop: '#dcefff',
     text: 'Each bot sends its chats to the provider it uses, under that provider’s terms. A bot’s tools, like web search, can reach other services too.'
   },
   {
     title: 'Nowhere else',
     tag: '0 Talyx servers',
-    scene: 'dunes',
+    vignette: 'emptyLot',
+    backdrop: '#e3f5dc',
     text: 'There is no Talyx server or account behind the free app, and the app collects no telemetry.'
   }
 ]
@@ -49,13 +59,13 @@ function WhereChatsGo() {
           Where your chats go.
         </h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {PLACES.map(({ title, tag, scene, text }) => (
+          {PLACES.map(({ title, tag, vignette, backdrop, text }) => (
             <article key={title} data-reveal className={`${CARD} flex flex-col gap-6 p-3 sm:p-3`}>
-              <WorldStrip scene={scene} className="flex h-40 items-end p-4">
+              <Vignette name={vignette} backdrop={backdrop} className="flex h-48 items-end p-4">
                 <span className="rounded-full bg-[var(--color-bg)] px-3 py-1 font-mono text-[12px] text-[var(--color-text-secondary)] shadow-md">
                   {tag}
                 </span>
-              </WorldStrip>
+              </Vignette>
               <div className="px-3 pb-4">
                 <h3 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
                   {title}

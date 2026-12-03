@@ -318,3 +318,55 @@ export function sceneSvg(biome: Biome): string {
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}" width="${VIEW_WIDTH}" height="${VIEW_HEIGHT}">${body}</svg>\n`
 }
+
+/** A box `w` × `d` tiles and `h` blocks tall from tile (x, y) at height z: its top, left and right faces. */
+export function cuboid(
+  box: { x: number; y: number; z: number; w: number; d: number; h: number },
+  tones: Tones
+): Face[] {
+  const { x, y, z, w, d, h } = box
+  const t = z + h
+  return [
+    {
+      points: [
+        project(x, y, t),
+        project(x + w, y, t),
+        project(x + w, y + d, t),
+        project(x, y + d, t)
+      ],
+      fill: tones[0]
+    },
+    {
+      points: [
+        project(x, y + d, t),
+        project(x + w, y + d, t),
+        project(x + w, y + d, z),
+        project(x, y + d, z)
+      ],
+      fill: tones[1]
+    },
+    {
+      points: [
+        project(x + w, y + d, t),
+        project(x + w, y, t),
+        project(x + w, y, z),
+        project(x + w, y + d, z)
+      ],
+      fill: tones[2]
+    }
+  ]
+}
+
+/** A patch of a face, from (u0, v0) to (u1, v1) across and down it, for windows and screens. */
+export function patch(face: Face, from: Point, to: Point, fill: string): Face {
+  const [tl, tr, br, bl] = face.points as [Point, Point, Point, Point]
+  const at = (u: number, v: number): Point => {
+    const top: Point = [tl[0] + (tr[0] - tl[0]) * u, tl[1] + (tr[1] - tl[1]) * u]
+    const bottom: Point = [bl[0] + (br[0] - bl[0]) * u, bl[1] + (br[1] - bl[1]) * u]
+    return [top[0] + (bottom[0] - top[0]) * v, top[1] + (bottom[1] - top[1]) * v]
+  }
+  return {
+    points: [at(from[0], from[1]), at(to[0], from[1]), at(to[0], to[1]), at(from[0], to[1])],
+    fill
+  }
+}
