@@ -5,14 +5,11 @@ import type { SceneName } from '../../../shared/lib/voxelWorld'
 
 // Each card's mock-up shows what the live demo holds (tests/fixtures/roster), in the app's words.
 
-/** The writer's look in the demo's roster. */
-const WRITER_LOOK = { shape: 'tower', color: 2, faces: false }
-
 /** The delegation claim, then four cards: approvals, routines, memories and rooms. */
 export function ManyBotsSection() {
   return (
     <section className={`${GUTTER} pt-32 md:pt-48`}>
-      <div className="mx-auto max-w-[1160px]">
+      <div className="mx-auto max-w-[1160px] xl:max-w-[1360px]">
         <div data-reveal className="grid gap-6 md:grid-cols-2 md:items-end">
           <h2
             className="leading-none font-semibold tracking-[-0.035em] text-[var(--color-text-primary)]"
@@ -29,7 +26,7 @@ export function ManyBotsSection() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Card
             tint={TINT.charge}
             scene={SCENE.charge}
@@ -94,17 +91,17 @@ function Card({
   return (
     <article
       data-reveal
-      className="flex flex-col gap-8 rounded-[28px] bg-[var(--color-bg-secondary)] p-6 sm:p-8"
+      className="flex flex-col gap-6 rounded-[28px] bg-[var(--color-bg-secondary)] p-5 sm:p-6"
       style={{ '--tint': tint } as React.CSSProperties}
     >
       <div>
-        <h3 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
+        <h3 className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
           {title}
         </h3>
         <p className="mt-2 max-w-[48ch] text-[var(--color-text-secondary)]">{text}</p>
       </div>
-      <WorldStrip scene={scene} className="mt-auto p-3 sm:p-6">
-        <div className="rounded-2xl bg-[var(--color-bg)] p-4 text-[14px] text-[var(--color-text-primary)] shadow-xl sm:p-5">
+      <WorldStrip scene={scene} className="mt-auto p-3 sm:p-4">
+        <div className="rounded-2xl bg-[var(--color-bg)] p-4 text-[13px] text-[var(--color-text-primary)] shadow-xl">
           {children}
         </div>
       </WorldStrip>
@@ -224,17 +221,12 @@ const ROOM = [
   {
     name: 'analyst',
     title: 'Analyst',
-    text: 'More sign-ups from small teams, but we lose the cash a yearly plan pays up front.'
-  },
-  {
-    name: 'writer',
-    title: 'Writer',
-    text: 'Customers asked for it in nine support threads since spring. I can draft the announcement.'
+    text: 'More sign-ups from small teams, but less cash up front.'
   },
   {
     name: 'default',
     title: 'Talyx',
-    text: 'Summary: offer monthly billing and keep the 15% discount on yearly.'
+    text: 'Offer monthly billing and keep the yearly discount.'
   }
 ]
 
@@ -244,7 +236,7 @@ function Room() {
       <div className="flex items-center gap-2">
         <span className="font-semibold">Team discussion</span>
         <span className="font-mono text-[12px] text-[var(--color-text-secondary)]">
-          3 bots and you
+          2 bots and you
         </span>
       </div>
       <p className="mt-4 tint-accent ml-auto w-fit rounded-2xl px-3.5 py-2">
@@ -254,12 +246,7 @@ function Room() {
         {ROOM.map(({ name, title, text }) => (
           <li key={name} className="flex gap-3">
             <span className="shrink-0 pt-0.5">
-              <PokeBot
-                name={name}
-                size={26}
-                label={title}
-                {...(name === 'writer' ? { meta: WRITER_LOOK } : {})}
-              />
+              <PokeBot name={name} size={26} label={title} />
             </span>
             <div>
               <p className="font-semibold">{title}</p>
