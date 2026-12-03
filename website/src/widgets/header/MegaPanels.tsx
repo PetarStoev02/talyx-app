@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { features, INSTALLER_LINKS, resources } from '../../shared/data/navigation'
 import { MIN_MACOS } from '../../shared/data/offer'
-import { APP_VERSION } from '../../shared/data/release'
+import { APP_VERSION, REPO_URL } from '../../shared/data/release'
 import { NavAnchor } from '../../shared/ui/NavAnchor'
 import { backdropAt, Vignette, type VignetteName } from '../../shared/ui/Vignette'
 
@@ -53,17 +53,19 @@ export function ProductPanel() {
         </li>
       ))}
       <li>
-        <Link
-          to="/pricing"
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex h-full flex-col justify-end gap-2 rounded-2xl bg-[var(--color-bg-secondary)] p-5 transition-colors hover:bg-[var(--color-border)]"
         >
           <span className="text-[22px] leading-tight font-semibold tracking-tight text-[var(--color-text-primary)]">
             Free, and open source.
           </span>
           <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--color-text-secondary)]">
-            See pricing <ArrowRight className="size-3.5" />
+            Read the source on GitHub <ArrowRight className="size-3.5" />
           </span>
-        </Link>
+        </a>
       </li>
     </ul>
   )
