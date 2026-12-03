@@ -33,7 +33,7 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-[var(--color-bg)]"
+      className="sticky top-0 z-50 bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] backdrop-blur-xl"
       onMouseLeave={() => menu.scheduleMenu(null, CLOSE_DELAY_MS)}
       onMouseEnter={menu.cancelScheduledMenu}
     >

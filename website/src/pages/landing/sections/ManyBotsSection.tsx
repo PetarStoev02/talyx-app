@@ -31,24 +31,28 @@ export function ManyBotsSection() {
 
         <div className="mt-12 grid gap-4 md:grid-cols-2">
           <Card
+            tint={TINT.charge}
             title="You stay in charge"
             text="A bot asks before it runs a command. Allow it once, for the rest of the chat or always, or say no."
           >
             <Approval />
           </Card>
           <Card
+            tint={TINT.routines}
             title="Routines"
             text="Give a bot a job on a schedule, such as a Monday cash report. The engine runs it even with Talyx closed."
           >
             <Routines />
           </Card>
           <Card
+            tint={TINT.memories}
             title="Memories"
             text="The bot saves what it learns as you work together, and reads its memories at the start of every conversation."
           >
             <Memories />
           </Card>
           <Card
+            tint={TINT.rooms}
             title="Group rooms"
             text="Put several bots in one room and they answer in one conversation. You see who is answering and approve what they ask for."
           >
@@ -60,11 +64,16 @@ export function ManyBotsSection() {
   )
 }
 
+/** Each card's hue (an oklch angle), so the four read apart; styles.css turns it into colours. */
+const TINT = { charge: 250, routines: 295, memories: 75, rooms: 160 }
+
 function Card({
+  tint,
   title,
   text,
   children
 }: {
+  tint: number
   title: string
   text: string
   children: React.ReactNode
@@ -72,7 +81,8 @@ function Card({
   return (
     <article
       data-reveal
-      className="flex flex-col gap-8 rounded-[28px] bg-[var(--color-bg-secondary)] p-6 sm:p-8"
+      className="tinted flex flex-col gap-8 rounded-[28px] p-6 sm:p-8"
+      style={{ '--tint': tint } as React.CSSProperties}
     >
       <div>
         <h3 className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
@@ -91,9 +101,7 @@ function Pill({ children, strong = false }: { children: React.ReactNode; strong?
   return (
     <span
       className={`rounded-full px-3 py-1.5 text-[13px] font-medium ${
-        strong
-          ? 'bg-[var(--color-btn-primary-bg)] text-[var(--color-btn-primary-text)]'
-          : 'bg-[var(--color-bg-secondary)]'
+        strong ? 'tint-accent' : 'bg-[var(--color-bg-secondary)]'
       }`}
     >
       {children}
@@ -129,7 +137,7 @@ const ROUTINES = [
 function Routines() {
   return (
     <>
-      <p className="ml-auto w-fit max-w-[36ch] rounded-2xl bg-[var(--color-btn-primary-bg)] px-4 py-2.5 text-[var(--color-btn-primary-text)]">
+      <p className="ml-auto w-fit max-w-[36ch] tint-accent rounded-2xl px-4 py-2.5">
         Post the cash position across our accounts and flag anything below the floor.
       </p>
       <ul className="mt-4 space-y-2">
@@ -156,7 +164,7 @@ function Toggle({ on }: { on: boolean }) {
     <span
       aria-label={on ? 'On' : 'Paused'}
       className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 ${
-        on ? 'justify-end bg-[var(--color-btn-primary-bg)]' : 'bg-[var(--color-border)]'
+        on ? 'tint-accent justify-end' : 'bg-[var(--color-border)]'
       }`}
     >
       <span className="size-5 rounded-full bg-[var(--color-bg)]" />
@@ -184,7 +192,7 @@ function Memories() {
             <div className="min-w-0 flex-1">
               <p>{text}</p>
               {aboutYou && (
-                <span className="mt-1.5 inline-block rounded-full bg-[var(--color-bg-secondary)] px-2 py-0.5 text-[12px] text-[var(--color-text-secondary)]">
+                <span className="mt-1.5 tint-soft inline-block rounded-full px-2 py-0.5 text-[12px]">
                   About you
                 </span>
               )}
@@ -224,7 +232,7 @@ function Room() {
           3 bots and you
         </span>
       </div>
-      <p className="mt-4 ml-auto w-fit rounded-2xl bg-[var(--color-bg-secondary)] px-3.5 py-2">
+      <p className="mt-4 tint-accent ml-auto w-fit rounded-2xl px-3.5 py-2">
         Should we offer monthly billing?
       </p>
       <ul className="mt-3 space-y-3">
