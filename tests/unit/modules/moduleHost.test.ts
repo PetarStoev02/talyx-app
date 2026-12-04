@@ -336,6 +336,39 @@ describe('module host', () => {
       expect(helloRuns().stopped).toBe(1)
       expect(existsSync(join(root, 'modules', 'hello', 'bundle.json'))).toBe(true)
     })
+
+    it('should not wait for an install under way, and leave its module stopped', async () => {
+      publish(helloBundle())
+      let release = (): void => undefined
+      heldDownload = new Promise((resolve) => (release = resolve))
+      const installing = host.install('hello')
+
+      await host.stopAll()
+      release()
+      await installing
+
+      expect(host.state().modules).toEqual([])
+      const { started, stopped } = helloRuns()
+      expect(started - stopped).toBe(0)
+    })
+
+    it('should stop a module whose start was under way when Talyx began to quit', async () => {
+      const main = `module.exports = {
+        activate: () => new Promise((resolve) => { globalThis.finishStart = resolve }),
+        deactivate() { globalThis.helloStopped = (globalThis.helloStopped ?? 0) + 1 }
+      }`
+      publish(helloBundle({ files: { 'renderer.js': '', 'main.js': main } }))
+      const installing = host.install('hello')
+      await vi.waitFor(() => expect(globalThis).toHaveProperty('finishStart'))
+
+      await host.stopAll()
+      ;(globalThis as { finishStart?: () => void }).finishStart!()
+      await installing
+
+      expect(host.state().modules).toEqual([])
+      expect(helloRuns().stopped).toBe(1)
+      delete (globalThis as { finishStart?: unknown }).finishStart
+    })
   })
 
   describe('given a module that misbehaves', () => {
@@ -442,6 +475,31 @@ describe('module host', () => {
         'The download is older than the installed version.'
       )
       expect(host.state().modules[0]).toMatchObject({ version: '1.2.0', status: 'running' })
+    })
+
+    it('should refuse an older signed version over a newer install that did not load', async () => {
+      const { bytes, signature } = signBundle(newSigner(), helloBundle({ version: '1.2.0' }))
+      await mkdir(join(root, 'modules', 'hello'), { recursive: true })
+      await writeFile(join(root, 'modules', 'hello', 'bundle.json'), bytes)
+      await writeFile(join(root, 'modules', 'hello', 'bundle.sig'), signature)
+      await host.start()
+      expect(host.state().modules[0]).toMatchObject({ status: 'failed' })
+
+      publish(helloBundle({ version: '1.1.9' }))
+      await expect(host.install('hello')).rejects.toThrow(
+        'The download is older than the installed version.'
+      )
+    })
+
+    it('should reinstall the same version over an install that did not load', async () => {
+      const { bytes, signature } = signBundle(newSigner(), helloBundle())
+      await mkdir(join(root, 'modules', 'hello'), { recursive: true })
+      await writeFile(join(root, 'modules', 'hello', 'bundle.json'), bytes)
+      await writeFile(join(root, 'modules', 'hello', 'bundle.sig'), signature)
+      await host.start()
+
+      const state = await installHello()
+      expect(state.modules[0]).toMatchObject({ version: '1.0.0', status: 'running' })
     })
   })
 

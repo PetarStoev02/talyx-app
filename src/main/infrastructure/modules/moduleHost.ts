@@ -76,6 +76,8 @@ export type ModuleHost = ReturnType<typeof createModuleHost>
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function createModuleHost(deps: ModuleHostDeps) {
   const loaded = new Map<string, Loaded>()
+  /** Talyx is quitting: nothing starts any more, and a start already under way is undone. */
+  let stopped = false
   // Every change to what is installed runs here, one after another, so two installs or an
   // install and an uninstall never interleave.
   let queue: Promise<unknown> = Promise.resolve()
@@ -131,9 +133,13 @@ export function createModuleHost(deps: ModuleHostDeps) {
     })
   }
 
-  /** On quit: give every module its deactivate, best effort. */
+  /**
+   * On quit: give every module its deactivate, best effort. Not queued behind an install, which
+   * could outlast the quit; that install's module is stopped as soon as its start finishes.
+   */
   function stopAll(): Promise<void> {
-    return serial(unloadAll)
+    stopped = true
+    return unloadAll()
   }
 
   /** Removes the module's code; its data folder stays, so a reinstall picks up where it was. */
@@ -179,10 +185,28 @@ export function createModuleHost(deps: ModuleHostDeps) {
       throw new ModuleError('This module needs a different version of Talyx.')
     // The signature proves who built a bundle, not that it is current: an old signed one served
     // again must not replace a newer install.
-    const installed = loaded.get(id)?.bundle?.version
+    const installed = await installedVersion(id)
     if (installed && isOlderVersion(bundle.version, installed))
       throw new ModuleError('The download is older than the installed version.')
     return { files: { bytes, signature }, bundle }
+  }
+
+  /**
+   * The installed version, also of a copy that did not load (its signature or start failed), so
+   * such a copy cannot be replaced by an older one either. Read without the signature check: the
+   * number only ever refuses a download, and Uninstall clears it.
+   */
+  async function installedVersion(id: string): Promise<string | null> {
+    const running = loaded.get(id)?.bundle?.version
+    if (running) return running
+    try {
+      const files = await readInstalled(moduleDir(id))
+      const version: unknown = files && JSON.parse(files.bytes.toString('utf8')).version
+      return typeof version === 'string' ? version : null
+    } catch {
+      // Unreadable or not JSON: nothing installed that a version could be read from.
+      return null
+    }
   }
 
   /** A modules folder that cannot be listed loads nothing; the app still starts. */
@@ -197,6 +221,7 @@ export function createModuleHost(deps: ModuleHostDeps) {
   }
 
   async function load(id: string): Promise<void> {
+    if (stopped) return
     let files: InstalledFiles | null
     try {
       files = await readInstalled(moduleDir(id))
@@ -205,7 +230,9 @@ export function createModuleHost(deps: ModuleHostDeps) {
       deps.log.error(`[Modules] ${id} could not be read:`, error)
       return
     }
-    if (files) loaded.set(id, await startModule(id, files))
+    if (!files) return
+    loaded.set(id, await startModule(id, files))
+    if (stopped) await unload(id)
   }
 
   async function startModule(id: string, files: InstalledFiles): Promise<Loaded> {
