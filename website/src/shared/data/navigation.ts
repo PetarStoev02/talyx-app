@@ -52,7 +52,7 @@ export const features = [
     slug: 'models-and-keys',
     title: 'Models and keys',
     shortDescription: 'Use your own API keys, account sign-ins or custom endpoints.',
-    preview: '/previews/details.jpg',
+    preview: '/previews/providers.jpg',
     scene: 'key'
   },
   {

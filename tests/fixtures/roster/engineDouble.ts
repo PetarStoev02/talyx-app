@@ -1,5 +1,6 @@
 import { useEngine } from '../../../src/renderer/src/features/setup/store'
 import { useRoster } from '../../../src/renderer/src/features/bots/store'
+import { FOLDERS_KEY } from '../../../src/renderer/src/features/bots/roster'
 import type { EngineAccess } from '../../../src/renderer/src/app/engine/access'
 import { engineProvidersBackend } from '../../../src/renderer/src/app/engine/providers'
 import { engineRoomBackend } from '../../../src/renderer/src/app/engine/room'
@@ -97,6 +98,32 @@ export const assets: Record<string, string> = {}
 const titleOf = (name: string): string =>
   name === 'default' ? 'Talyx' : name.charAt(0).toUpperCase() + name.slice(1)
 
+// Two top-level folders, each with folders inside, as the shared layout stores them. A bot not
+// listed here sits in Delivery.
+const FOLDERS = [
+  { id: 'team', name: 'Team' },
+  { id: 'content', name: 'Content', parentId: 'team' },
+  { id: 'delivery', name: 'Delivery' },
+  { id: 'engineering', name: 'Engineering', parentId: 'delivery' },
+  { id: 'customers', name: 'Customers', parentId: 'delivery' }
+]
+const FOLDER_OF: Record<string, string> = {
+  default: 'team',
+  researcher: 'team',
+  analyst: 'team',
+  planner: 'team',
+  designer: 'content',
+  writer: 'content',
+  reviewer: 'engineering',
+  developer: 'engineering',
+  support: 'customers',
+  sales: 'customers'
+}
+const folderOf = (name: string): { id: string; name: string } => {
+  const id = FOLDER_OF[name] ?? 'delivery'
+  return { id, name: FOLDERS.find((folder) => folder.id === id)?.name ?? id }
+}
+
 const profiles = Object.entries(BOTS).map(([name, bot], index) => ({
   name,
   ui_meta: {
@@ -104,12 +131,16 @@ const profiles = Object.entries(BOTS).map(([name, bot], index) => ({
       title: titleOf(name),
       pinned: index < 2 || name === 'analyst',
       pinnedOrder: index,
-      sectionId: index < 6 ? 'team' : 'delivery',
-      sectionName: index < 6 ? 'Team' : 'Delivery',
+      sectionId: folderOf(name).id,
+      sectionName: folderOf(name).name,
       ...LOOKS[name]
-    }
+    },
+    ...(name === 'default' && { [FOLDERS_KEY]: FOLDERS })
   } as Record<string, unknown>,
-  ui_meta_revisions: { [BOT_META_KEY]: 1 } as Record<string, number>,
+  ui_meta_revisions: {
+    [BOT_META_KEY]: 1,
+    ...(name === 'default' && { [FOLDERS_KEY]: 1 })
+  } as Record<string, number>,
   last_session: {
     preview: bot.preview,
     last_active: Date.now() / 1000 - index * 120
