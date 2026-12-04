@@ -119,10 +119,8 @@ const FOLDER_OF: Record<string, string> = {
   support: 'customers',
   sales: 'customers'
 }
-const folderOf = (name: string): { id: string; name: string } => {
-  const id = FOLDER_OF[name] ?? 'delivery'
-  return { id, name: FOLDERS.find((folder) => folder.id === id)?.name ?? id }
-}
+const folderOf = (name: string): { id: string; name: string } =>
+  FOLDERS.find((folder) => folder.id === (FOLDER_OF[name] ?? 'delivery')) ?? FOLDERS[0]!
 
 const profiles = Object.entries(BOTS).map(([name, bot], index) => ({
   name,
