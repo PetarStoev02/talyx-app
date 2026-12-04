@@ -84,12 +84,6 @@ export function Footer() {
             <Link to="/legal/$slug" params={{ slug: 'terms' }} className={LEGAL_CLASS}>
               Terms
             </Link>
-            <Link to="/legal/$slug" params={{ slug: 'refund' }} className={LEGAL_CLASS}>
-              Refunds
-            </Link>
-            <Link to="/pricing" className={LEGAL_CLASS}>
-              Pricing
-            </Link>
             <a href="/OFL-Geist.txt" className={LEGAL_CLASS}>
               Font licence
             </a>
@@ -101,7 +95,7 @@ export function Footer() {
       {/* The name filled with a voxel world, as the landing page's "Free." is: the last thing on every page. */}
       <p
         aria-hidden="true"
-        className="night-text mt-6 -mb-[0.12em] bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center text-center text-[clamp(96px,38vw,820px)] leading-[0.85] font-black tracking-[-0.06em] text-transparent select-none"
+        className="night-text pointer-events-none mt-6 -mb-[0.12em] bg-[url(/worlds/meadow.svg)] bg-cover bg-clip-text bg-center text-center text-[clamp(96px,38vw,820px)] leading-[0.85] font-black tracking-[-0.06em] text-transparent select-none"
       >
         Talyx
       </p>

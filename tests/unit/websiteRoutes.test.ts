@@ -112,11 +112,9 @@ describe('website routes', () => {
         ].map((slug) => `/features/${slug}`),
         '/roadmap',
         '/press',
-        '/pricing',
         '/contact',
         '/legal/terms',
-        '/legal/privacy',
-        '/legal/refund'
+        '/legal/privacy'
       ])
     })
 
