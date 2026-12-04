@@ -34,7 +34,7 @@ Preconditions:
 
 - The keyboard is the only way in. There is no button, so `press` is the path to prove here.
 - During first-run setup (including after the gate's `Install the engine`) the shortcuts are not bound, and ⌘/ does nothing.
-- If any other dialog is open (create bot, approval, activation), ⌘/ is ignored. Close that dialog first.
+- If any other dialog is open (create bot, approval, uninstall), ⌘/ is ignored. Close that dialog first.
 - Name not from i18n: the dialog's Close button gets its name from a hard-coded sr-only `Close` in `shared/ui/dialog.tsx`. It happens to match the i18n value `action.close`, so `--name "Close"` passes the map test, but use `--exact`, or it also matches `Close Settings` when Settings is open.
 - Use `--exact` for the group heading `App` (a substring of other names).
 - Rows are a `dl`: the snapshot prints each as `term: <label>` and `definition: <keys>` (for example `term: Show these shortcuts`, `definition: ⌘ /`).

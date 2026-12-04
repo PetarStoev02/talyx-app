@@ -70,11 +70,7 @@ describe('shortcuts', () => {
     it.each([
       ['the other platform’s modifier on macOS', 'mac', press('n', { ctrlKey: true })],
       ['the other platform’s modifier on Linux', 'linux', press('n', { metaKey: true })],
-      [
-        'an extra Shift (the license key’s ⌘⇧L)',
-        'mac',
-        press('L', { metaKey: true, shiftKey: true })
-      ],
+      ['an extra Shift', 'mac', press('L', { metaKey: true, shiftKey: true })],
       ['both modifiers', 'mac', press('n', { metaKey: true, ctrlKey: true })],
       ['a plain letter', 'mac', press('n')],
       ['an arrow without Alt', 'linux', press('ArrowDown')],

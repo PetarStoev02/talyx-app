@@ -62,14 +62,12 @@ describe('buildApi', () => {
 
   it('should expose only the settings, engine, setup, log, about, updater, modules and MCP surface', () => {
     expect(Object.keys(buildApi(recordingTransport())).sort()).toEqual([
-      'activateLicense',
       'answerMcp',
       'attachMcp',
       'cancelInstall',
       'cancelUpdate',
       'checkForUpdate',
       'closeEngineSocket',
-      'deactivateLicense',
       'downloadUpdate',
       'engineHttp',
       'getAppVersion',
@@ -86,7 +84,6 @@ describe('buildApi', () => {
       'invokeModule',
       'keepFile',
       'logError',
-      'onActivationRequested',
       'onEngineSocketClosed',
       'onEngineSocketFrame',
       'onInstallExit',
@@ -102,7 +99,6 @@ describe('buildApi', () => {
       'setNativeTheme',
       'setRoomMembers',
       'setSettings',
-      'takeActivationRequest',
       'uninstallModule',
       'usageDays',
       'useInstalledEngine'

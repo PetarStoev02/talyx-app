@@ -28,18 +28,19 @@ York), electron-vite + electron-builder, Vitest.
 
 ```bash
 npm run dev              # Start dev mode (Electron + Vite HMR)
-npm test                 # Run unit tests (Vitest)
+npm test                 # Run unit tests (Vitest, then the modules' node:test suite)
 npm run test:smoke       # Real-engine smoke test (opt-in: TALYX_SMOKE_INSTALL_FILE=engine-install.json)
 npm run test:watch       # Tests in watch mode
-npm run lint             # ESLint on src/ and tests/
-npm run typecheck        # TypeScript check (node + web)
+npm run lint             # ESLint on src/, tests/ and modules/
+npm run typecheck        # TypeScript check (node + web + modules)
 npm run format           # Prettier format all files
 npm run format:check     # Prettier check (CI runs it)
 npm run build            # Typecheck + production build
 npm run build:mac        # Build macOS DMG (ARM64 + x64)
 npm run build:linux      # Build Linux AppImage + deb (x64)
+npm run build:modules -- <dir>  # Build modules.json and module-<id>.json bundles into <dir>
 npm run release          # Signed, notarized DMGs, then a draft GitHub release
-npm run sign-release     # Sign the update feeds of the workflow's draft release (owner's machine)
+npm run sign-release     # Sign the update feeds and modules of the draft release (owner's machine)
 npm run reset            # Delete local app data (settings.json)
 ```
 
@@ -60,7 +61,15 @@ goes through `engine:http`. Main never owns or kills the gateway.
 `src/shared/` is the contract between main, preload and renderer: `api.ts` is the single
 definition of `window.api` (the preload builds it over `ipcRenderer`, the browser dev bridge over
 HTTP), `channels.ts` types every channel, and `moduleHost.ts` is the module host contract
-(`npm run module-host` writes it to `contract/module-host.d.ts` for the modules repo).
+(`npm run module-host` writes it to `contract/module-host.d.ts`, which `modules/` typechecks
+against).
+
+Modules (`modules/<id>/`, today Workflows) are plain JavaScript pages with an optional main side,
+bundled by esbuild into one signed file each and shipped with every release; anyone installs them
+from Settings → Modules (`infrastructure/modules/`, `docs/releasing.md` → Modules). A module gets
+only React from Talyx. Its `main.js` exports `activate(ctx)` (Workflows also takes `gh`, its test
+seam: tests pass a fake `ctx` and `gh` and drive the handlers as `invoke` would). Shared page state
+is a module-level store (`modules/workflows/page-state.js`), since a module cannot import Zustand.
 
 The renderer (`src/renderer/src/`) uses Feature-Sliced Design: `app/` (wiring), `pages/`,
 `widgets/`, `features/`, `shared/` (ui, hooks, api, lib, the vendored engine client). Features
@@ -82,8 +91,6 @@ Each line is the rule; the check's message names the fix.
   `tests/unit/featureTests.test.ts`.
 - TypeScript strict with `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`, no `any`,
   explicit return types: `npm run lint` and `npm run typecheck`.
-- `infrastructure/modules/signing.ts` imports no Electron and no alias value (the modules repo runs
-  it in plain Node): `tests/unit/modules/moduleHostContract.test.ts`.
 - Effects and timers only in the renderer kernel (`shared/hooks`, `app/providers`,
   `shared/engine`, and `shared/lib/timers.ts` for a wait outside a component). A feature hook
   composes the kernel's hooks. `npm run lint` (`eslint.kernel.mjs`, cases in
@@ -102,6 +109,10 @@ Each line is the rule; the check's message names the fix.
   `tests/unit/engineName.test.ts`, which runs only where the engine is installed (not in CI).
 - No `TODO`, `FIXME`, `HACK` or "for now" in comments in `src/` and `tests/`: `npm run lint`.
 - Formatting (single quotes, no semicolons, 100 columns, no trailing commas): `npm run format:check`.
+- In `modules/`: what `renderer.jsx` reaches imports no Node built-in and not `main.js`, what
+  `main.js` reaches imports no React and no `.jsx`; effects and timers only in `hooks/`,
+  `page-state.js` or `main.js`; `invoke` and `ctx.handle` name a channel from `CHANNELS`, never a
+  literal: `npm run lint` (`modules/eslint.config.mjs`) and `modules/tests/channels.test.mjs`.
 - Semantic color tokens, never raw Tailwind palette classes: `tests/unit/designTokens.test.ts`.
 - Feature-map names match the app's copy: `tests/unit/featureMap.test.ts`.
 - A backticked file path in docs, skills or comments names a file that exists, and a backticked
@@ -178,10 +189,10 @@ handlers `kebab-case.ipc.ts`, utilities `camelCase.ts`, IPC channels `namespace:
 - Builds for macOS (Developer ID signed, notarized) and Linux (unsigned). Updates download and
   restart only on the user's click, and only through an update feed Talyx signed
   (`docs/releasing.md`).
-- Free and open source (AGPL-3.0-only after 1.0.5; MIT up to 1.0.5). Outside contributions need the
-  contributor agreement (`CLA.md`), so paid modules can ship beside the open code. The Talyx name
-  and logo and the website's text and images are not under the licence (README, License). No
-  account, no server, no telemetry.
+- Free and open source (AGPL-3.0-only after 1.0.5; MIT up to 1.0.5), modules included. Outside
+  contributions need the contributor agreement (`CLA.md`). The Talyx name and logo and the
+  website's text and images are not under the licence (README, License). No account, no server,
+  no telemetry.
 - Website (`website/`) on Vercel: it describes 1.0 and runs cookieless PostHog page analytics
   and Vercel Speed Insights (the app itself stays no-telemetry). Releases: GitHub Releases on
   `PetarStoev02/talyx-app` (the Release workflow creates a draft).

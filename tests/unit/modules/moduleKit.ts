@@ -1,36 +1,15 @@
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
-import type { SigningKeys } from '../../../src/main/infrastructure/modules/signing'
 import { MODULE_API_VERSION } from '../../../src/shared/modules'
 
-/** Throwaway keypairs standing in for Talyx's license and module keys. */
+/** A throwaway keypair standing in for the key the owner signs modules with. */
 export interface TestSigner {
-  keys: SigningKeys
-  licensePrivate: KeyObject
-  modulePrivate: KeyObject
+  key: KeyObject
+  privateKey: KeyObject
 }
 
 export function newSigner(): TestSigner {
-  const license = generateKeyPairSync('ed25519')
-  const module = generateKeyPairSync('ed25519')
-  return {
-    keys: { license: license.publicKey, module: module.publicKey },
-    licensePrivate: license.privateKey,
-    modulePrivate: module.privateKey
-  }
-}
-
-export const LICENSE = {
-  v: 1,
-  id: 'k_test',
-  name: 'Ada',
-  modules: ['hello'],
-  expires: null as string | null
-}
-
-export function issueKey(signer: TestSigner, payload: object = LICENSE): string {
-  const bytes = Buffer.from(JSON.stringify(payload))
-  const signature = sign(null, bytes, signer.licensePrivate)
-  return `TALYX-${bytes.toString('base64url')}.${signature.toString('base64url')}`
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519')
+  return { key: publicKey, privateKey }
 }
 
 export const HELLO_MAIN = `
@@ -57,12 +36,13 @@ export function helloBundle(overrides: object = {}): object {
   }
 }
 
+/** The bundle's bytes and their signature, as scripts/sign-feed.mjs writes it (base64 + newline). */
 export function signBundle(
   signer: TestSigner,
   bundle: object
 ): { bytes: Buffer; signature: string } {
   const bytes = Buffer.from(JSON.stringify(bundle))
-  return { bytes, signature: sign(null, bytes, signer.modulePrivate).toString('base64url') }
+  return { bytes, signature: `${sign(null, bytes, signer.privateKey).toString('base64')}\n` }
 }
 
 /** How often the hello module started and stopped in this test. */

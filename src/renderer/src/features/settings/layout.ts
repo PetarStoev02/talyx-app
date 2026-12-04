@@ -1,10 +1,10 @@
 import type { SidebarLayout } from '@contract/channels'
-import type { PageSettings } from '@contract/settings'
+import type { UserSettings } from '@contract/settings'
 import { useLayoutPick } from './store'
 
 /** Where the pick is saved: the app's settings. */
 export interface LayoutBackend {
-  get: () => Promise<Pick<PageSettings, 'sidebarLayout'>>
+  get: () => Promise<Pick<UserSettings, 'sidebarLayout'>>
   save: (change: { sidebarLayout: SidebarLayout }) => void
 }
 

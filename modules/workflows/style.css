@@ -1,0 +1,4720 @@
+/*
+ * The Workflows page, drawn with Talyx's own theme variables (theme.css), so light and dark follow
+ * the app. Type steps are Talyx's: 13px (chrome, meta), 14px (secondary), 16px (running text).
+ * Focus rings come from Talyx's base :focus-visible rule, so none are drawn here.
+ */
+
+/* Small colored text: darker than Talyx's fills in light, so it reads at 4.5:1 on the tone step and
+   the page; in dark the fills already do. The fills stay for bars, dots and chips. */
+:root {
+  --wf-success-text: oklch(0.5 0.15 150);
+  --wf-warning-text: oklch(0.52 0.13 70);
+  --wf-info-text: oklch(0.5 0.12 240);
+}
+
+.dark {
+  --wf-success-text: var(--success);
+  --wf-warning-text: var(--warning);
+  --wf-info-text: var(--info);
+}
+
+.wf-root {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  height: 100%;
+  min-height: 0;
+  background: var(--background);
+}
+
+/* The page fills the module's area to the window's bottom, whatever its content. */
+.wf-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
+}
+
+/* A list beside its detail while both fit; below that, one at a time with Back. */
+.wf-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.wf-padded {
+  padding: 1.5rem;
+}
+
+/* In Talyx's sidebar: the open section lifts onto the page color, as the sidebar switch does. */
+.wf-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-block-end: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* The open section, as Talyx's roster marks its selected row. */
+.wf-sidebar .wf-list-item[aria-current='page'] {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+/* As Talyx's roster folder headings: a row's padding, the muted 14px label. */
+.wf-sidebar .wf-sidebar-heading {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* The sidebar's rows, as Talyx's roster rows: rounded-xl, an 8px pad, a 12px gap. */
+.wf-sidebar .wf-list-item {
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+/* A workflow, as a bot's row: the mark in a 28px box, the name, then a muted line. */
+.wf-row-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.wf-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wf-row-name,
+.wf-row-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-row-name {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+}
+
+.wf-row-line {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* A workflow, as a folder in Talyx's roster with a bot row's size: one rounded row (chevron, 24px
+   mark, name over a muted line, count) that hovers as a whole. */
+.wf-folder-head {
+  display: flex;
+  align-items: center;
+  border-radius: 0.75rem;
+}
+
+.wf-folder-head[data-current] {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.wf-folder-head[data-current] .wf-row-name {
+  font-weight: 600;
+}
+
+.wf-folder-fold,
+.wf-folder-name {
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wf-folder-fold {
+  flex: none;
+  padding: 0.5rem 0 0.5rem 0.5rem;
+  border-radius: 0.75rem 0 0 0.75rem;
+}
+
+.wf-folder-name {
+  flex: 1;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border-radius: 0 0.75rem 0.75rem 0;
+  font-weight: 400;
+  text-align: start;
+}
+
+.wf-folder-fold {
+  color: var(--muted-foreground);
+}
+
+@media (hover: hover) {
+  .wf-folder-head:hover {
+    background: var(--accent);
+  }
+}
+
+/* Load more under a section, muted as the list's other "more" rows. */
+.wf-sidebar .wf-load-more {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  text-align: start;
+}
+
+/* A workflow without tasks keeps the chevron's room, so every name lines up. */
+span.wf-folder-fold {
+  width: 1.5rem;
+}
+
+/* Under a workflow, to the right of a guide line under its chevron: its tasks by section. */
+.wf-task-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0.125rem 0 0.25rem;
+  margin-inline-start: calc(0.5rem + 0.5rem - 0.5px);
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--border);
+}
+
+/* A section's header, as a small folder row: chevron, label, count. Needs you in its tone. */
+.wf-section-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-section-head .wf-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+.wf-task-section[data-section='needsYou'] .wf-section-head .wf-row-name {
+  color: var(--wf-warning-text);
+}
+
+@media (hover: hover) {
+  .wf-section-head:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+}
+
+.wf-task-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A task: its title and how long ago, then its steps' bar and where it is, in its tone. */
+.wf-sidebar .wf-task-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+}
+
+.wf-task-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.wf-task-line .wf-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.wf-task-row[aria-current] .wf-row-name {
+  font-weight: 600;
+}
+
+.wf-task-when {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs, 0.8125rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-task-line .wf-step-bar {
+  flex: 0 0 4.5rem;
+}
+
+.wf-task-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--wf-info-text);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-task-label[data-tone='ok'] {
+  color: var(--wf-success-text);
+}
+
+.wf-task-label[data-tone='problem'] {
+  color: var(--wf-warning-text);
+}
+
+.wf-task-label[data-tone='idle'] {
+  color: var(--muted-foreground);
+}
+
+.wf-pane-list {
+  flex: 0 0 22rem;
+  overflow-y: auto;
+  padding: 1rem;
+  border-inline-end: 1px solid var(--border);
+}
+
+.wf-pane-detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+@container (max-width: 46rem) {
+  .wf-pane-list {
+    flex: 1;
+    border-inline-end: 0;
+  }
+}
+
+.wf-heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.wf-count {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+/* Talyx's buttons: full pills, scaled to 0.96 while pressed. */
+.wf-button,
+.wf-filter {
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wf-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+/* Controls change color and settle on press as Talyx's do: quick, easing out. */
+@media (prefers-reduced-motion: no-preference) {
+  .wf-button,
+  .wf-filter,
+  .wf-list-item,
+  .wf-repo-head,
+  .wf-issue,
+  .wf-more,
+  .wf-link,
+  .wf-refresh,
+  .wf-close-icon,
+  .wf-icon-button,
+  .wf-mode button,
+  .wf-run-card,
+  .wf-flow-card,
+  .wf-node-main,
+  .wf-looks label,
+  .wf-listbox-button,
+  .wf-mark {
+    transition-property: scale, background-color, color, box-shadow, opacity, outline-color;
+    transition-duration: var(--duration-in);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .wf-chevron {
+    transition: rotate var(--duration-move) var(--ease-in-out);
+  }
+
+  .wf-button:not(:disabled):active,
+  .wf-filter:active {
+    scale: 0.96;
+  }
+}
+
+/* Talyx's fields: the secondary tone, no border, rounded-lg. */
+.wf-search-field {
+  position: relative;
+}
+
+.wf-search-field .wf-search {
+  padding-inline-end: 2.5rem;
+}
+
+/* The browser draws its own clear button in blue; Talyx draws a muted one instead. */
+.wf-search::-webkit-search-cancel-button {
+  display: none;
+  appearance: none;
+}
+
+.wf-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  translate: 0 -50%;
+}
+
+@media (hover: hover) {
+  .wf-search-clear:hover {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+  }
+}
+
+.wf-search-clear:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.wf-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.wf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  margin-block: 0.25rem 0.75rem;
+}
+
+.wf-filter {
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.wf-filter[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.wf-filter[aria-pressed='true'] .wf-count {
+  color: inherit;
+}
+
+.wf-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-list-item[aria-current] {
+  font-weight: 500;
+}
+
+.wf-repo-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-chevron {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wf-repo-head[aria-expanded='true'] .wf-chevron {
+  rotate: 90deg;
+}
+
+[dir='rtl'] .wf-repo-head[aria-expanded='false'] .wf-chevron {
+  scale: -1 1;
+}
+
+.wf-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.375rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+img.wf-avatar {
+  object-fit: cover;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.dark img.wf-avatar {
+  outline-color: oklch(1 0 0 / 0.1);
+}
+
+.wf-repo-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wf-issues {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-issue {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.25rem;
+  padding-inline-start: 2.25rem;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.wf-number {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wf-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wf-relation {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-more {
+  padding: 0.375rem 0.25rem;
+  padding-inline-start: 2.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .wf-list-item:hover,
+  .wf-repo-head:hover,
+  .wf-issue:hover {
+    background: var(--accent);
+  }
+
+  .wf-filter:not([aria-pressed='true']):hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  .wf-button:hover {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+
+  .wf-more:hover {
+    color: var(--foreground);
+  }
+}
+
+.wf-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wf-status {
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  font-size: 0.8125rem;
+}
+
+.wf-status-problems {
+  border-radius: var(--radius);
+  padding-block: 0.5rem;
+}
+
+.wf-status-problems p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.wf-status-problems ul {
+  margin: 0.25rem 0 0;
+  padding-inline-start: 1.5rem;
+  color: var(--muted-foreground);
+}
+
+.wf-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 999px;
+  vertical-align: 0.0625rem;
+}
+
+.wf-dot-ok {
+  background: var(--success);
+}
+
+.wf-dot-problem {
+  background: var(--warning);
+}
+
+.wf-block-title {
+  font-weight: 600;
+}
+
+.wf-block-text {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* Issue rows and runs are buttons now: they open the issue here; the issue view links to GitHub. */
+.wf-issue {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-issue[aria-current='true'] {
+  background: var(--secondary);
+}
+
+.wf-run-state {
+  color: var(--foreground);
+}
+
+.wf-dot-info {
+  background: var(--info);
+}
+
+.wf-dot-idle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--muted-foreground);
+}
+
+@media (hover: hover) {
+  .wf-button-primary:hover {
+    background: var(--primary);
+    opacity: 0.9;
+  }
+}
+
+/* The issue view: a reading column, so no dotted canvas behind it. */
+.wf-issue-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem 2rem;
+}
+
+.wf-issue-head h2 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.wf-issue-ref {
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wf-start-row .wf-button {
+  text-decoration: none;
+}
+
+.wf-button-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.wf-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
+}
+
+.wf-start {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 36rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.wf-start h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.wf-field input[type='text'] {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.wf-field input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1px var(--destructive);
+}
+
+.wf-error {
+  margin: 0;
+  color: var(--destructive-text);
+}
+
+/* Try again inside an error, as Talyx's chat: an underlined link in the error's color. */
+.wf-error .wf-link {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .wf-error .wf-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.wf-failure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* The detail (a path, GitHub's words) can be selected and copied. */
+.wf-failure-note {
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.wf-check-note {
+  padding: 0.25rem 0.5rem;
+}
+
+.wf-sidebar .wf-failure,
+.wf-sidebar > .wf-error {
+  padding: 0.25rem 0.5rem;
+}
+
+.wf-brief {
+  margin: 0;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wf-issue-body {
+  max-width: 42rem;
+}
+
+.wf-issue-meta {
+  margin: 0 0 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-labels > * {
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: var(--secondary);
+  font-size: 0.8125rem;
+}
+
+/* GitHub's Markdown, rendered: a reading measure and Talyx's type steps. */
+.wf-issue-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.wf-issue-text > :first-child {
+  margin-block-start: 0;
+}
+
+.wf-issue-text :is(h1, h2, h3, h4) {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.wf-issue-text h1 {
+  font-size: 1.25rem;
+}
+
+.wf-issue-text :is(p, ul, ol, pre, blockquote) {
+  margin: 0 0 0.75rem;
+}
+
+.wf-issue-text :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+.wf-issue-text code {
+  /* A long hash or path breaks rather than pushing the panel wider. */
+  overflow-wrap: anywhere;
+  padding: 0.0625rem 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--secondary);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.875rem;
+}
+
+.wf-issue-text pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+}
+
+.wf-issue-text pre code {
+  overflow-wrap: normal;
+  padding: 0;
+  background: none;
+}
+
+.wf-issue-text blockquote {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+/* A checklist from the issue: read here, ticked on GitHub. */
+.wf-issue-text .wf-task-item {
+  list-style: none;
+}
+
+.wf-issue-text .wf-task-item input {
+  margin: 0;
+  margin-inline: -1.5rem 0.5rem;
+  accent-color: var(--foreground);
+}
+
+.wf-issue-text a {
+  color: inherit;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.15em;
+}
+
+.wf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Loading placeholders, as Talyx's own: a pulse that stops under reduced motion. */
+.wf-skeleton {
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-skeleton {
+    animation: wf-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@keyframes wf-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.wf-skeleton-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-end: 1rem;
+}
+
+.wf-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem;
+}
+
+.wf-skeleton-icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.375rem;
+}
+
+.wf-skeleton-line {
+  width: 70%;
+  height: 0.875rem;
+}
+
+.wf-skeleton-line-short {
+  width: 40%;
+  height: 0.875rem;
+  margin-block-end: 0.75rem;
+}
+
+.wf-skeleton-text {
+  width: 100%;
+  height: 1rem;
+  margin-block-end: 0.625rem;
+}
+
+.wf-skeleton-field {
+  height: 2.25rem;
+  margin-block-end: 0.75rem;
+}
+
+.wf-skeleton-chips {
+  display: flex;
+  gap: 0.375rem;
+  margin-block-end: 1.5rem;
+}
+
+.wf-skeleton-chip {
+  width: 4.5rem;
+  height: 1.75rem;
+  margin-block-end: 1rem;
+  border-radius: 999px;
+}
+
+.wf-skeleton-narrow {
+  width: 40%;
+}
+
+/* The header's pill on its way: its place and its 40px height. */
+.wf-skeleton-pill {
+  grid-column: 2;
+  width: 9rem;
+  height: 2.5rem;
+  border-radius: 999px;
+}
+
+.wf-skeleton-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.wf-skeleton-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.wf-skeleton-lines .wf-skeleton-line {
+  width: 80%;
+}
+
+.wf-skeleton-lines .wf-skeleton-narrow {
+  width: 50%;
+}
+
+/* Empty states: what the place is, then its one next step. */
+.wf-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding-block: 0.5rem 1rem;
+}
+
+.wf-empty-state .wf-button {
+  margin-block-start: 0.75rem;
+}
+
+.wf-empty-title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.wf-empty-centered {
+  align-items: center;
+  margin: auto;
+  max-width: 22rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.wf-empty-centered .wf-empty-title {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.wf-empty-centered .wf-note {
+  text-wrap: balance;
+}
+
+/* Like Talyx's empty pages: a quiet picture of the place above its title. */
+.wf-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-block-end: 0.5rem;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+.wf-empty-icon .wf-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Talyx before module sidebars: the page's own column of sections. */
+.wf-own-sidebar {
+  flex: none;
+  width: 13rem;
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+  background: var(--secondary);
+}
+
+.wf-root:has(.wf-own-sidebar) .wf-page {
+  flex-direction: row;
+}
+
+@container (max-width: 46rem) {
+  .wf-root:has(.wf-own-sidebar) .wf-page {
+    flex-direction: column;
+  }
+
+  .wf-own-sidebar {
+    width: auto;
+    max-height: 40%;
+    padding-block: 0.5rem;
+  }
+}
+
+/* A run's live status, as its bots last reported it. */
+.wf-status-line {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+}
+
+.wf-status-line p {
+  margin: 0;
+}
+
+.wf-status-step {
+  font-weight: 500;
+}
+
+.wf-brief-details summary {
+  cursor: pointer;
+  color: var(--muted-foreground);
+}
+
+.wf-brief-details[open] summary {
+  margin-block-end: 0.75rem;
+}
+
+.wf-brief-details .wf-button {
+  margin-block: 0 0.75rem;
+}
+
+/* The editor: palette, canvas and inspector side by side; the canvas scrolls on its own. */
+.wf-pane-editor {
+  overflow: hidden;
+}
+
+.wf-editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* The header, palette and canvas on the left; the inspector beside them at the full height, as
+   the Inbox's panel. */
+.wf-editor-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wf-editor-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.wf-palette {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.wf-inspector {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wf-palette {
+  border-inline-end: 1px solid var(--border);
+}
+
+.wf-palette ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-palette-item {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: grab;
+}
+
+/* The details panel's surface, as Talyx's: the tone step, with what sits on it (fields, pills)
+   on the ground color, one step away. */
+.wf-detail,
+.wf-inspector {
+  background: var(--tone-step);
+  --secondary: var(--background);
+}
+
+.wf-field textarea,
+.wf-field select,
+.wf-field input[type='number'],
+.wf-inspector input[type='text'] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* Talyx's NativeSelect: the platform's select with the field's chevron. */
+.wf-field select {
+  padding-inline-end: 2.25rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+}
+
+.wf-field textarea {
+  resize: vertical;
+}
+
+.wf-checks,
+.wf-looks {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wf-checks legend,
+.wf-looks legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+}
+
+.wf-checks label,
+.wf-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+/* The look picker: the shapes in one row, the colors in rows of six. */
+.wf-looks {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.wf-looks-shapes {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.wf-looks legend {
+  grid-column: 1 / -1;
+}
+
+.wf-looks label {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  cursor: pointer;
+}
+
+.wf-looks input {
+  position: absolute;
+  opacity: 0;
+}
+
+/* A block on the ground is its own color, so the picked one is ringed instead of filled. */
+.wf-looks label:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--foreground);
+}
+
+.wf-looks label:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+}
+
+.wf-button-danger {
+  align-self: flex-start;
+  color: var(--destructive-text);
+}
+
+/* The confirm of something that cannot be undone: Talyx's destructive fill. */
+.wf-button-destructive {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+@media (hover: hover) {
+  .wf-button-destructive:hover {
+    background: var(--destructive);
+    opacity: 0.9;
+  }
+}
+
+.wf-canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.wf-canvas[data-linking='true'] .wf-node-main {
+  cursor: crosshair;
+}
+
+.wf-canvas-sizer {
+  position: relative;
+  min-width: 100%;
+  min-height: calc(100% - 7rem);
+  /* Room for the tools bar over the top and Ready to run and the zoom under the bottom, so
+     neither covers a block. */
+  margin-block: 3.5rem;
+}
+
+/* Drawn at the blocks' own size and scaled by the zoom; the sizer gives the scroll area its size. */
+.wf-canvas-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* Over the canvas's top right corner, taking no room, so nothing below it moves. */
+.wf-canvas-overlay {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  height: 0;
+}
+
+/* The hint (while linking or adding on a line) on the left, the tools on the right; they wrap
+   rather than cover each other, and the space between them lets drops through to the canvas. */
+.wf-canvas-bar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.wf-canvas-bar > * {
+  pointer-events: auto;
+}
+
+.wf-canvas-tools,
+.wf-canvas-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.wf-canvas-tools {
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.wf-canvas-zoom {
+  font-variant-numeric: tabular-nums;
+}
+
+/* As Talyx's IconButton: a 36px round hit area, an 18px muted icon that darkens on hover. */
+.wf-icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.wf-icon-button .wf-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.wf-icon-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .wf-icon-button:not([aria-disabled='true']):hover {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+  }
+}
+
+/* A tooltip, as Talyx's: the foreground as its surface, small, in the top layer (tip.jsx). */
+.wf-tip {
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  width: fit-content;
+  max-width: 20rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-xs, 0.8125rem);
+  line-height: var(--text-xs--line-height, calc(1.125 / 0.8125));
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.wf-tip kbd {
+  margin-inline-start: 0.5rem;
+  font: inherit;
+  opacity: 0.6;
+}
+
+/* The + on a line: press it then a block, or drop a block on it, to add that block in between. */
+.wf-slot {
+  position: absolute;
+  z-index: 1;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-xs, 0.8125rem);
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  /* Hidden until wanted, so it never crowds the block's own + port just above it. */
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .wf-slot:hover {
+    border-color: var(--primary);
+    color: var(--foreground);
+    opacity: 1;
+  }
+}
+
+.wf-slot:focus-visible,
+.wf-slot[data-active='true'] {
+  border-color: var(--primary);
+  color: var(--foreground);
+  opacity: 1;
+}
+
+.wf-slot[data-active='true'] {
+  background: var(--accent);
+}
+
+.wf-canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.wf-link-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.wf-lines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+
+.wf-lines marker path {
+  fill: var(--muted-foreground);
+}
+
+.wf-line {
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 1.5;
+}
+
+.wf-line-no {
+  stroke: var(--warning);
+  stroke-dasharray: 5 4;
+}
+
+.wf-line-label {
+  fill: var(--muted-foreground);
+  font-size: var(--text-xs, 0.8125rem);
+}
+
+.wf-node {
+  position: absolute;
+  touch-action: none;
+}
+
+.wf-node-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px oklch(0 0 0 / 0.06);
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: grab;
+}
+
+/* Selected: a solid foreground edge; the outline is kept for keyboard focus, so the two never
+   look alike. */
+.wf-node[data-selected='true'] .wf-node-main {
+  box-shadow: 0 0 0 2px var(--foreground);
+}
+
+.wf-node .wf-block-title,
+.wf-node .wf-block-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-port {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs, 0.8125rem);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wf-port-next {
+  bottom: -0.75rem;
+  left: calc(50% - 0.75rem);
+}
+
+.wf-port-no {
+  top: calc(50% - 0.75rem);
+  right: -1rem;
+  color: var(--foreground);
+  box-shadow: 0 0 0 1.5px var(--warning);
+  opacity: 0;
+}
+
+/* Over the card's right edge, so only while the block is pointed at, focused or selected. */
+@media (hover: hover) {
+  .wf-node:hover .wf-port-no {
+    opacity: 1;
+  }
+}
+
+.wf-node:focus-within .wf-port-no,
+.wf-node[data-selected='true'] .wf-port-no {
+  opacity: 1;
+}
+
+.wf-plus {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  font-weight: 600;
+}
+
+.wf-page-sub {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.wf-mode {
+  display: flex;
+  margin-inline-start: auto;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: var(--secondary);
+}
+
+.wf-mode button {
+  padding: 0.3125rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wf-mode button[aria-pressed='true'] {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.08);
+}
+
+.wf-runs-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* A dragged width never squeezes the pipeline: the list keeps to its share. */
+.wf-runs-body > .wf-run-canvas {
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-run-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wf-run-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Selected: filled, so it never reads as a focus ring. */
+.wf-run-card[aria-current='true'] {
+  background: var(--accent);
+}
+
+.wf-run-card .wf-title {
+  font-weight: 500;
+}
+
+.wf-step-bar {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.wf-step-bar span {
+  flex: 1;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.wf-step-bar span[data-state='done'] {
+  background: var(--success);
+}
+
+.wf-step-bar span[data-state='current'] {
+  background: var(--info);
+}
+
+.wf-step-bar span[data-state='current'][data-tone='ok'] {
+  background: var(--success);
+}
+
+/* Back on its step after a NO, as the pipeline's "sent back". */
+.wf-step-bar span[data-back] {
+  background: var(--warning);
+}
+
+.wf-run-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+}
+
+.wf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wf-chip-ok {
+  background: var(--success-subtle);
+  color: var(--foreground);
+}
+
+.wf-chip-info {
+  background: var(--info-subtle);
+  color: var(--foreground);
+}
+
+.wf-chip-problem {
+  background: var(--warning-subtle);
+  color: var(--foreground);
+}
+
+.wf-chip-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+/* An issue row, 44px: the tick box and the title in one rounded row that highlights as a whole
+   on hover and while it is open. */
+.wf-inbox-issue {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius);
+}
+
+.wf-inbox-issue:has(.wf-issue[aria-current='true']) {
+  background: var(--secondary);
+}
+
+@media (hover: hover) {
+  .wf-inbox-issue:hover {
+    background: var(--accent);
+  }
+}
+
+/* The tick box sits under the repo's avatar; its label is for screen readers. */
+.wf-pick {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: var(--wf-pick-w);
+  padding: 0.5rem 0.25rem 0.5rem 0;
+  cursor: pointer;
+}
+
+.wf-pick input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: inherit;
+}
+
+.wf-pick:has(input:disabled) {
+  cursor: default;
+}
+
+.wf-inbox-issue .wf-issue,
+.wf-inbox-issue .wf-issue:hover,
+.wf-inbox-issue .wf-issue[aria-current='true'] {
+  align-items: center;
+  min-width: 0;
+  padding: 0.5rem;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+/* The title with its milestone and labels on a line below, only when the issue has any. */
+.wf-issue-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* Chips wrap onto more lines rather than hide any text, so a narrow inbox still shows every one. */
+.wf-labels.wf-issue-tags {
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.wf-issue-tags > * {
+  max-width: 100%;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.wf-issue-tags .wf-milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+  background: transparent;
+}
+
+.wf-milestone .wf-icon {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Numbers in one right-aligned column, so every title in a group starts at the same x. */
+.wf-inbox-issue .wf-number {
+  flex: none;
+  min-width: var(--wf-number-w);
+  text-align: end;
+}
+
+/* One spacing scale: 16px between groups (.wf-inbox-scroll), rows touching, the head 8px above
+   its first row. */
+.wf-inbox-scroll > .wf-heading {
+  margin: 0;
+}
+
+.wf-repo .wf-issues {
+  margin: 0;
+}
+
+/* "N more" lines up with the titles: the row's pad, the box, the button's pad, the number, the gap. */
+.wf-repo .wf-more {
+  padding: 0.5rem 0.5rem 0.5rem
+    calc(0.25rem + var(--wf-pick-w) + 0.5rem + var(--wf-number-w) + 0.75rem);
+}
+
+/* A repo's head, a step larger than its rows. */
+.wf-repo .wf-repo-head {
+  padding-block: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.wf-repo .wf-repo-head .wf-avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* The run's pipeline on a dotted canvas. */
+.wf-run-canvas {
+  position: relative;
+  overflow: auto;
+  /* Room on the right for the NO curves and their labels. */
+  padding: 1rem 6rem 2rem 1.5rem;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* The legend and the pipeline share one center line, whatever the width. */
+.wf-legend-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  text-align: center;
+}
+
+.wf-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.wf-flow {
+  position: relative;
+  width: min(100%, 18rem + 2.5rem);
+  margin-inline: auto;
+}
+
+.wf-flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-flow-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wf-flow-item + .wf-flow-item::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(2.25rem + 50% - 1.125rem);
+  width: 1.5px;
+  height: 1.75rem;
+  /* Filled to --wf-fill from the top, so a step reached fills its line in (motion below). */
+  background: linear-gradient(var(--success), var(--success)) top / 100% var(--wf-fill) no-repeat;
+}
+
+.wf-flow-item[data-state='next']::before {
+  --wf-fill: 0%;
+  border-inline-start: 1.5px dashed var(--border);
+}
+
+.wf-flow-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+
+.wf-flow-mark .wf-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 3;
+}
+
+.wf-flow-item[data-state='done'] .wf-flow-mark {
+  background: var(--success);
+  box-shadow: none;
+  color: var(--background);
+}
+
+.wf-flow-item[data-state='current'] .wf-flow-mark {
+  box-shadow: inset 0 0 0 2px var(--info);
+}
+
+.wf-flow-item[data-ready] .wf-flow-mark {
+  box-shadow: inset 0 0 0 2px var(--success);
+}
+
+.wf-flow-card {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px oklch(0 0 0 / 0.06);
+}
+
+.wf-flow-item[data-state='current'] .wf-flow-card {
+  box-shadow: 0 0 0 1.5px var(--info);
+}
+
+.wf-flow-item[data-ready] .wf-flow-card {
+  box-shadow: 0 0 0 1.5px var(--success);
+}
+
+/* Sent back by a NO: the current step in the warning tone. */
+.wf-flow-item[data-back] .wf-flow-mark {
+  box-shadow: inset 0 0 0 2px var(--warning);
+}
+
+.wf-flow-item[data-back] .wf-flow-card {
+  box-shadow: 0 0 0 1.5px var(--warning);
+}
+
+.wf-flow-item[data-state='next'] .wf-flow-card {
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.wf-flow-item[data-state='next'] .wf-block-title {
+  color: var(--muted-foreground);
+}
+
+.wf-flow-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+}
+
+.wf-flow-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wf-flow-text > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-flow-tag {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs, 0.8125rem);
+}
+
+.wf-flow-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.375rem;
+  font-size: var(--text-xs, 0.8125rem);
+  font-weight: 500;
+}
+
+.wf-flow-verdicts > span {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--warning-subtle);
+  color: var(--foreground);
+}
+
+.wf-flow-verdicts > span[data-yes='true'] {
+  background: var(--success-subtle);
+  color: var(--foreground);
+}
+
+.wf-flow-verdicts > .wf-flow-round {
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+.wf-no-curves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wf-no-curves path {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.wf-no-curves text {
+  fill: var(--muted-foreground);
+  font-size: var(--text-xs, 0.8125rem);
+  font-weight: 500;
+}
+
+/* The run itself, with who merges pinned at the bottom. */
+.wf-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-inline-start: 1px solid var(--border);
+}
+
+.wf-detail-empty {
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.wf-detail-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+.wf-detail-head h3 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.wf-detail-head .wf-issue-ref {
+  margin: 0;
+}
+
+.wf-detail-head .wf-note {
+  margin: 0.5rem 0 0;
+}
+
+.wf-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.wf-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.wf-section-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.wf-verdict-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.wf-verdict-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--warning-subtle);
+  color: var(--foreground);
+}
+
+.wf-verdict-card[data-yes='true'] {
+  background: var(--success-subtle);
+  color: var(--foreground);
+}
+
+.wf-verdict-card span {
+  color: var(--foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-criteria li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.wf-criterion-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+
+.wf-criteria li[data-done='true'] .wf-criterion-mark {
+  background: var(--success);
+  box-shadow: none;
+  color: var(--background);
+}
+
+.wf-criterion-mark .wf-icon {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  stroke-width: 3;
+}
+
+.wf-criterion-text {
+  flex: 1;
+}
+
+.wf-criteria a {
+  color: var(--wf-info-text);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.wf-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-shots button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-shots :is(a, button) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs, 0.8125rem);
+  text-decoration: none;
+}
+
+.wf-shot-frame {
+  display: grid;
+  place-items: center;
+  height: 4.5rem;
+  overflow: hidden;
+  background: var(--secondary);
+}
+
+.wf-shot-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.dark .wf-shot-frame img {
+  outline-color: oklch(1 0 0 / 0.1);
+}
+
+.wf-shot-caption {
+  overflow: hidden;
+  padding: 0.375rem 0.5rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-activity-bot {
+  font-weight: 500;
+}
+
+.wf-status-raw {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-xs, 0.8125rem);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wf-detail-foot {
+  flex: none;
+  padding: 1rem 1.25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.wf-merge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.wf-merge p {
+  margin: 0;
+}
+
+.wf-merge-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.wf-merge-buttons .wf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.wf-run-card-meta .wf-number {
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-merge-buttons .wf-button {
+  white-space: nowrap;
+}
+
+/* The inspector's footer, as the details panel's: Save, Discard or Close, whether it is saved,
+   then what a save makes. */
+.wf-editor-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wf-editor-foot p {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.wf-unsaved {
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
+}
+
+.wf-button-quiet {
+  background: transparent;
+}
+
+.wf-palette section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* A group's name and its aside ("from your roster") apart, and on two lines when narrow. */
+.wf-palette .wf-heading {
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.wf-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+}
+
+.wf-palette-item .wf-flow-icon,
+.wf-node-main .wf-flow-icon {
+  flex: none;
+}
+
+.wf-palette-item .wf-block-text {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-node-main {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.625rem;
+}
+
+.wf-node-main .wf-flow-text {
+  min-width: 0;
+}
+
+/* Over the canvas's bottom, taking no room: Ready to run on the left, the zoom on the right. As
+   wide as the canvas's window (its scroll area is wider), so the zoom stays in sight. */
+.wf-canvas-foot {
+  position: sticky;
+  bottom: 0.75rem;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  /* A list of problems grows upward, never over the zoom beside it. */
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.5rem;
+  margin-block-start: -2.5rem;
+  padding-inline: 0.75rem;
+  pointer-events: none;
+}
+
+.wf-canvas-foot > * {
+  pointer-events: auto;
+}
+
+.wf-canvas-status {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.wf-canvas-foot > .wf-canvas-zoom {
+  flex: none;
+}
+
+/* Ready to run on one line, cut short when the canvas is narrow; its tip has it all. */
+.wf-canvas-status .wf-status:not(.wf-status-problems) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-legend > span {
+  white-space: nowrap;
+}
+
+.wf-merge-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+/* A medium window: narrower side columns, and the canvas keeps the cards readable. */
+@container (max-width: 80rem) {
+  .wf-run-canvas {
+    padding-inline: 1rem 5rem;
+  }
+
+  .wf-flow-tag {
+    display: none;
+  }
+}
+
+/* Columns the user resizes: the handle is the line between two columns. */
+.wf-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wf-col > .wf-detail,
+.wf-col > .wf-palette,
+.wf-tab-panel > .wf-palette,
+.wf-col > .wf-inspector {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+}
+
+.wf-editor-body > .wf-col {
+  flex: none;
+}
+
+/* 15rem by default, as edit.png; a dragged width never under 12rem (PALETTE_MIN in
+   editor-view.jsx) and never squeezing the canvas under 24rem. */
+.wf-editor-body > .wf-col:first-child {
+  width: clamp(12rem, var(--wf-palette-w, 15rem), 100% - 24rem);
+}
+
+.wf-editor-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(var(--wf-inspector-w, 21.25rem), 40%);
+}
+
+/* Closed, the canvas takes its room (Build with Talyx, nothing chosen). */
+.wf-editor-panel:not([data-open]) {
+  display: none;
+}
+
+.wf-resize {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  margin-inline: -4px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.wf-resize::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--border);
+}
+
+@media (hover: hover) {
+  .wf-resize:hover::after {
+    left: 3.5px;
+    width: 2px;
+    background: color-mix(in oklab, var(--foreground) 25%, transparent);
+  }
+}
+
+/* Focused or dragged, the line is the focus ring's color, so it reads as focus (after hover, so it
+   wins when both apply). */
+.wf-resize:focus-visible::after,
+.wf-resize[data-dragging]::after {
+  left: 3.5px;
+  width: 2px;
+  background: var(--ring);
+}
+
+/* The handle's own focus shows as that line, not a ring around its hit area. */
+.wf-resize:focus-visible {
+  outline: none;
+}
+
+/* Confirmations: the native modal, in Talyx's surfaces. */
+/* Centered in the window as Talyx's dialog: the app's reset takes a dialog's own auto margins, so
+   they are put back; showModal() lifts it above every ancestor. */
+.wf-dialog {
+  inset: 0;
+  width: calc(100% - 2rem);
+  max-width: 32rem;
+  margin: auto;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.wf-dialog::backdrop {
+  background: oklch(0 0 0 / 0.4);
+}
+
+.wf-dialog h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+/* As Talyx's dialog body: running text in the foreground color. */
+.wf-dialog .wf-note {
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.wf-dialog .wf-start-row {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.wf-delete-workflow {
+  margin-top: auto;
+}
+
+/* Narrow (58rem, hooks/use-narrow.js): the canvas keeps the page; the blocks open as a drawer
+   over its left and the inspector lies over its right, as the Inbox's panel does; Save and Close
+   stay under the canvas. */
+@container (max-width: 58rem) {
+  .wf-resize {
+    display: none;
+  }
+}
+
+.wf-editor[data-narrow] .wf-editor-body {
+  position: relative;
+}
+
+.wf-editor[data-narrow] {
+  position: relative;
+}
+
+.wf-editor[data-narrow] .wf-editor-body > .wf-col:first-child,
+.wf-editor[data-narrow] .wf-editor-panel {
+  position: absolute;
+  inset-block: 0;
+  z-index: 3;
+}
+
+/* Under the canvas's bar, so Blocks stays in sight to close it again. */
+.wf-editor[data-narrow] .wf-editor-body > .wf-col:first-child {
+  top: 3.5rem;
+  left: 0;
+  border-start-end-radius: 0.75rem;
+  width: min(18rem, 85%);
+  background: var(--background);
+  box-shadow: 8px 0 24px oklch(0 0 0 / 0.12);
+}
+
+.wf-editor[data-narrow] .wf-editor-panel {
+  right: 0;
+  width: min(21.25rem, 100%);
+  box-shadow: -8px 0 24px oklch(0 0 0 / 0.12);
+}
+
+.wf-editor[data-narrow]
+  :is(.wf-editor-body > .wf-col:first-child, .wf-editor-panel):not([data-open]) {
+  display: none;
+}
+
+.wf-editor-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: oklch(0 0 0 / 0.4);
+}
+
+/* Over the dotted canvas, on the tools bar's surface. */
+.wf-blocks-toggle {
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.wf-blocks-toggle[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+/* A pipeline step opens in the right panel. */
+.wf-flow-card {
+  width: 100%;
+  border: 0;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-flow-item .wf-flow-card[aria-pressed='true'] {
+  /* An outline, so the open step shows on top of its done, current or Ready ring. */
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .wf-flow-card:hover {
+    background: var(--accent);
+  }
+}
+
+.wf-step-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.wf-step-facts dt {
+  color: var(--muted-foreground);
+}
+
+.wf-step-facts dd {
+  margin: 0;
+}
+
+.wf-step-facts ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+.wf-step-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* A typed task's text and links, and a done task's result. */
+.wf-task-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wf-task-links {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.wf-result {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* The Inbox: one centered column; what you open shows in the panel on the right. */
+.wf-inbox-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.wf-inbox-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  /* It fits the room beside a panel: long titles cut off with an ellipsis, never run under it. */
+  min-width: 0;
+  max-width: 56rem;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 0.5rem 1.5rem 0;
+}
+
+/* The search, filters and refresh, pinned; the rest of the column scrolls under them. */
+.wf-inbox-controls {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: inherit;
+}
+
+.wf-inbox-scroll {
+  --wf-pick-w: 2.75rem;
+  --wf-number-w: 2.25rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  overflow-y: auto;
+  /* The scrollbar sits in the column's own padding, so it never covers a count; the content's
+     edges line up with the search box's. */
+  margin-inline-end: -0.75rem;
+  padding-block-end: 2rem;
+  padding-inline-end: 0.75rem;
+}
+
+/* A page with a panel: the content with its header on the left, the panel at full height. */
+.wf-split-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.wf-page-main {
+  /* Each half answers to its own width (container queries), not the window's. */
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The panel on the right, as Talyx's bot details: the tone-step surface, half the page until you
+   drag its edge, and always room for the content beside it. */
+.wf-panel {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--wf-panel-w, 50%);
+  /* The panel never under the details panel's 20rem, the list never under its 22rem. */
+  min-width: 20rem;
+  max-width: calc(100% - 22rem);
+  min-height: 0;
+  container-type: inline-size;
+  background: var(--tone-step);
+  --secondary: var(--background);
+}
+
+/* Long words (a branch, a URL) in the panel's headings break instead of running past its edge. */
+.wf-panel :is(h2, h3, .wf-note) {
+  overflow-wrap: anywhere;
+}
+
+/* Sliding in, as Talyx's details panel: the page narrows by the panel's width while the panel is
+   uncovered from the right edge, its content already at full width. A negative margin takes the
+   room back and the clip hides what overlaps the page; both percentages are of the page's width. */
+.wf-panel {
+  --wf-panel-room: clamp(20rem, var(--wf-panel-w, 50%), 100% - 22rem);
+  /* Stated, not none, so the clip can interpolate. */
+  clip-path: inset(0);
+}
+
+.wf-panel[data-open='false'] {
+  margin-inline-start: calc(-1 * var(--wf-panel-room));
+  clip-path: inset(0 0 0 100%);
+}
+
+.wf-panel[data-open='false']:dir(rtl) {
+  clip-path: inset(0 100% 0 0);
+}
+
+.wf-panel-scrim {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-panel {
+    transition-property: margin-inline-start, clip-path, translate;
+    transition-duration: var(--duration-move);
+    transition-timing-function: var(--ease-in-out);
+  }
+
+  @starting-style {
+    .wf-panel {
+      margin-inline-start: calc(-1 * var(--wf-panel-room));
+      clip-path: inset(0 0 0 100%);
+    }
+
+    .wf-panel:dir(rtl) {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+}
+
+.wf-panel > .wf-detail {
+  flex: 1;
+  border: 0;
+}
+
+.wf-panel-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  /* Above the sticky header. */
+  z-index: 2;
+}
+
+/* The panel's own header: centered, as the details panel's. */
+.wf-panel-head,
+.wf-panel .wf-detail-head {
+  padding-inline: 1.5rem;
+  text-align: center;
+}
+
+.wf-panel-head h3,
+.wf-panel .wf-detail-head h3 {
+  margin: 0.25rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.wf-panel .wf-detail-chips {
+  justify-content: center;
+}
+
+.wf-panel .wf-issue-head {
+  padding-inline-end: 2.5rem;
+}
+
+/* Narrow: no room for the list's 22rem and the panel's 20rem, so the panel lies over the page, at
+   full height. */
+@container (max-width: 41.9rem) {
+  .wf-split-page > .wf-panel {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    z-index: 3;
+    width: min(21.25rem, 100%);
+    min-width: 0;
+    max-width: none;
+    box-shadow: -8px 0 24px oklch(0 0 0 / 0.12);
+    clip-path: none;
+  }
+
+  /* Over the page it slides over instead, on a scrim that fades. */
+  .wf-split-page {
+    overflow: clip;
+  }
+
+  .wf-split-page > .wf-panel[data-open='false'] {
+    margin-inline-start: 0;
+    clip-path: none;
+    translate: 100% 0;
+  }
+
+  .wf-split-page > .wf-panel[data-open='false']:dir(rtl) {
+    translate: -100% 0;
+  }
+
+  .wf-split-page > .wf-panel-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: oklch(0 0 0 / 0.4);
+  }
+
+  .wf-split-page > .wf-panel-scrim[data-open='false'] {
+    opacity: 0;
+  }
+
+  .wf-split-page > .wf-resize {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wf-panel-scrim {
+      transition: opacity var(--duration-move) var(--ease-in-out);
+    }
+
+    @starting-style {
+      .wf-split-page > .wf-panel {
+        margin-inline-start: 0;
+        clip-path: none;
+        translate: 100% 0;
+      }
+
+      .wf-split-page > .wf-panel:dir(rtl) {
+        translate: -100% 0;
+      }
+
+      .wf-split-page > .wf-panel-scrim {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* The header, as the Agents page's: the name in a pill in the middle, actions on the right. */
+.wf-pill-head {
+  display: grid;
+  flex: none;
+  /* Equal sides, so the pill stays in the middle whatever the actions on the right take. */
+  grid-template-columns:
+    minmax(var(--wf-head-side, 0px), 1fr) minmax(0, auto)
+    minmax(var(--wf-head-side, 0px), 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+}
+
+/* Talyx draws no title bar above a module page, so the page's header moves the window, as the
+   title bar would; what you press in it still works as a control. */
+.wf-pill-head {
+  -webkit-app-region: drag;
+}
+
+.wf-pill-head :is(button, a, input, select, textarea, [role='button'], [tabindex], .wf-pill) {
+  -webkit-app-region: no-drag;
+}
+
+.wf-pill-title {
+  display: flex;
+  grid-column: 2;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
+/* As Talyx's bot pill: the name on the secondary tone, and as a button, a chevron that points to
+   the panel it opens and back once it is open. */
+.wf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  /* 40px tall with its padding, as the Agents page pill. */
+  line-height: 1.5rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.wf-pill > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+button.wf-pill {
+  cursor: pointer;
+}
+
+button.wf-pill[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+button.wf-pill > .wf-icon:last-child {
+  color: var(--muted-foreground);
+}
+
+button.wf-pill[aria-expanded='true'] > .wf-icon:last-child {
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  button.wf-pill:hover {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+
+  button.wf-pill:hover > .wf-icon:last-child {
+    translate: 0.125rem 0;
+  }
+
+  button.wf-pill[aria-expanded='true']:hover > .wf-icon:last-child {
+    translate: -0.125rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.wf-pill {
+    transition: background-color var(--duration-in) var(--ease-out);
+  }
+
+  button.wf-pill > .wf-icon:last-child {
+    transition:
+      translate var(--duration-in) var(--ease-out),
+      rotate var(--duration-in) var(--ease-out);
+  }
+}
+
+.wf-head-actions {
+  display: flex;
+  grid-column: 3;
+  justify-self: end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wf-head-actions > * {
+  white-space: nowrap;
+}
+
+/* Narrow: the name stays centered between two equal sides, cut off with an ellipsis before it
+   moves; the actions wrap onto a second line when they must. */
+@container (max-width: 40rem) {
+  .wf-head-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+.wf-head-actions .wf-mode {
+  margin-inline-start: 0;
+}
+
+/* GitHub ↻ at the end of the filter row: where the issues come from, to read again. */
+.wf-refresh-note {
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* In the Inbox the refresh stays on the filter row, at its end: where room is short, the filters
+   stay whole, the note shortens, and the button keeps only its arrows (it has its own label). */
+.wf-inbox-controls .wf-filters {
+  flex-wrap: nowrap;
+}
+
+.wf-inbox-controls .wf-filter,
+.wf-inbox-controls .wf-refresh {
+  flex: none;
+}
+
+@container (max-width: 30rem) {
+  .wf-refresh-word {
+    display: none;
+  }
+}
+
+.wf-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .wf-refresh:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+}
+
+/* Who is on the task now: the bot's block and the step. */
+.wf-working {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--secondary);
+}
+
+.wf-working p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.wf-working strong {
+  font-weight: 500;
+}
+
+.wf-repo-folder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.wf-task-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.wf-task-box > .wf-field,
+.wf-task-box > .wf-error {
+  align-self: stretch;
+}
+
+/* Needs you on the Inbox's row: words, not only a color. */
+.wf-badge {
+  margin-inline-start: auto;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--warning-subtle);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wf-start-tasks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wf-start-tasks h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.wf-picked {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-picked li {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.wf-picked .wf-error {
+  grid-column: 2;
+}
+
+.wf-start-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.wf-start-bar .wf-note {
+  margin-inline-start: auto;
+  align-self: center;
+}
+
+.wf-another {
+  align-self: flex-start;
+  padding-inline-start: 0;
+}
+
+.wf-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* A task's letter, on its card and on the pipeline step it is on. */
+.wf-run-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.wf-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--info-subtle);
+  color: var(--foreground);
+  font-size: var(--text-xs, 0.8125rem);
+  font-weight: 600;
+}
+
+.wf-mark[data-selected] {
+  background: var(--info);
+  color: var(--background);
+}
+
+.wf-mark[data-needs-you] {
+  background: var(--warning-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--warning);
+}
+
+.wf-flow-marks {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.wf-chip-outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.wf-when {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Close, as the details panel's: an icon in a round hit area, at the issue's top right. */
+.wf-issue-head {
+  position: relative;
+  padding-inline-end: 2.5rem;
+}
+
+.wf-issue-head .wf-close-icon {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.5rem;
+}
+
+.wf-close-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.wf-close-icon .wf-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (hover: hover) {
+  .wf-close-icon:hover {
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+  }
+}
+
+.wf-move {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+.wf-move > span {
+  margin-inline-end: auto;
+}
+
+.wf-move-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.wf-folder-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wf-folder-row .wf-listbox {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* The bot on the step, then where the task is. */
+.wf-run-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.wf-panel .wf-issue-view {
+  padding: 0;
+}
+
+.wf-run-card-status {
+  max-width: 100%;
+}
+
+.wf-run-card-status .wf-chip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A choice, as Talyx's menus: the field's button, then a rounded popover of rows. */
+.wf-listbox {
+  display: block;
+}
+
+.wf-listbox-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wf-listbox-button:disabled {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+
+.wf-listbox-button > .wf-icon {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+
+.wf-listbox-value {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-listbox-menu {
+  /* A popover in the top layer: placed by Listbox in the window, not by the browser's defaults. */
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 10px 30px oklch(0 0 0 / 0.16);
+  font-size: 0.875rem;
+}
+
+.wf-listbox-menu ul {
+  margin: 0;
+  overflow-y: auto;
+  padding: 0.375rem;
+  list-style: none;
+}
+
+.wf-listbox-menu li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  cursor: default;
+}
+
+.wf-listbox-menu li[data-active] {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.wf-listbox-menu li[aria-disabled] {
+  color: var(--muted-foreground);
+}
+
+.wf-listbox-menu li[aria-disabled][data-active] {
+  background: transparent;
+}
+
+.wf-listbox-mark,
+.wf-listbox-check {
+  display: flex;
+  flex: none;
+  width: 1rem;
+  justify-content: center;
+}
+
+.wf-listbox-mark:empty {
+  display: none;
+}
+
+.wf-listbox-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wf-listbox-reason {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+/* GitHub ↻ while it reads: the arrows turn, or with reduced motion, the words say so. */
+.wf-refreshing {
+  display: none;
+}
+
+.wf-refresh[aria-busy] .wf-refreshing {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-refresh[aria-busy] .wf-refreshing {
+    display: none;
+  }
+
+  .wf-refresh[aria-busy] .wf-icon {
+    animation: wf-spin 0.9s linear infinite;
+  }
+
+  /* A row the last refresh brought in fades in, then settles like the others. */
+  .wf-inbox-issue[data-fresh] {
+    animation: wf-fresh 2.4s var(--ease-out);
+  }
+}
+
+@keyframes wf-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes wf-fresh {
+  from {
+    background: var(--info-subtle);
+  }
+}
+
+/* A panel's hero, as a bot's details: the mark large, then the name and a line under it. */
+.wf-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.5rem;
+  text-align: center;
+}
+
+.wf-hero h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.wf-hero .wf-note {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.wf-hero-icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  background: var(--secondary);
+}
+
+.wf-hero-icon .wf-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.wf-panel .wf-issue-head {
+  padding-inline: 1.5rem;
+  text-align: center;
+}
+
+.wf-panel .wf-issue-ref {
+  justify-content: center;
+}
+
+:is(.wf-panel, .wf-inspector) .wf-detail-scroll {
+  padding: 0 1.5rem 1.5rem;
+}
+
+/* As Talyx's details panel: the header stays at the top while what is under it scrolls; the
+   footer, outside the scroll, stays at the bottom. */
+:is(.wf-panel, .wf-inspector) .wf-detail-scroll > :is(.wf-hero, .wf-detail-head, .wf-panel-head),
+.wf-panel .wf-issue-view > .wf-issue-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 1.5rem 1rem;
+  background: var(--tone-step);
+}
+
+:is(.wf-panel, .wf-inspector) .wf-detail-foot {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+}
+
+/* As Talyx's details footer: the actions share the width evenly, stacking full width when the
+   panel is narrow, as the merge buttons above them do. */
+.wf-detail-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.wf-detail-foot .wf-start-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+}
+
+.wf-detail-foot .wf-start-row .wf-button {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.wf-detail-foot .wf-start-row > :not(.wf-button) {
+  grid-column: 1 / -1;
+}
+
+/* Wide, under the canvas (Build with Talyx with the side column closed): one row at the buttons'
+   own widths, Unsaved at its end. */
+.wf-editor:not([data-narrow]) > .wf-editor-main > .wf-editor-foot .wf-start-row {
+  display: flex;
+}
+
+/* A label that wraps keeps its box on the first line. */
+.wf-detail-foot .wf-check {
+  align-items: flex-start;
+  font-size: 0.875rem;
+}
+
+.wf-detail-foot .wf-check input {
+  flex: none;
+  margin: 0.2em 0 0;
+}
+
+/* In a panel, an empty state stands centered, as the details panel's own. */
+.wf-panel .wf-empty-state {
+  align-items: center;
+  text-align: center;
+}
+
+/* Motion, with Talyx's tokens (theme.css): what appears eases out, what leaves eases in and is
+   shorter, what opens by height eases both ways. Under reduced motion none of it runs, and
+   Talyx's .theme-switching rule already stops these transitions while the theme changes. */
+
+/* The confirmation: the backdrop fades, the dialog settles in; on close both stay in the top
+   layer (overlay, display) until they have faded. */
+.wf-dialog,
+.wf-dialog::backdrop {
+  opacity: 0;
+}
+
+.wf-dialog {
+  scale: 0.96;
+}
+
+.wf-dialog[open],
+.wf-dialog[open]::backdrop {
+  opacity: 1;
+  scale: 1;
+}
+
+/* A menu settles in from the button it hangs under, and closes the same way (see Listbox). */
+.wf-listbox-menu {
+  transform-origin: top left;
+}
+
+.wf-listbox-menu:dir(rtl) {
+  transform-origin: top right;
+}
+
+/* Opened over its button, for want of room below: it settles in from there. */
+.wf-listbox-menu[data-up] {
+  transform-origin: bottom left;
+}
+
+.wf-listbox-menu[data-up]:dir(rtl) {
+  transform-origin: bottom right;
+}
+
+.wf-listbox-menu[data-open='false'] {
+  opacity: 0;
+  scale: 0.96;
+}
+
+/* A part that opens and closes by height, as Talyx's .reveal (see Reveal). */
+.wf-reveal {
+  overflow: clip;
+}
+
+.wf-reveal[data-open='false'] {
+  height: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-dialog,
+  .wf-dialog::backdrop,
+  .wf-listbox-menu {
+    transition-property: opacity, scale, display, overlay;
+    transition-duration: var(--duration-out);
+    transition-timing-function: var(--ease-in);
+    transition-behavior: allow-discrete;
+  }
+
+  .wf-dialog[open],
+  .wf-dialog[open]::backdrop,
+  .wf-listbox-menu[data-open='true'] {
+    transition-duration: var(--duration-in);
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .wf-dialog[open],
+    .wf-dialog[open]::backdrop,
+    .wf-listbox-menu {
+      opacity: 0;
+    }
+
+    .wf-dialog[open],
+    .wf-listbox-menu {
+      scale: 0.96;
+    }
+  }
+
+  /* Error lines open by height when they come; most go at once with what fixed them. */
+  .wf-reveal,
+  .wf-error[role='alert']:not(.wf-reveal > *),
+  .wf-inbox-issue[data-more] {
+    transition:
+      height var(--duration-move) var(--ease-in-out),
+      opacity var(--duration-move) var(--ease-in-out);
+  }
+
+  @starting-style {
+    .wf-reveal,
+    .wf-error[role='alert']:not(.wf-reveal > *),
+    .wf-inbox-issue[data-more] {
+      height: 0;
+      opacity: 0;
+    }
+
+    .wf-reveal-no-appear {
+      height: auto;
+      opacity: 1;
+    }
+  }
+
+  .wf-error[role='alert'],
+  .wf-inbox-issue[data-more] {
+    overflow: clip;
+  }
+
+  /* A page you switch to, and content where a placeholder was, fades in (Talyx's animate-arrive). */
+  .wf-split-page,
+  .wf-pane-detail,
+  .wf-arrive,
+  .wf-sidebar .wf-list-item {
+    animation: wf-arrive var(--duration-in) var(--ease-out);
+  }
+}
+
+@keyframes wf-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* As Talyx's scroll-fade (theme.css): a scrolling list fades at an edge only while there is more
+   to scroll past it, driven by the scroll position. With nothing to scroll the timeline is
+   inactive and neither edge fades; the second mask layer keeps the scrollbar's strip whole. Names
+   are the module's own, so they never meet Talyx's. */
+@property --wf-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --wf-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes wf-scroll-fade-start {
+  from {
+    --wf-fade-start: 0px;
+  }
+
+  to {
+    --wf-fade-start: var(--wf-fade-size);
+  }
+}
+
+@keyframes wf-scroll-fade-end {
+  from {
+    --wf-fade-end: var(--wf-fade-size);
+  }
+
+  to {
+    --wf-fade-end: 0px;
+  }
+}
+
+.wf-scroll-fade,
+.wf-detail-scroll,
+.wf-palette,
+.wf-own-sidebar,
+.wf-listbox-menu ul {
+  --wf-fade-size: 1.5rem;
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--wf-fade-start),
+      #000 calc(100% - var(--wf-fade-end)),
+      transparent
+    ),
+    linear-gradient(#000, #000);
+  mask-size:
+    100% 100%,
+    12px 100%;
+  mask-position:
+    0 0,
+    right top;
+  mask-repeat: no-repeat;
+  animation:
+    wf-scroll-fade-start linear both,
+    wf-scroll-fade-end linear both;
+  animation-timeline: scroll(self), scroll(self);
+  animation-range:
+    0 var(--wf-fade-size),
+    calc(100% - var(--wf-fade-size)) 100%;
+}
+
+/* A modal dialog makes the page behind it inert, which stops the scroll timelines; Chromium then
+   paints the masked lists blank behind the dimmed backdrop. Unmasked, they stay readable there. */
+:root:has(dialog:modal) :is(.wf-scroll-fade, .wf-detail-scroll, .wf-palette, .wf-own-sidebar) {
+  mask-image: none;
+}
+
+/* A run's steps as they change: the line into a step fills top to bottom, its mark and card ease
+   into their new state, a step just done ticks in, a step a bot arrives on rings once and the
+   step it works on breathes. Only what changed after the run's status was in (data-moved, from
+   useChanged), so opening a run animates nothing already there. */
+@property --wf-fill {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+.wf-flow-card {
+  position: relative;
+}
+
+.wf-flow-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-flow-item[data-moved] .wf-flow-mark,
+  .wf-flow-item[data-moved] .wf-flow-card,
+  .wf-step-bar[data-moved] span {
+    transition-property: background-color, box-shadow, color;
+    transition-duration: 450ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .wf-flow-item + .wf-flow-item[data-moved]::before {
+    transition: --wf-fill 600ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .wf-flow-item[data-moved][data-state='done'] .wf-flow-mark .wf-icon {
+    animation: wf-tick 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .wf-flow-glow {
+    animation: wf-ring 1.2s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .wf-flow-item[data-working] .wf-flow-mark,
+  .wf-step-bar span[data-working] {
+    animation: wf-breathe 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .wf-swap {
+    animation: wf-swap-in 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes wf-tick {
+  from {
+    scale: 0.25;
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes wf-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--info) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--info) 0%, transparent);
+  }
+}
+
+@keyframes wf-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes wf-swap-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+    filter: blur(2px);
+  }
+}
+
+/* Build with Talyx (#91): the left column's tabs, the conversation, the canvas's test states and
+   the logs under the canvas. */
+.wf-col-tabs {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.wf-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wf-tab:hover,
+.wf-tab[aria-selected='true'] {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.wf-tab .wf-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The selected tab's content fills the column under the tabs. */
+.wf-tab-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wf-talyx-mark {
+  flex: none;
+}
+
+/* The builder's column is wider than the palette's, about 380px. */
+.wf-editor-body > .wf-col:first-child:has(.wf-builder) {
+  width: clamp(18rem, var(--wf-palette-w, 23.75rem), 100% - 24rem);
+}
+
+.wf-builder {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wf-builder-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.wf-builder-hint {
+  margin-block: auto;
+  color: var(--muted-foreground);
+}
+
+.wf-bubble {
+  align-self: flex-end;
+  max-width: 90%;
+  margin: 0 0 0 auto;
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  background: var(--secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wf-builder-item[data-kind='you'] {
+  display: flex;
+}
+
+.wf-talyx {
+  overflow-wrap: anywhere;
+}
+
+.wf-talyx p,
+.wf-talyx ul,
+.wf-talyx ol {
+  margin-block: 0.375rem;
+}
+
+.wf-talyx-name {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.wf-builder-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+}
+
+.wf-builder-note[data-tone='bad'] {
+  background: oklch(from var(--destructive) l c h / 0.1);
+  color: var(--destructive-text, var(--destructive));
+}
+
+.wf-builder-note[data-tone='good'] {
+  padding-inline: 0;
+}
+
+.wf-builder-note > span:not(.wf-note) {
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-builder-note .wf-note {
+  margin-inline-start: auto;
+}
+
+.wf-builder-note .wf-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wf-run-card-mini,
+.wf-live-card,
+.wf-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.wf-run-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wf-run-card-head > .wf-button {
+  margin-inline-start: auto;
+}
+
+.wf-progress {
+  width: 100%;
+  height: 0.25rem;
+  accent-color: var(--info);
+}
+
+.wf-badge-sample {
+  margin-inline-start: 0;
+  background: var(--info-subtle);
+}
+
+.wf-badge-draft {
+  margin-inline-start: 0.25rem;
+  background: var(--warning-subtle);
+}
+
+.wf-diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wf-diff {
+  padding: 0;
+  overflow: hidden;
+}
+
+.wf-diff figcaption {
+  padding: 0.5rem 0.75rem 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.wf-diff pre {
+  margin: 0;
+  padding: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+.wf-diff-line {
+  display: block;
+  padding-inline: 0.75rem;
+}
+
+.wf-diff-line[data-change='add'] {
+  background: var(--success-subtle);
+}
+
+.wf-diff-line[data-change='remove'] {
+  background: oklch(from var(--destructive) l c h / 0.1);
+}
+
+.wf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button.wf-chip {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.wf-chip .wf-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.wf-live-card h4 {
+  margin: 0;
+}
+
+.wf-composer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--secondary);
+}
+
+.wf-composer textarea {
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  resize: none;
+  outline: none;
+}
+
+.wf-composer-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.wf-send {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.wf-spinner {
+  display: inline-block;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--info-subtle);
+  border-top-color: var(--info);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+/* The canvas during a build and a test: phase groups, the pill, block states. */
+.wf-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wf-phase {
+  position: absolute;
+  border: 1.5px dashed var(--border);
+  border-radius: 0.875rem;
+  pointer-events: none;
+}
+
+.wf-phase-label {
+  position: absolute;
+  top: 0.625rem;
+  left: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wf-node-ghost {
+  position: absolute;
+  border: 1.5px dashed var(--border);
+  border-radius: 0.75rem;
+  background: var(--secondary);
+  opacity: 0.6;
+}
+
+.wf-run-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 auto;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.wf-run-pill[data-state='failed'] {
+  color: var(--destructive-text, var(--destructive));
+}
+
+.wf-run-pill[data-state='passed'] {
+  color: var(--success);
+}
+
+.wf-run-pill .wf-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wf-node[data-step='waiting'] .wf-node-main {
+  opacity: 0.55;
+}
+
+.wf-node[data-step='running'] .wf-node-main {
+  box-shadow: 0 0 0 2px var(--info);
+}
+
+.wf-node[data-step='failed'] .wf-node-main {
+  box-shadow: 0 0 0 2px var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 6%, var(--card));
+}
+
+.wf-node[data-step='failed'] .wf-block-text {
+  color: var(--destructive-text, var(--destructive));
+}
+
+.wf-node-main:has(.wf-step-mark) {
+  padding-inline-end: 2.25rem;
+}
+
+.wf-step-mark,
+.wf-state-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px dashed var(--muted-foreground);
+  border-radius: 999px;
+  color: var(--background);
+}
+
+.wf-step-mark {
+  position: absolute;
+  top: calc(50% - 0.625rem);
+  right: 0.75rem;
+}
+
+:is(.wf-step-mark, .wf-state-mark) .wf-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 3;
+}
+
+:is(.wf-step-mark, .wf-state-mark)[data-state='passed'] {
+  border: 0;
+  background: var(--success);
+}
+
+:is(.wf-step-mark, .wf-state-mark)[data-state='failed'] {
+  border: 0;
+  background: var(--destructive);
+}
+
+:is(.wf-step-mark, .wf-state-mark)[data-state='simulated'] {
+  border-style: solid;
+  background: var(--secondary);
+}
+
+:is(.wf-step-mark, .wf-state-mark)[data-state='running'] {
+  border: 2px solid var(--info-subtle);
+  border-top-color: var(--info);
+}
+
+.wf-edited-tag {
+  position: absolute;
+  top: -0.625rem;
+  right: 0.75rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  /* Talyx's violet; the page's own background as text keeps 4.5:1 in light and dark. */
+  background: var(--chart-1, var(--primary));
+  color: var(--background);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wf-line-dot {
+  fill: var(--info);
+}
+
+/* The dot travels by SVG animation, which the motion setting does not reach: with less motion it
+   stays away, and the spinning ring says which block is at work. */
+@media (prefers-reduced-motion: reduce) {
+  .wf-line-dot {
+    display: none;
+  }
+}
+
+.wf-tools-gap {
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 0.25rem;
+  background: var(--border);
+}
+
+.wf-canvas-foot:has(.wf-tools-gap) {
+  justify-content: flex-start;
+}
+
+.wf-canvas-foot:has(.wf-tools-gap) > .wf-canvas-zoom {
+  margin-inline: auto;
+}
+
+/* The logs under the canvas: one line until the first run, then the step tree and the step. */
+.wf-logs {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+
+.wf-logs[data-empty] {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+}
+
+.wf-logs[data-empty] .wf-note {
+  margin: 0;
+}
+
+.wf-logs-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wf-logs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.wf-logs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.wf-logs-fold {
+  margin-inline-start: auto;
+}
+
+.wf-logs-grip {
+  position: absolute;
+  top: -0.25rem;
+  right: 0;
+  left: 0;
+  height: 0.5rem;
+  cursor: ns-resize;
+}
+
+.wf-logs-grip:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.wf-logs-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(14rem, 2fr) 3fr;
+  min-height: 0;
+}
+
+.wf-step-tree {
+  margin: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--border);
+  list-style: none;
+}
+
+.wf-step-tree ul {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+  list-style: none;
+}
+
+.wf-step-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+button.wf-step-row {
+  cursor: pointer;
+}
+
+.wf-step-row[aria-pressed='true'],
+button.wf-step-row:hover {
+  background: var(--secondary);
+}
+
+.wf-step-sub {
+  color: var(--muted-foreground);
+}
+
+.wf-step-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wf-step-time {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+}
+
+.wf-step-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wf-step-view-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.wf-step-view-body {
+  flex: 1;
+  padding: 0 1rem 1rem;
+  overflow: auto;
+}
+
+.wf-log-text {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--secondary);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wf-log-table {
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.wf-log-table :is(th, td) {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.wf-log-table thead th {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+
+.wf-log-table tr[data-passed='false'] .wf-check-found {
+  color: var(--destructive-text, var(--destructive));
+}
+
+.wf-log-reply .wf-note {
+  margin: 0 0 0.25rem;
+}
+
+/* A result opened from its chip, in the side column. */
+.wf-result {
+  overflow: hidden;
+}
+
+.wf-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.wf-result-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.wf-result-body {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.wf-report {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wf-report-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.375rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wf-spinner,
+  :is(.wf-step-mark, .wf-state-mark)[data-state='running'] {
+    animation: wf-spin 0.9s linear infinite;
+  }
+
+  .wf-node[data-fresh] {
+    animation: wf-pop 0.45s var(--ease-out);
+  }
+
+  .wf-node[data-fresh] .wf-node-main {
+    animation: wf-fresh 1.6s var(--ease-out);
+  }
+}
+
+@keyframes wf-pop {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* A workflow's Tasks screen with Ask Talyx open: the conversation beside the pipeline. */
+.wf-runs-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.wf-runs-split > .wf-runs-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.wf-runs-chat {
+  flex: none;
+  width: clamp(16rem, 23.75rem, 40%);
+  border-inline-end: 1px solid var(--border);
+}

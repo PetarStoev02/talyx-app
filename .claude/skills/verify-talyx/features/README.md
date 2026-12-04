@@ -48,7 +48,7 @@ Engine-free (provable in an isolated run):
 - [Settings, Engine](./settings-engine.md): status, Check again, Choose file, Debug console. Proven 2026-11-18 (no engine).
 - [Settings, About](./settings-about.md): version lines, Check for updates, Copy diagnostics. Proven 2026-11-18.
 - [Update button](./update-button.md): Check for updates, the footer button and its Updates popover. Check proven 2026-11-18.
-- [Module activation](./module-activation.md): no Modules page without a key; Enter license key. Hidden state proven 2026-11-18.
+- [Modules page](./modules-page.md): Settings → Modules lists, installs and uninstalls modules from the latest release. Proven 2026-12-04.
 
 Engine-backed, read-only (the real engine, nothing created):
 

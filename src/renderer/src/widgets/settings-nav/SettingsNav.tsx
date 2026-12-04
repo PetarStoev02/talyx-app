@@ -1,7 +1,6 @@
 import { useLanguage } from '@shared/lib/i18n'
 import { useNavigation } from '@features/modules/store'
-import { useModules } from '@features/modules/store'
-import { settingsPages, shownPage } from '@features/settings/sections'
+import { SETTINGS_SECTIONS } from '@features/settings/sections'
 import { useSettingsSection } from '@features/settings/store'
 import { cn } from '@shared/lib/utils'
 import { SidebarBack } from '@shared/ui/SidebarBack'
@@ -13,12 +12,7 @@ import { SidebarBack } from '@shared/ui/SidebarBack'
 export function SettingsNav(): React.JSX.Element {
   const t = useLanguage((s) => s.t)
   const open = useSettingsSection((s) => s.open)
-  const licensed = useModules((s) => s.state.license !== null)
-  const section = shownPage(
-    useSettingsSection((s) => s.section),
-    licensed
-  )
-  const pages = settingsPages(licensed)
+  const section = useSettingsSection((s) => s.section)
   const goBack = useNavigation((s) => s.goBack)
   return (
     <div
@@ -27,7 +21,7 @@ export function SettingsNav(): React.JSX.Element {
     >
       <SidebarBack label={t('nav.back')} onClick={() => void goBack()} />
       <nav aria-label={t('settings.pages')} className="space-y-0.5 pt-1">
-        {pages.map((item) => {
+        {SETTINGS_SECTIONS.map((item) => {
           const current = item.key === section
           return (
             <button

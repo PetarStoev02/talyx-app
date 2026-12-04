@@ -1,6 +1,7 @@
-// Usage: node scripts/sign-feed.mjs <feed>...
-// Signs each update feed (latest-mac.yml, latest-linux.yml) into <feed>.sig, the Ed25519
-// signature in base64. Talyx downloads an update only when its feed carries this signature.
+// Usage: node scripts/sign-feed.mjs <file>...
+// Signs each update feed (latest-mac.yml, latest-linux.yml) or module bundle (module-<id>.json)
+// into <file>.sig, the Ed25519 signature in base64. Talyx downloads an update, or installs a
+// module, only when it carries this signature.
 // The key is ~/.config/talyx/keys/update.private.pem: on the owner's machine, never on GitHub.
 import { createPrivateKey, createPublicKey, sign } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'

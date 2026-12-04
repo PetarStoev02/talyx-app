@@ -7,10 +7,10 @@ import { moduleRows, type ModuleRow } from '@features/modules/rows'
 import { useOnMount } from '@shared/hooks/useSubscription'
 
 /**
- * The modules the license unlocks, each with Install or Update; Settings adds Uninstall. Opening
- * it reads the catalog afresh; the footer's update button reads the same catalog.
+ * The modules the latest release offers, each with Install, Update or Uninstall. Opening it reads
+ * the catalog afresh; the footer's update button reads the same catalog.
  */
-export function ModuleList({ removable }: { removable: boolean }): React.JSX.Element {
+export function ModuleList(): React.JSX.Element {
   const t = useLanguage((s) => s.t)
   const state = useModules((s) => s.state)
   const available = useModules((s) => s.catalog)
@@ -49,7 +49,7 @@ export function ModuleList({ removable }: { removable: boolean }): React.JSX.Ele
                     : t(row.action === 'install' ? 'modules.install' : 'modules.update')}
                 </Button>
               )}
-              {removable && row.installed !== null && (
+              {row.installed !== null && (
                 <Button
                   variant="ghost"
                   disabled={busy !== null}

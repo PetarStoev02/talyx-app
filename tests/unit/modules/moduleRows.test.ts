@@ -1,11 +1,9 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { moduleRows } from '../../../src/renderer/src/features/modules/rows'
-import { ALL_MODULES, type AvailableModule, type ModulesState } from '../../../src/shared/modules'
+import type { AvailableModule, ModulesState } from '../../../src/shared/modules'
 
-const license = { id: 'k', name: 'Ada', modules: ['hello'], expires: null }
 const installed = (version: string): ModulesState => ({
-  license,
   modules: [
     { id: 'hello', name: 'Hello', version, status: 'running', problem: null, styled: false }
   ]
@@ -15,12 +13,8 @@ const offered = (version: string, compatible = true): AvailableModule[] => [
 ]
 
 describe('module rows', () => {
-  it('should show nothing without a license', () => {
-    expect(moduleRows({ license: null, modules: [] }, offered('1.0.0'))).toEqual([])
-  })
-
-  it('should offer Install for an unlocked module that is not installed', () => {
-    expect(moduleRows({ license, modules: [] }, offered('1.0.0'))[0]).toMatchObject({
+  it('should offer Install for a module that is not installed', () => {
+    expect(moduleRows({ modules: [] }, offered('1.0.0'))[0]).toMatchObject({
       installed: null,
       action: 'install',
       offered: '1.0.0'
@@ -46,15 +40,13 @@ describe('module rows', () => {
   })
 
   it('should leave out a module that is neither installed nor offered', () => {
-    expect(moduleRows({ license, modules: [] }, [])).toEqual([])
+    expect(moduleRows({ modules: [] }, [])).toEqual([])
   })
 })
 
-describe('module rows for a license for every module', () => {
-  const everyModule = { ...license, modules: [ALL_MODULES] }
-
+describe('module rows for several modules', () => {
   it('should show the installed modules and the ones the catalog offers', () => {
-    const state: ModulesState = { ...installed('1.0.0'), license: everyModule }
+    const state = installed('1.0.0')
     const available = [...offered('1.0.0'), { ...offered('2.0.0')[0]!, id: 'later', name: 'Later' }]
 
     expect(moduleRows(state, available)).toMatchObject([
@@ -65,14 +57,12 @@ describe('module rows for a license for every module', () => {
 })
 
 describe('module rows when a module is installed', () => {
-  const everyModule = { ...license, modules: [ALL_MODULES] }
   const catalog: AvailableModule[] = [
     { id: 'workflows', name: 'Workflows', version: '1.0.0', compatible: true },
     { id: 'hello', name: 'Hello', version: '1.0.0', compatible: true },
     { id: 'atlas', name: 'Atlas', version: '1.0.0', compatible: true }
   ]
   const installing = (...ids: string[]): ModulesState => ({
-    license: everyModule,
     modules: catalog
       .filter((module) => ids.includes(module.id))
       .map(({ id, name, version }) => ({
@@ -98,22 +88,17 @@ describe('module rows when a module is installed', () => {
     ])
   })
 
-  it('should never move the rows when a module is installed, whatever the key and catalog', () => {
+  it('should never move the rows when a module is installed, whatever the catalog', () => {
     const id = fc.constantFrom('atlas', 'hello', 'workflows', 'zeta')
     const name = fc.constantFrom('Atlas', 'Hello', 'Workflows', 'aardvark')
     const version = fc.constantFrom('1.0.0', '1.1.0', '2.0.0')
     const listed = fc.uniqueArray(fc.record({ id, name, version, compatible: fc.boolean() }), {
       selector: (module) => module.id
     })
-    const key = fc.oneof(
-      fc.constant([ALL_MODULES]),
-      fc.shuffledSubarray(['atlas', 'hello', 'zeta', 'gone'])
-    )
     // The installed ones, each maybe naming itself otherwise and at another version.
     const world = listed.chain((available) =>
       fc.record({
         available: fc.constant(available),
-        modules: key,
         installed: fc.subarray(available).chain((picked) =>
           fc.tuple(
             ...picked.map((module) =>
@@ -128,12 +113,11 @@ describe('module rows when a module is installed', () => {
       })
     )
     fc.assert(
-      fc.property(world, ({ available, modules, installed }) => {
+      fc.property(world, ({ available, installed }) => {
         const rows = (state: ModulesState): string[] =>
           moduleRows(state, available).map((row) => row.id)
-        const before = rows({ license: { ...license, modules }, modules: [] })
+        const before = rows({ modules: [] })
         const after = rows({
-          license: { ...license, modules },
           modules: installed.map(({ id, name, version }) => ({
             id,
             name,
@@ -153,40 +137,5 @@ describe('module rows when a module is installed', () => {
     state.modules[0] = { ...state.modules[0]!, name: 'Aardvark' }
 
     expect(moduleRows(state, catalog).map((row) => row.id)).toEqual(['atlas', 'hello', 'workflows'])
-  })
-})
-
-describe('module rows for a key that names several modules', () => {
-  const twoModules = { ...license, modules: ['zeta', 'alpha'] }
-  const module = (id: string): AvailableModule => ({ ...offered('1.0.0')[0]!, id, name: id })
-
-  it('should keep the order the key names them when the catalog lists them another way', () => {
-    const rows = moduleRows({ license: twoModules, modules: [] }, [module('alpha'), module('zeta')])
-
-    expect(rows.map((row) => row.id)).toEqual(['zeta', 'alpha'])
-  })
-
-  it('should keep that order when only the later one is installed', () => {
-    const state: ModulesState = {
-      license: twoModules,
-      modules: [{ ...installed('1.0.0').modules[0]!, id: 'alpha', name: 'alpha' }]
-    }
-
-    expect(moduleRows(state, [module('alpha'), module('zeta')]).map((row) => row.id)).toEqual([
-      'zeta',
-      'alpha'
-    ])
-  })
-})
-
-describe('module rows when the catalog was read for an earlier key', () => {
-  const module = (id: string): AvailableModule => ({ ...offered('1.0.0')[0]!, id, name: id })
-
-  it('should show no row for an offered module the current key does not unlock', () => {
-    const current = { ...license, modules: ['other'] }
-
-    expect(
-      moduleRows({ license: current, modules: [] }, [module('hello'), module('later')])
-    ).toEqual([])
   })
 })

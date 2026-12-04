@@ -110,7 +110,7 @@ npm run build:linux  # AppImage and deb in dist/ (x64)
 
 ## Release
 
-Releases are built by the **Release** workflow on GitHub Actions: Actions → Release → Run workflow. It builds the macOS DMGs and the Linux AppImage and deb, runs the real-engine smoke test on Linux, and creates a **draft** release `v<version>` with the installers, the update feed (`latest-mac.yml`, `latest-linux.yml`, the macOS zips and their blockmaps), `engine-install.json` and `SHA256SUMS`. The run also keeps the AUR package's `PKGBUILD` and `.SRCINFO`, bumped to the release's deb, as its `aur` artifact; the owner pushes them to the AUR after publishing ([packaging/aur](packaging/aur/README.md)). Sign its update feeds on your own machine with `npm run sign-release` (the key is never on GitHub; this adds `latest-*.yml.sig`), review the draft, then publish it. Installed copies see a release only once it is published: GitHub does not show drafts to them.
+Releases are built by the **Release** workflow on GitHub Actions: Actions → Release → Run workflow. It builds the macOS DMGs and the Linux AppImage and deb, runs the real-engine smoke test on Linux, and creates a **draft** release `v<version>` with the installers, the update feed (`latest-mac.yml`, `latest-linux.yml`, the macOS zips and their blockmaps), `engine-install.json` and `SHA256SUMS`. The run also keeps the AUR package's `PKGBUILD` and `.SRCINFO`, bumped to the release's deb, as its `aur` artifact; the owner pushes them to the AUR after publishing ([packaging/aur](packaging/aur/README.md)). It also carries the modules Settings installs (`modules.json` and `module-<id>.json`, built from `modules/`). Sign its update feeds and modules on your own machine with `npm run sign-release` (the key is never on GitHub; this adds `latest-*.yml.sig` and `module-*.json.sig`), review the draft, then publish it. Installed copies see a release only once it is published: GitHub does not show drafts to them.
 
 - The release body is the optional **highlights** input (lines like `- **Lead.** Text.`, shown by the update button) above `docs/release-notes/<version>.md` and GitHub's generated notes. The form takes one line; for several, run `gh workflow run release.yml -f highlights="$(cat release-highlights.md)"`.
 - The workflow needs the secret `ENGINE_INSTALL_JSON`, the base64 of `engine-install.json`. Add it once, and again whenever the file changes: `gh secret set ENGINE_INSTALL_JSON < <(base64 -i engine-install.json)`. Each job checks it against `ENGINE_INSTALL_SHA256` and fails when it is missing or does not match.
@@ -119,7 +119,7 @@ Releases are built by the **Release** workflow on GitHub Actions: Actions → Re
 
 ## Privacy
 
-The free app has no server, no account and no telemetry. Without a module license key, the only network calls Talyx makes itself are three to GitHub: the update check; the update itself from the release when you click Download (through the signed update feed, on macOS and in the AppImage); and, at first-run setup, the release's `engine-install.json`, the steps that install the engine. With a module license key entered, Talyx also reaches the module server (`modules.talyx.app`) to list and download the modules that key unlocks. What your bots send to their model providers is between the engine and those providers; Talyx itself sends nothing anywhere else. Third-party components are listed in [CREDITS.md](CREDITS.md).
+The app has no server, no account and no telemetry. The only network calls Talyx makes itself go to GitHub: the update check; the update itself from the release when you click Download (through the signed update feed, on macOS and in the AppImage); at first-run setup, the release's `engine-install.json`, the steps that install the engine; and, when you open Settings → Modules or have a module installed, the latest release's module list and the signed modules you install from it. A module runs inside Talyx and may reach other services itself: Workflows runs your `gh` command to read and change your GitHub repositories. What your bots send to their model providers is between the engine and those providers; Talyx itself sends nothing anywhere else. Third-party components are listed in [CREDITS.md](CREDITS.md).
 
 ## Contributing
 
@@ -145,7 +145,6 @@ The licence does not cover:
 
 - **The Talyx name and logo**, including the logo and icon files in `resources/`, `build/` and `website/public/`. All rights reserved. A fork needs its own name and logo, and must not suggest that Talyx endorses it.
 - **The website's text and images**: the copy in `website/src/` and the images in `website/public/`. All rights reserved. The website's code is under the licence.
-- **Talyx modules.** They are separate, closed-source add-ons that are not in this repository and have their own licence.
 
 Releases up to 1.0.5 were published under the MIT licence and stay available under it. Third-party credits are in [CREDITS.md](CREDITS.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Contributor Licence Agreement](CLA.md).
 

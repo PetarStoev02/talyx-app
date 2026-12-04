@@ -57,12 +57,15 @@ export function useSidebarNav(): SidebarNav {
   })
   const pages = dock.length > 0 ? dock : [{ key: 'agents', moduleId: null, ...agents }]
   useDockShortcuts(pages.map(viewOf))
-  useWindowEvent('focus', () => void useModules.getState().readCatalog(CATALOG_FOCUS_MAX_AGE_MS))
+  useWindowEvent(
+    'focus',
+    () => void useModules.getState().readCatalogForUpdates(CATALOG_FOCUS_MAX_AGE_MS)
+  )
 
   useOnMount(() => {
-    const { load, readCatalog } = useModules.getState()
+    const { load, readCatalogForUpdates } = useModules.getState()
     load()
-      .then(() => readCatalog(0))
+      .then(() => readCatalogForUpdates(0))
       .catch((error: unknown) => reportError('modules', error))
     useUpdates
       .getState()

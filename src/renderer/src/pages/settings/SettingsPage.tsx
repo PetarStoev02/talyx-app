@@ -21,9 +21,8 @@ import { StartupSection } from '@widgets/settings-startup'
 import { SoundSection } from '@widgets/settings-sound'
 import { AboutSection } from '@widgets/settings-about'
 import { ModulesSection } from '@widgets/modules'
-import { SETTINGS_SECTIONS, type SettingsSection, shownPage } from '@features/settings/sections'
+import { SETTINGS_SECTIONS, type SettingsSection } from '@features/settings/sections'
 import { useSettingsSection } from '@features/settings/store'
-import { useModules } from '@features/modules/store'
 
 // One column for the header and the page: wide enough to use a big window, narrow enough to read.
 const COLUMN = 'mx-auto w-full max-w-4xl px-8'
@@ -41,12 +40,7 @@ export function SettingsPage({
   const t = useLanguage((s) => s.t)
   const goBack = useNavigation((s) => s.goBack)
   const leave = useCallback((): void => void goBack(), [goBack])
-  const licensed = useModules((s) => s.state.license !== null)
-  // The chosen page, or General once it is gone (the license removed while on Modules).
-  const section = shownPage(
-    useSettingsSection((s) => s.section),
-    licensed
-  )
+  const section = useSettingsSection((s) => s.section)
 
   const themes = [
     { value: 'light' as const, label: t('settings.light'), Icon: Sun },
