@@ -10,7 +10,7 @@ This policy is published by Petar Georgiev Stoev, who makes Talyx.
 
 - Talyx, the free app, has no server, no account and no telemetry. It sends nothing about you to us.
 - Your bots run on the engine, on your computer. What a bot sends goes from the engine to the model provider you set up for it, under that provider's terms. A bot's tools, like web search or a command it runs, can reach other services too. Some ask for your approval first.
-- On the internet, Talyx itself reaches only GitHub: to check for a new release, to download an update (in the background on macOS and in the AppImage; a deb install updates from the release page instead), and to fetch the engine's install steps. Those steps then download the engine. If you enter a module key, Talyx also asks our module server (`modules.talyx.app`) for the modules that key unlocks; that request carries the key and, like any web request, your IP address.
+- On the internet, Talyx itself reaches GitHub: to check for a new release, to download an update (in the background on macOS and in the AppImage; a deb install updates from the release page instead), and to fetch the engine's install steps. Those steps then download the engine. While a module key is saved, it also asks our module server (`modules.talyx.app`) which modules that key unlocks (see Section 5). With no key, it never contacts that server.
 - This website counts page views and download clicks with PostHog, hosted in the EU, counts page views with Vercel Web Analytics, and measures page speed with Vercel Speed Insights, all without cookies.
 
 ---
@@ -50,6 +50,7 @@ Every download the app makes itself comes from GitHub, from the releases of `Pet
 - **Release check.** Shortly after launch, and then once a day, Talyx asks GitHub whether a newer release exists.
 - **Update download.** On macOS and in the AppImage, Talyx downloads a new release in the background and checks it against the checksums in the release's `latest-mac.yml` or `latest-linux.yml`. On macOS the update must also be signed with the same Developer ID. It installs when you click Restart to update or when you quit Talyx; Talyx never restarts by itself. A Linux deb install downloads nothing: Talyx links to the release page instead.
 - **Engine install steps.** During first-run setup or an engine update, Talyx downloads the release's `engine-install.json` and checks it against a hash built into Talyx. The steps in it then download and install the engine.
+- **Modules.** While a module key is saved, Talyx asks `modules.talyx.app` which modules the key unlocks when it starts, when you come back to its window (at most every 15 minutes), and when you open or install modules, and downloads a module from there when you install or update it. Each request carries the key and, like any web request, your IP address. With no key, Talyx never contacts that server.
 
 A link you click inside Talyx opens in your web browser.
 
@@ -86,7 +87,7 @@ Vercel hosts the site and keeps standard server logs of requests, like any web h
 
 ## 8. Your Rights
 
-The App holds no data about you. The website's counts carry no name, account, cookie or IP address, so we cannot tell which are yours and have nothing to access, correct or delete. Data you send to your model providers, GitHub, Vercel or PostHog is governed by their policies. Exercise your rights (access, correction, deletion, restriction, portability) with them directly.
+The App holds no data about you. The website's counts carry no name, account, cookie or IP address, so we cannot tell which are yours and have nothing to access, correct or delete. For requests the App makes to our module server with a module key, write to [support@talyx.app](mailto:support@talyx.app). Data you send to your model providers, GitHub, Vercel or PostHog is governed by their policies. Exercise your rights (access, correction, deletion, restriction, portability) with them directly.
 
 ---
 
