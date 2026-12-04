@@ -28,7 +28,7 @@
 
 <p align="center">
   <a href="https://talyx.app">
-    <img src=".github/readme/chat.jpg" width="100%" alt="Talyx with its roster of bots on the left and Talyx, the manager bot, briefing on the 2.4 release and starting Developer, QA Tester and Writer">
+    <img src=".github/readme/chat.png" width="100%" alt="Talyx with its roster of bots on the left and Talyx, the manager bot, passing a question about Q3 margins to Analyst and summing up the answer">
   </a>
 </p>
 
@@ -47,7 +47,7 @@ If Talyx is useful to you, a ⭐ helps others find it.
 - **Local and open.** No account, no server, no telemetry. AGPL-3.0.
 
 <p align="center">
-  <img src=".github/readme/room.jpg" width="100%" alt="A Talyx room where Release Notes drafts, Code Reviewer finds a benchmark number that CI does not match, and Writer applies the fix">
+  <img src=".github/readme/room.png" width="100%" alt="A Talyx room where Analyst weighs monthly billing, Writer adds what customers asked for, and Talyx sums up the decision">
 </p>
 
 ## Install
@@ -136,10 +136,6 @@ cd website && npm ci && npm run build
 ## Status
 
 Talyx 1.2 is for daily use on macOS and Linux. It attaches to the engine on the same computer, which its first-run setup installs. You get a roster of bots with pins, folders and unread marks; a chat with each bot, with approval and question cards, images, files and dictation; bot details with routines, memories, skills and a look of its own; group rooms the engine hosts; search across a bot's chat and rooms; Usage, with what each bot and provider spent; keyboard shortcuts; and Settings for model providers, the engine, launch at login and the theme. Not yet: Windows, remote engines, the model's reasoning in the transcript, voice mode and other languages. The [release notes](docs/release-notes/1.2.0.md) have the details.
-
-## Before the pivot
-
-Until version 0.11.0 Talyx was a file organizer and a hotkey assistant for macOS. That app is kept, unchanged, on the branch [`legacy/file-organizer`](https://github.com/PetarStoev02/talyx-app/tree/legacy/file-organizer) and the tag [`v0.11.0-legacy`](https://github.com/PetarStoev02/talyx-app/tree/v0.11.0-legacy). Build it from there if you want it; it gets no further changes.
 
 ## License
 
