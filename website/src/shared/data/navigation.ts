@@ -8,7 +8,7 @@ export interface FeatureNav {
   shortDescription: string
   /** A screenshot of the app view that does this, from /previews; null when no single screen shows it. */
   preview: string | null
-  /** The diorama on its card in the menu and the press kit. */
+  /** The diorama on its card in the menu. */
   scene: VignetteName
 }
 
@@ -73,12 +73,6 @@ export const resources = [
     title: 'Roadmap',
     shortDescription: 'What is shipped and what is next.',
     scene: 'signpost'
-  },
-  {
-    to: '/press',
-    title: 'Press kit',
-    shortDescription: 'Logos, screenshots and the facts.',
-    scene: 'noticeBoard'
   },
   {
     to: '/contact',

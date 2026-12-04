@@ -5,7 +5,6 @@ export const ROUTES: string[] = [
   '/',
   ...features.map(({ slug }) => `/features/${slug}`),
   '/roadmap',
-  '/press',
   '/contact',
   '/legal/terms',
   '/legal/privacy'

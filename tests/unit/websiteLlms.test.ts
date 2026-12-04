@@ -48,7 +48,7 @@ describe('website llms.txt', () => {
     })
 
     it('should keep many pages in the order the site lists them', () => {
-      const routes = ['/', '/features/roster', '/features/manager', '/roadmap', '/press']
+      const routes = ['/', '/features/roster', '/features/manager', '/roadmap', '/contact']
       const text = buildLlmsTxt(llmsInput({ pages: routes.map(page) }))
 
       expect(section(text, 'Pages').map((line) => line.split(']')[0])).toEqual(

@@ -130,12 +130,6 @@ export const seoData: Record<string, PageMeta> = {
       'The free app collects nothing and has no server. Bots send what they need to the model provider you chose and to the services their tools use, and this website counts page views without cookies.',
     canonical: '/legal/privacy'
   },
-  '/press': {
-    title: 'Press Kit: Talyx | Logo, Screenshots and Facts',
-    description:
-      'The Talyx 1.0 press kit: logo (SVG), app icon (PNG), screenshots, short and long descriptions, and key facts for writing about Talyx.',
-    canonical: '/press'
-  },
 
   ...Object.fromEntries(
     features.map(({ slug, title: name }) => {

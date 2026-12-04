@@ -4,6 +4,7 @@
     { "source": "/checkout/:path*", "destination": "/", "permanent": true },
     { "source": "/pricing", "destination": "/", "permanent": true },
     { "source": "/legal/refund", "destination": "/", "permanent": true },
+    { "source": "/press", "destination": "/", "permanent": true },
     { "source": "/account", "destination": "/", "permanent": true },
     { "source": "/admin", "destination": "/", "permanent": true },
     { "source": "/blog", "destination": "/", "permanent": true },

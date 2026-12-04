@@ -16,7 +16,6 @@ import { NotFoundPage } from '../pages/not-found/NotFoundPage'
 // lazyRouteComponent, not React.lazy: the router awaits these in `router.load()`,
 // so the static prerender emits finished HTML instead of a Suspense placeholder
 // the browser has to fill in afterwards.
-const PressKitPage = lazyRouteComponent(() => import('../pages/press/PressKitPage'), 'PressKitPage')
 const FeaturePage = lazyRouteComponent(() => import('../pages/features/FeaturePage'), 'FeaturePage')
 const ContactPage = lazyRouteComponent(() => import('../pages/contact/ContactPage'), 'ContactPage')
 const RoadmapPage = lazyRouteComponent(() => import('../pages/roadmap/RoadmapPage'), 'RoadmapPage')
@@ -38,12 +37,6 @@ const featureRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/features/$slug',
   component: FeaturePage
-})
-
-const pressRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/press',
-  component: PressKitPage
 })
 
 const contactRoute = createRoute({
@@ -75,7 +68,6 @@ const designRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   featureRoute,
-  pressRoute,
   contactRoute,
   roadmapRoute,
   legalRoute,

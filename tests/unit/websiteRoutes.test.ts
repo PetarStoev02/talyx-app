@@ -111,7 +111,6 @@ describe('website routes', () => {
           'privacy'
         ].map((slug) => `/features/${slug}`),
         '/roadmap',
-        '/press',
         '/contact',
         '/legal/terms',
         '/legal/privacy'
