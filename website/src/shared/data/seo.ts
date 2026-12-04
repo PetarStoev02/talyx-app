@@ -115,7 +115,7 @@ export const seoData: Record<string, PageMeta> = {
   '/contact': {
     title: 'Contact: Talyx | Issues, Questions and Security Reports',
     description:
-      'Report a bug or share an idea in a public GitHub issue, or send a private security report. Questions about a module purchase go to support@talyx.app.',
+      'Report a bug or share an idea in a public GitHub issue, or send a private security report.',
     canonical: '/contact'
   },
   '/legal/terms': {
@@ -124,28 +124,11 @@ export const seoData: Record<string, PageMeta> = {
       'Talyx is free software under the AGPL-3.0 licence, provided as is. What the licence lets you do, and what the website and the app do not promise.',
     canonical: '/legal/terms'
   },
-  '/legal/refund': {
-    title: 'Refund Policy: Talyx | 30-Day Refunds on Modules',
-    description: 'Ask within 30 days of buying a Talyx module for a full refund, no reason needed.',
-    canonical: '/legal/refund'
-  },
-  '/pricing': {
-    title: 'Pricing: Talyx | Free App, One-Time Modules',
-    description:
-      'Talyx is free and open source. Modules are a one-time purchase: Workflows $47, Talyx Pro with every module $92, with every later update included.',
-    canonical: '/pricing'
-  },
   '/legal/privacy': {
     title: 'Privacy Policy: Talyx | No Server, No Telemetry in the App',
     description:
       'The free app collects nothing and has no server. Bots send what they need to the model provider you chose and to the services their tools use, and this website counts page views without cookies.',
     canonical: '/legal/privacy'
-  },
-  '/press': {
-    title: 'Press Kit: Talyx | Logo, Screenshots and Facts',
-    description:
-      'The Talyx 1.0 press kit: logo (SVG), app icon (PNG), screenshots, short and long descriptions, and key facts for writing about Talyx.',
-    canonical: '/press'
   },
 
   ...Object.fromEntries(

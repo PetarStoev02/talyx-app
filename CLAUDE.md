@@ -22,8 +22,7 @@ York), electron-vite + electron-builder, Vitest.
 - `docs/superpowers/` is gitignored: specs and plans are local working notes, not in the repo.
 - The pivot was squash-merged into `main` at 1.0; work lands as PRs against `main`. The plan's
   PR 12 (remote machines) is still to come.
-- The file organizer (0.11.0) is preserved on branch `legacy/file-organizer` and tag
-  `v0.11.0-legacy`. Never modify them.
+- The file organizer (0.11.0) is preserved on the tag `v0.11.0-legacy`. Never modify it.
 
 ## Commands
 
@@ -186,7 +185,7 @@ handlers `kebab-case.ipc.ts`, utilities `camelCase.ts`, IPC channels `namespace:
 
 - One app, one purpose: tally agents, chat with them, configure them.
 - Settings are a JSON file (`settings.json` in userData). No local database.
-- Old features are deleted, not kept dormant; git history and `legacy/file-organizer` keep them.
+- Old features are deleted, not kept dormant; git history and the `v0.11.0-legacy` tag keep them.
 - Builds for macOS (Developer ID signed, notarized) and Linux (unsigned). Updates download and
   restart only on the user's click, and only through an update feed Talyx signed
   (`docs/releasing.md`).

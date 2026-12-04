@@ -7,8 +7,9 @@ import type { BotMeta } from '@features/bots/types'
 
 type LookMeta = Pick<BotMeta, 'shape' | 'color' | 'faces'>
 
-// The live demo's roster and its Q3 margins exchange (tests/fixtures/roster), drawn statically so
-// the prerendered page and the hydrated one match. Looks come from the app's own rules.
+// A sketch of the live demo's pins, a few of its bots and its Q3 margins exchange
+// (tests/fixtures/roster), drawn statically so the prerendered page and the hydrated one match.
+// Looks come from the app's own rules.
 
 interface Pin {
   name: string

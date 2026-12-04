@@ -1,8 +1,8 @@
 # Privacy policy
 
-**Last Updated:** November 2026
+**Last Updated:** December 2026
 
-This policy is published by Petar Georgiev Stoev, who makes Talyx modules.
+This policy is published by Petar Georgiev Stoev, who makes Talyx.
 
 ---
 
@@ -10,15 +10,14 @@ This policy is published by Petar Georgiev Stoev, who makes Talyx modules.
 
 - Talyx, the free app, has no server, no account and no telemetry. It sends nothing about you to us.
 - Your bots run on the engine, on your computer. What a bot sends goes from the engine to the model provider you set up for it, under that provider's terms. A bot's tools, like web search or a command it runs, can reach other services too. Some ask for your approval first.
-- On the internet, Talyx itself reaches only GitHub: to check for a new release, to download an update (in the background on macOS and in the AppImage; a deb install updates from the release page instead), and to fetch the engine's install steps. Those steps then download the engine. Only after you enter a module license key does Talyx also reach our module server, to download the modules you bought.
-- If you buy a module, a payment provider handles the payment and we receive your email address and what you bought, to send you a license key. See Section 8.
+- On the internet, Talyx itself reaches only GitHub: to check for a new release, to download an update (in the background on macOS and in the AppImage; a deb install updates from the release page instead), and to fetch the engine's install steps. Those steps then download the engine. It also reads the latest release's module list when you open Settings → Modules or have a module installed, and downloads the signed modules you install (see Section 5).
 - This website counts page views and download clicks with PostHog, hosted in the EU, counts page views with Vercel Web Analytics, and measures page speed with Vercel Speed Insights, all without cookies.
 
 ---
 
 ## 2. What the App Collects
 
-Nothing. The free app has no server and no account. It collects no usage data and sends no crash reports. We cannot see your bots, your chats, your keys or your settings. If you enter a module license key, the App also reaches our module server (Section 8).
+Nothing. The free app has no server and no account. It collects no usage data and sends no crash reports. We cannot see your bots, your chats, your keys or your settings.
 
 ---
 
@@ -46,11 +45,12 @@ When you add an API key or a custom endpoint in Settings, Talyx passes it to the
 
 ## 5. What Talyx Downloads
 
-Every download the app makes itself comes from GitHub, from the releases of `PetarStoev02/talyx-app`, except paid modules (Section 8). GitHub sees each request like any other web request.
+Every download the app makes itself comes from GitHub, from the releases of `PetarStoev02/talyx-app`. GitHub sees each request like any other web request.
 
 - **Release check.** Shortly after launch, and then once a day, Talyx asks GitHub whether a newer release exists.
 - **Update download.** On macOS and in the AppImage, Talyx downloads a new release in the background and checks it against the checksums in the release's `latest-mac.yml` or `latest-linux.yml`. On macOS the update must also be signed with the same Developer ID. It installs when you click Restart to update or when you quit Talyx; Talyx never restarts by itself. A Linux deb install downloads nothing: Talyx links to the release page instead.
 - **Engine install steps.** During first-run setup or an engine update, Talyx downloads the release's `engine-install.json` and checks it against a hash built into Talyx. The steps in it then download and install the engine.
+- **Modules.** Talyx reads the latest release's `modules.json` when you open Settings → Modules, and, while a module is installed, when it starts and when you come back to its window (at most every 15 minutes), to offer module updates. It downloads a module's signed bundle when you install or update it. A module runs inside Talyx and may reach other services itself: Workflows runs your `gh` command to read and change your GitHub repositories.
 
 A link you click inside Talyx opens in your web browser.
 
@@ -85,29 +85,18 @@ Vercel hosts the site and keeps standard server logs of requests, like any web h
 
 ---
 
-## 8. Buying a Module
+## 8. Your Rights
 
-Talyx itself is free. If you buy a paid module:
-
-- **Payment.** The checkout names the company that takes your payment and links to its privacy notice, which covers what it collects. We never see your card details.
-- **What we receive.** The details of your order that this company shares with us, such as your email address and what you bought. We use them only to create your license key, send it to you, answer your questions and handle refunds.
-- **Your license key.** We email the key to you. It carries the modules you bought and is checked by our module server each time the App downloads a module. That check sees the key and your IP address, like any web request.
-- **How long.** We keep order records as long as tax and accounting law requires.
+The App holds no data about you. The website's counts carry no name, account, cookie or IP address, so we cannot tell which are yours and have nothing to access, correct or delete. Data you send to your model providers, GitHub, Vercel or PostHog is governed by their policies. Exercise your rights (access, correction, deletion, restriction, portability) with them directly.
 
 ---
 
-## 9. Your Rights
-
-The App holds no data about you. If you bought a module, we hold your order record (Section 8): write to [support@talyx.app](mailto:support@talyx.app) to access, correct or delete it, within what tax law lets us delete. The website's counts carry no name, account, cookie or IP address, so we cannot tell which are yours, so for them we have nothing to access, correct or delete. Data you send to your model providers, GitHub, Vercel or PostHog is governed by their policies. Exercise your rights (access, correction, deletion, restriction, portability) with them directly.
-
----
-
-## 10. Changes
+## 9. Changes
 
 When this policy changes, the new version is posted on this page with a new date.
 
 ---
 
-## 11. Contact
+## 10. Contact
 
 Privacy questions: [support@talyx.app](mailto:support@talyx.app), or [GitHub Issues](https://github.com/PetarStoev02/talyx-app/issues). Issues are public, so for anything sensitive use a [private security report](https://github.com/PetarStoev02/talyx-app/security/advisories/new).

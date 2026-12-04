@@ -41,7 +41,10 @@ const REMOVED = [
   ].map((slug) => `/features/${slug}`),
   '/checkout',
   '/account',
-  '/admin'
+  '/admin',
+  '/pricing',
+  '/legal/refund',
+  '/press'
 ]
 
 const SUCCESSOR: Record<string, string> = {
@@ -111,12 +114,9 @@ describe('website routes', () => {
           'privacy'
         ].map((slug) => `/features/${slug}`),
         '/roadmap',
-        '/press',
-        '/pricing',
         '/contact',
         '/legal/terms',
-        '/legal/privacy',
-        '/legal/refund'
+        '/legal/privacy'
       ])
     })
 

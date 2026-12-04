@@ -65,6 +65,7 @@ async function prerender() {
   const {
     render,
     ROUTES: routes,
+    LLMS_FACTS: facts,
     LLMS_LINKS: links
   } = await import(join(distDir, 'server', 'entry-server.js'))
   const template = readFileSync(join(distDir, 'index.html'), 'utf-8')
@@ -99,16 +100,14 @@ async function prerender() {
     console.log(`  Pre-rendered: ${route}`)
   }
 
-  // Generate sitemap.xml
-  const today = new Date().toISOString().split('T')[0]
+  // Generate sitemap.xml. No lastmod, changefreq or priority: Google ignores the last two, and
+  // a build date on every page would claim every page changed on each deploy.
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...routes.map((route) => {
       const loc = route === '/' ? baseUrl : `${baseUrl}${route}`
-      const priority = route === '/' ? '1.0' : route.startsWith('/features/') ? '0.7' : '0.8'
-      const changefreq = route === '/' ? 'weekly' : 'monthly'
-      return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`
+      return `  <url><loc>${loc}</loc></url>`
     }),
     '</urlset>',
     ''
@@ -118,12 +117,12 @@ async function prerender() {
   console.log(`\n  Generated: sitemap.xml (${routes.length} URLs)`)
 
   // Generate robots.txt
-  const robots = `User-agent: *\nAllow: /\n\nSitemap: https://talyx.app/sitemap.xml\n`
+  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`
   writeFileSync(join(distDir, 'robots.txt'), robots)
   console.log('  Generated: robots.txt')
 
   const summary = pages.find((page) => page.route === '/').description
-  writeFileSync(join(distDir, 'llms.txt'), buildLlmsTxt({ baseUrl, summary, pages, links }))
+  writeFileSync(join(distDir, 'llms.txt'), buildLlmsTxt({ baseUrl, summary, facts, pages, links }))
   console.log('  Generated: llms.txt')
 
   // Clean up SSR bundle

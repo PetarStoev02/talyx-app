@@ -22,13 +22,6 @@ const CHANNELS: Array<{
     description: 'Report it on GitHub, where the report stays private.',
     cta: 'Report a vulnerability',
     href: SECURITY_REPORT_URL
-  },
-  {
-    title: 'Module purchases',
-    scene: 'mailbox',
-    description: 'Questions about a module you bought go to our support address.',
-    cta: 'support@talyx.app',
-    href: 'mailto:support@talyx.app'
   }
 ]
 
@@ -41,7 +34,7 @@ export function ContactPage() {
       />
 
       <section className={`${GUTTER} pb-32 md:pb-48`}>
-        <ul className={`${WIDTH} grid gap-4 md:grid-cols-3`}>
+        <ul className={`${WIDTH} grid gap-4 md:grid-cols-2`}>
           {CHANNELS.map(({ title, scene, description, cta, href }, i) => (
             <li
               key={title}

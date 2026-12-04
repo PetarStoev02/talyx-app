@@ -373,27 +373,6 @@ function meeting(): Drawing {
   }
 }
 
-/** Workflows: a factory with goods on a belt. */
-function factory(): Drawing {
-  const brick: Tones = ['#f0a27f', '#d07f5c', '#a96445']
-  const hall = cuboid({ x: 0.6, y: 0.6, z: 0, w: 3.2, d: 2.4, h: 2 }, brick)
-  const faces: Face[] = [...ground(['#a3a3ae', '#7c7c88', '#62626e'])]
-  faces.push(
-    ...cuboid({ x: 3, y: 0.8, z: 0, w: 0.6, d: 0.6, h: 3.8 }, ['#c3c6d6', '#9ea1b4', '#7d8094'])
-  )
-  faces.push(...hall)
-  for (const u of [0.1, 0.4, 0.7]) faces.push(patch(hall[1]!, [u, 0.25], [u + 0.18, 0.55], WINDOW))
-  faces.push(
-    ...cuboid({ x: 0.6, y: 3.6, z: 0, w: 4.8, d: 0.8, h: 0.4 }, ['#5c6276', '#474c5e', '#363a48'])
-  )
-  for (const x of [1, 2.4, 3.8]) {
-    faces.push(
-      ...cuboid({ x, y: 3.7, z: 0.4, w: 0.6, d: 0.6, h: 0.5 }, ['#e8c48c', '#c9a06a', '#a7824f'])
-    )
-  }
-  return { faces, lines: [] }
-}
-
 const STONE: Tones = ['#e2e2e8', '#c4c4cc', '#a6a6b0']
 const STEEL: Tones = ['#b7bccb', '#9298ab', '#737a8f']
 const WOOD: Tones = ['#b08660', '#8d6847', '#6e5036']
@@ -698,7 +677,6 @@ export const VIGNETTES = {
   clockTower,
   shelf,
   meeting,
-  factory,
   signpost,
   paint,
   lectern,

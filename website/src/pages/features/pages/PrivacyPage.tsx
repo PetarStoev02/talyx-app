@@ -82,7 +82,7 @@ export function PrivacyPage() {
           title: 'Open source',
           scene: 'shelf',
           description:
-            'Every line of the Talyx app is on GitHub under the AGPL-3.0 licence, so each claim on this page can be checked. Paid modules are separate and closed source.'
+            'Every line of the Talyx app is on GitHub under the AGPL-3.0 licence, so each claim on this page can be checked.'
         }
       ]}
     />
