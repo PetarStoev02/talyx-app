@@ -21,9 +21,9 @@ const fixtures: Record<string, unknown> = {
   getEngineStatus: () => Promise.resolve(attachedEngine(EXPECTED_ENGINE_VERSION)),
   // The footer reads the update state on mount; the demo never has an update.
   getUpdateState: () => Promise.resolve({ kind: 'none' }),
-  // The footer reads the module state on mount: no license, so no module and no dock. An
-  // undefined state would throw in the footer and blank the whole demo.
-  getModulesState: () => Promise.resolve({ license: null, modules: [] }),
+  // The footer reads the module state on mount: no module installed, so no dock. An undefined
+  // state would throw in the footer and blank the whole demo.
+  getModulesState: () => Promise.resolve({ modules: [] }),
   // Settings' About: the site's own version, always current, and a report to copy.
   getAppVersion: () => Promise.resolve(APP_VERSION),
   checkForUpdate: () => Promise.resolve({ kind: 'up-to-date' }),
