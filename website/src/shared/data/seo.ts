@@ -115,7 +115,7 @@ export const seoData: Record<string, PageMeta> = {
   '/contact': {
     title: 'Contact: Talyx | Issues, Questions and Security Reports',
     description:
-      'Report a bug or share an idea in a public GitHub issue, or send a private security report. Questions about a module purchase go to support@talyx.app.',
+      'Report a bug or share an idea in a public GitHub issue, or send a private security report.',
     canonical: '/contact'
   },
   '/legal/terms': {

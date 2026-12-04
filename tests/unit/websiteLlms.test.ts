@@ -8,6 +8,7 @@ function llmsInput(overrides: Partial<LlmsInput> = {}): LlmsInput {
   return {
     baseUrl: 'https://talyx.app',
     summary: 'Talyx is a free desktop app for your AI bots.',
+    facts: [],
     pages: [],
     links: [],
     ...overrides
@@ -35,6 +36,7 @@ describe('website llms.txt', () => {
         true
       )
       expect(section(text, 'Pages')).toEqual([])
+      expect(section(text, 'Features')).toEqual([])
       expect(section(text, 'Download and source')).toEqual([])
       expect(section(text, 'Optional')).toEqual([])
     })
@@ -47,19 +49,39 @@ describe('website llms.txt', () => {
       ])
     })
 
-    it('should keep many pages in the order the site lists them', () => {
-      const routes = ['/', '/features/roster', '/features/manager', '/roadmap', '/contact']
+    it('should keep many pages in the order the site lists them, features apart', () => {
+      const routes = ['/roadmap', '/features/roster', '/contact', '/features/manager']
       const text = buildLlmsTxt(llmsInput({ pages: routes.map(page) }))
 
-      expect(section(text, 'Pages').map((line) => line.split(']')[0])).toEqual(
-        routes.map((route) => `- [Title ${route}`)
-      )
+      expect(section(text, 'Pages').map((line) => line.split(']')[0])).toEqual([
+        '- [Title /roadmap',
+        '- [Title /contact'
+      ])
+      expect(section(text, 'Features').map((line) => line.split(']')[0])).toEqual([
+        '- [Title /features/roster',
+        '- [Title /features/manager'
+      ])
     })
 
-    it('should give the home page the bare site address', () => {
+    it('should call the home page Home and give it the bare site address', () => {
       const text = buildLlmsTxt(llmsInput({ pages: [page('/')] }))
 
-      expect(section(text, 'Pages')).toEqual(['- [Title /](https://talyx.app): About /.'])
+      expect(section(text, 'Pages')).toEqual(['- [Home](https://talyx.app): About /.'])
+    })
+
+    it('should name a page by its title up to the colon', () => {
+      const roster = { ...page('/features/roster'), title: 'Roster: Talyx | Every Bot in One List' }
+      const text = buildLlmsTxt(llmsInput({ pages: [roster] }))
+
+      expect(section(text, 'Features')).toEqual([
+        '- [Roster](https://talyx.app/features/roster): About /features/roster.'
+      ])
+    })
+
+    it('should list the facts under the summary', () => {
+      const text = buildLlmsTxt(llmsInput({ facts: ['Free.', 'Open source.'] }))
+
+      expect(text.split('\n').slice(4, 6)).toEqual(['- Free.', '- Open source.'])
     })
 
     it('should list the legal pages under Optional and nowhere else', () => {
@@ -67,7 +89,7 @@ describe('website llms.txt', () => {
         llmsInput({ pages: [page('/'), page('/legal/terms'), page('/legal/privacy')] })
       )
 
-      expect(section(text, 'Pages')).toEqual(['- [Title /](https://talyx.app): About /.'])
+      expect(section(text, 'Pages')).toEqual(['- [Home](https://talyx.app): About /.'])
       expect(section(text, 'Optional')).toEqual([
         '- [Title /legal/terms](https://talyx.app/legal/terms): About /legal/terms.',
         '- [Title /legal/privacy](https://talyx.app/legal/privacy): About /legal/privacy.'
