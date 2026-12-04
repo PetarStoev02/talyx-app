@@ -2,11 +2,9 @@
  * A `window.api` good enough to render the real renderer in a browser tab.
  *
  * Settings, the engine status, the update state and check, the app version and the module state
- * have stubs (the bots, chats and rooms run on
- * the roster fixture's engine double); every other
- * call falls through to the proxy below and answers `undefined`, so a new IPC
- * channel in the app degrades to a quiet no-op here rather than a crash in the
- * landing page.
+ * have stubs; the bots, chats and rooms run on the roster fixture's engine double. Every other call
+ * falls through to the proxy below and answers `undefined`, so a new IPC channel in the app
+ * degrades to a quiet no-op here rather than a crash in the landing page.
  */
 
 import { EXPECTED_ENGINE_VERSION } from '../../../src/shared/engine'
