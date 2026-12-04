@@ -6,15 +6,15 @@ import { problemOf } from '@shared/lib/problem'
 import { reportError } from '@shared/lib/report'
 import type { UsageDays } from '@contract/engine'
 import type { SettingsChange, Theme } from '@contract/channels'
-import type { PageSettings } from '@contract/settings'
+import type { UserSettings } from '@contract/settings'
 import type { InstallExit, InstallSteps } from '@contract/setup'
 import type { UpdateCheck, UpdateState } from '@contract/updater'
-import type { ActivationRequest, AvailableModule, ModulesState } from '@contract/modules'
+import type { AvailableModule, ModulesState } from '@contract/modules'
 import type { McpAnswer, McpCall, McpConnection } from '@contract/mcp'
 
 export const settingsApi = {
-  get: (): Promise<PageSettings> => window.api.getSettings(),
-  set: (partial: SettingsChange): Promise<PageSettings> => window.api.setSettings(partial),
+  get: (): Promise<UserSettings> => window.api.getSettings(),
+  set: (partial: SettingsChange): Promise<UserSettings> => window.api.setSettings(partial),
   /**
    * Saves a change the screen already shows (a theme, a sidebar width): nothing waits on it, so a
    * failure is logged and told in a toast here. The toast is English only, as i18n.ts says.
@@ -69,17 +69,12 @@ export const filesApi = {
 
 export const modulesApi = {
   state: (): Promise<ModulesState> => window.api.getModulesState(),
-  takeActivationRequest: (): Promise<ActivationRequest | null> =>
-    window.api.takeActivationRequest(),
-  activate: (key: string): Promise<ModulesState> => window.api.activateLicense(key),
-  deactivate: (): Promise<ModulesState> => window.api.deactivateLicense(),
   available: (): Promise<AvailableModule[]> => window.api.getAvailableModules(),
   install: (id: string): Promise<ModulesState> => window.api.installModule(id),
   uninstall: (id: string): Promise<ModulesState> => window.api.uninstallModule(id),
   invoke: (id: string, action: string, input: unknown): Promise<unknown> =>
     window.api.invokeModule(id, action, input),
-  onState: (cb: (state: ModulesState) => void): (() => void) => window.api.onModulesState(cb),
-  onActivationRequested: (cb: () => void): (() => void) => window.api.onActivationRequested(cb)
+  onState: (cb: (state: ModulesState) => void): (() => void) => window.api.onModulesState(cb)
 }
 
 export const mcpApi = {

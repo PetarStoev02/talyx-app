@@ -1,18 +1,16 @@
+import type { KeyObject } from 'node:crypto'
 import { join } from 'node:path'
 import { compileFunction } from 'node:vm'
 import {
-  ALL_MODULES,
   MODULE_API_VERSION,
   MODULE_SCHEME,
   type AvailableModule,
-  type LicenseSummary,
   type ModuleStatus,
-  type ModulesState,
-  unlocksModule
+  type ModulesState
 } from '@contract/modules'
 import type { ModuleContext, ModuleHandler, ModuleLog, ModuleMain } from '@contract/moduleHost'
 import { ModuleActionSchema } from '@contract/channels'
-import { fetchBundleBytes, fetchCatalog } from './catalog'
+import { fetchBundle, fetchCatalog } from './catalog'
 import {
   installedIds,
   readInstalled,
@@ -21,15 +19,7 @@ import {
   swapIn,
   type InstalledFiles
 } from './moduleFiles'
-import {
-  expiryTime,
-  isExpired,
-  ModuleIdSchema,
-  readBundle,
-  readLicense,
-  type ModuleBundle,
-  type SigningKeys
-} from './signing'
+import { ModuleIdSchema, readBundle, type ModuleBundle } from './signing'
 
 const CONTENT_TYPES: Record<string, string> = {
   'renderer.js': 'text/javascript',
@@ -38,8 +28,6 @@ const CONTENT_TYPES: Record<string, string> = {
 /** A module's activate or deactivate past this counts as failed, so one module never stalls the rest. */
 const LIFECYCLE_TIMEOUT_MS = 10_000
 const SECOND_MS = 1000
-/** setTimeout's ceiling (about 24.8 days); a later expiry is looked at again then. */
-const MAX_TIMER_MS = 2_147_483_647
 /** In userData: one folder per installed module. */
 const MODULES_FOLDER = 'modules'
 
@@ -54,16 +42,16 @@ class ModuleTimeoutError extends ModuleError {
 export interface ModuleHostDeps {
   /** userData: modules live in modules/<id>/, their data in module-data/<id>/. */
   root: string
-  keys: SigningKeys
+  /** The key every module bundle must be signed with. */
+  key: KeyObject
   fetch: typeof fetch
-  /** The saved license key (settings.json), read and written only through the host. */
-  licenseKey: { read: () => string | null; write: (key: string | null) => void }
+  /** Where the release's module files are: modules.json, module-<id>.json and its .sig. */
+  releaseUrl: string
   engineHttp: (request: unknown) => Promise<unknown>
   /** Opens the folder chooser with this title; resolves to the folder, or null if cancelled. */
   pickFolder: (title: string) => Promise<string | null>
   log: ModuleLog
   publish: (state: ModulesState) => void
-  now: () => number
 }
 
 interface Loaded {
@@ -81,87 +69,54 @@ interface Loaded {
 export type ModuleHost = ReturnType<typeof createModuleHost>
 
 /**
- * Installs, loads and runs modules. Nothing runs without a valid, unexpired license, and nothing
- * runs that the module key did not sign: the signature is checked on install and again on every
- * load, so a file changed or dropped into userData by anything else is refused.
+ * Installs, loads and runs modules. Nothing runs that the key did not sign: the signature is
+ * checked on install and again on every load, so a file changed or dropped into userData by
+ * anything else is refused.
  */
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function createModuleHost(deps: ModuleHostDeps) {
-  let license: LicenseSummary | null = null
-  let expiryTimer: ReturnType<typeof setTimeout> | null = null
   const loaded = new Map<string, Loaded>()
-  // Every change to the license or to what is installed runs here, one after another, so an
-  // install can never interleave with Remove license, another key or a second install.
+  /** Talyx is quitting: nothing starts any more, and a start already under way is undone. */
+  let stopped = false
+  // Every change to what is installed runs here, one after another, so two installs or an
+  // install and an uninstall never interleave.
   let queue: Promise<unknown> = Promise.resolve()
 
   function state(): ModulesState {
-    const current = activeLicense()
-    if (!current) return { license: null, modules: [] }
-    const modules = [...loaded].sort(byKeyOrder(current)).flatMap(([id, module]) => {
-      if (!unlocksModule(current, id)) return []
-      const { name, version, status, problem, bundle } = module
-      return [{ id, name, version, status, problem, styled: !!bundle?.files['style.css'] }]
-    })
-    return { license: current, modules }
+    const modules = [...loaded]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([id, { name, version, status, problem, bundle }]) => ({
+        id,
+        name,
+        version,
+        status,
+        problem,
+        styled: !!bundle?.files['style.css']
+      }))
+    return { modules }
   }
 
-  /** After startup, with the window already open: the saved license and the modules it unlocks. */
+  /** After startup, with the window already open: every installed module. */
   function start(): Promise<ModulesState> {
     return serial(async () => {
-      const key = deps.licenseKey.read()
-      if (!key) return state()
-      try {
-        setLicense(readLicense(key, deps.keys, deps.now()))
-      } catch (error) {
-        // An expired key stays saved: Settings then has nothing to show, and a new key replaces it.
-        deps.log.warn('[Modules] The saved license is not valid:', errorMessage(error))
-        return state()
-      }
-      await loadLicensed()
-      return changed()
-    })
-  }
-
-  function activate(key: string): Promise<ModulesState> {
-    return serial(async () => {
-      const next = readLicense(key, deps.keys, deps.now())
-      deps.licenseKey.write(key.trim())
-      await unloadAll()
-      setLicense(next)
-      deps.log.info(`[Modules] License ${next.id} activated`)
-      await loadLicensed()
-      return changed()
-    })
-  }
-
-  /** Forgets the license; installed files stay, so the same key later needs no download. */
-  function deactivate(): Promise<ModulesState> {
-    return serial(async () => {
-      await unloadAll()
-      setLicense(null)
-      deps.licenseKey.write(null)
+      for (const id of await installedModuleIds()) await load(id)
       return changed()
     })
   }
 
   async function available(): Promise<AvailableModule[]> {
-    const current = requireLicense()
-    const catalog = await fetchCatalog(deps.fetch, savedKey())
-    return catalog
-      .filter((entry) => unlocksModule(current, entry.id))
-      .map(({ id, name, version, apiVersion }) => ({
-        id,
-        name,
-        version,
-        compatible: apiVersion === MODULE_API_VERSION
-      }))
+    const catalog = await fetchCatalog(deps.fetch, deps.releaseUrl)
+    return catalog.map(({ id, name, version, apiVersion }) => ({
+      id,
+      name,
+      version,
+      compatible: apiVersion === MODULE_API_VERSION
+    }))
   }
 
   /** Install or update: download, check the signature, swap the folder in whole, load. */
   function install(id: string): Promise<ModulesState> {
     return serial(async () => {
-      if (!unlocksModule(requireLicense(), id))
-        throw new ModuleError('Your license does not include this module.')
       const { files, bundle } = await download(id)
       const dir = moduleDir(id)
       await stage(dir, files)
@@ -179,16 +134,12 @@ export function createModuleHost(deps: ModuleHostDeps) {
   }
 
   /**
-   * On resume from sleep: timers paused, so a key that expired meanwhile is handled now, and one
-   * still valid gets its timer set again from the real clock.
+   * On quit: give every module its deactivate, best effort. Not queued behind an install, which
+   * could outlast the quit; that install's module is stopped as soon as its start finishes.
    */
-  function recheckExpiry(): Promise<void> {
-    return serial(expire)
-  }
-
-  /** On quit: give every module its deactivate, best effort, without touching the license. */
   function stopAll(): Promise<void> {
-    return serial(unloadAll)
+    stopped = true
+    return unloadAll()
   }
 
   /** Removes the module's code; its data folder stays, so a reinstall picks up where it was. */
@@ -221,87 +172,27 @@ export function createModuleHost(deps: ModuleHostDeps) {
     return run
   }
 
-  function activeLicense(): LicenseSummary | null {
-    return license && !isExpired(license, deps.now()) ? license : null
-  }
-
-  function requireLicense(): LicenseSummary {
-    const current = activeLicense()
-    if (!current) throw new ModuleError('No license is active.')
-    return current
-  }
-
-  /** The download server checks the same key the license was read from. */
-  function savedKey(): string {
-    const key = deps.licenseKey.read()
-    if (!key) throw new ModuleError('No license is active.')
-    return key
-  }
-
   function running(id: string): Loaded | null {
     const module = loaded.get(id)
-    const current = activeLicense()
-    return current && unlocksModule(current, id) && module?.status === 'running' ? module : null
-  }
-
-  function setLicense(next: LicenseSummary | null): void {
-    license = next
-    watchExpiry(next?.expires ?? null)
-  }
-
-  /** At the end of the key's last day its modules stop, without waiting for a restart. */
-  function watchExpiry(expires: string | null): void {
-    if (expiryTimer) clearTimeout(expiryTimer)
-    expiryTimer = null
-    if (expires === null) return
-    const wait = expiryTime(expires) - deps.now()
-    expiryTimer = setTimeout(
-      () => (wait > MAX_TIMER_MS ? watchExpiry(expires) : void serial(expire)),
-      Math.min(Math.max(wait, 0), MAX_TIMER_MS)
-    )
-    expiryTimer.unref?.()
-  }
-
-  async function expire(): Promise<void> {
-    if (!license) return
-    if (!isExpired(license, deps.now())) return watchExpiry(license.expires)
-    deps.log.info(`[Modules] License ${license.id} expired`)
-    await unloadAll()
-    setLicense(null)
-    changed()
+    return module?.status === 'running' ? module : null
   }
 
   async function download(id: string): Promise<{ files: InstalledFiles; bundle: ModuleBundle }> {
-    const entry = (await fetchCatalog(deps.fetch, savedKey())).find(
-      (candidate) => candidate.id === id
-    )
-    if (!entry) throw new ModuleError('This module is not available for download.')
-    if (entry.apiVersion !== MODULE_API_VERSION)
-      throw new ModuleError('This module needs a different version of Talyx.')
-    const bytes = await fetchBundleBytes(deps.fetch, entry.url, savedKey())
-    const bundle = readBundle(bytes, entry.signature, deps.keys)
+    const { bytes, signature } = await fetchBundle(deps.fetch, deps.releaseUrl, id)
+    const bundle = readBundle(bytes, signature, deps.key)
     if (bundle.id !== id) throw new ModuleError('The download is a different module.')
+    if (bundle.apiVersion !== MODULE_API_VERSION)
+      throw new ModuleError('This module needs a different version of Talyx.')
     // The signature proves who built a bundle, not that it is current: an old signed one served
-    // again must not replace a newer install.
+    // again must not replace a newer install. A signed copy that failed to start keeps its bundle
+    // here too; an unsigned one counts as nothing installed.
     const installed = loaded.get(id)?.bundle?.version
     if (installed && isOlderVersion(bundle.version, installed))
       throw new ModuleError('The download is older than the installed version.')
-    return { files: { bytes, signature: entry.signature }, bundle }
+    return { files: { bytes, signature }, bundle }
   }
 
-  /**
-   * The modules the key names, in its order, exactly as before a key could name every module. A
-   * key for every module names none of them, so for it the installed ones follow.
-   */
-  async function loadLicensed(): Promise<void> {
-    const current = activeLicense()
-    if (!current) return
-    const named = current.modules.filter((id) => id !== ALL_MODULES)
-    const installed = current.modules.includes(ALL_MODULES) ? await installedModuleIds() : []
-    for (const id of new Set([...named, ...installed])) await load(id)
-  }
-
-  /** A modules folder that cannot be listed loads nothing; the app and the license still start. */
+  /** A modules folder that cannot be listed loads nothing; the app still starts. */
   async function installedModuleIds(): Promise<string[]> {
     try {
       const ids = await installedIds(join(deps.root, MODULES_FOLDER))
@@ -313,8 +204,7 @@ export function createModuleHost(deps: ModuleHostDeps) {
   }
 
   async function load(id: string): Promise<void> {
-    const current = activeLicense()
-    if (!current || !unlocksModule(current, id)) return
+    if (stopped) return
     let files: InstalledFiles | null
     try {
       files = await readInstalled(moduleDir(id))
@@ -323,13 +213,15 @@ export function createModuleHost(deps: ModuleHostDeps) {
       deps.log.error(`[Modules] ${id} could not be read:`, error)
       return
     }
-    if (files) loaded.set(id, await startModule(id, files))
+    if (!files) return
+    loaded.set(id, await startModule(id, files))
+    if (stopped) await unload(id)
   }
 
   async function startModule(id: string, files: InstalledFiles): Promise<Loaded> {
     const module = blankModule(id)
     try {
-      const bundle = readBundle(files.bytes, files.signature, deps.keys)
+      const bundle = readBundle(files.bytes, files.signature, deps.key)
       if (bundle.id !== id) throw new ModuleError('The installed files are a different module.')
       Object.assign(module, { bundle, name: bundle.name, version: bundle.version })
       if (bundle.apiVersion !== MODULE_API_VERSION)
@@ -422,26 +314,13 @@ export function createModuleHost(deps: ModuleHostDeps) {
   return {
     state,
     start,
-    activate,
-    deactivate,
     available,
     install,
     uninstall,
     invoke,
     file,
-    recheckExpiry,
     stopAll
   }
-}
-
-/** The order the key names its modules; a module it does not name (a key for every module) by id. */
-function byKeyOrder(license: LicenseSummary) {
-  const place = (id: string): number => {
-    const named = license.modules.indexOf(id)
-    return named === -1 ? license.modules.length : named
-  }
-  return ([a]: [string, Loaded], [b]: [string, Loaded]): number =>
-    place(a) - place(b) || a.localeCompare(b)
 }
 
 function blankModule(id: string): Loaded {

@@ -116,6 +116,11 @@ jobs:
       - name: Build
         run: npm run build:linux
 
+      # The modules anyone can install from Settings: modules.json lists them, module-<id>.json is
+      # each bundle. Signed later, like the update feeds, by npm run sign-release.
+      - name: Build the modules
+        run: npm run build:modules -- dist
+
       # Proves the shipped install file installs the engine on Linux and Talyx attaches to it, then
       # creates a bot, sends it a message and gets a reply. The suite prints only its summary,
       # never the install file, the key or the engine's name. Without SMOKE_PROVIDER_KEY (an
@@ -133,6 +138,8 @@ jobs:
             dist/*.AppImage
             dist/*.deb
             dist/latest-linux.yml
+            dist/modules.json
+            dist/module-*.json
           if-no-files-found: error
 
   release:
@@ -158,18 +165,21 @@ jobs:
           ENGINE_INSTALL_JSON: ${{ secrets.ENGINE_INSTALL_JSON }}
         run: source scripts/release-lib.sh && write_install_file_from_secret release/engine-install.json
 
-      # sign-release takes the feeds from this artifact, not from the draft: a draft's files can
-      # be replaced by whoever can write to the repository, a run's artifacts by nobody.
+      # sign-release takes the feeds and module bundles from this artifact, not from the draft: a
+      # draft's files can be replaced by whoever can write to the repository, a run's artifacts by
+      # nobody.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: feeds
-          path: release/latest-*.yml
+          path: |
+            release/latest-*.yml
+            release/module-*.json
           if-no-files-found: error
 
-      # The update feeds (latest-*.yml) are not signed here: the key that signs them is never on
-      # GitHub, so nobody who gets into the repository can sign an update. The owner signs the
-      # draft's feeds with `npm run sign-release` before publishing; until then installed copies
-      # offer this release's page, not a download.
+      # The update feeds (latest-*.yml) and module bundles are not signed here: the key that signs
+      # them is never on GitHub, so nobody who gets into the repository can sign an update or a
+      # module. The owner signs them with `npm run sign-release` before publishing; until then
+      # installed copies offer this release's page, not a download, and cannot install modules.
       # Bare file names, so users can run sha256sum -c SHA256SUMS --ignore-missing next to a download.
       - name: Write SHA256SUMS
         working-directory: release

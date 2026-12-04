@@ -1,9 +1,4 @@
-import {
-  unlocksModule,
-  type AvailableModule,
-  type ModuleStatus,
-  type ModulesState
-} from '@contract/modules'
+import type { AvailableModule, ModuleStatus, ModulesState } from '@contract/modules'
 
 export interface ModuleRow {
   id: string
@@ -19,28 +14,19 @@ export interface ModuleRow {
 }
 
 /**
- * One row per module the license unlocks: what is installed, merged with what the catalog offers
- * (null while the catalog is loading or could not be read, so installed modules still show).
- * The modules the key names come first, in its order. A key for every module names none of them,
- * so the installed and the offered ones follow by name: installing one must not move the rows,
- * or the pointer lands on another module's button.
+ * One row per module: what is installed, merged with what the catalog offers (null while the
+ * catalog is loading or could not be read, so installed modules still show). Rows go by name:
+ * installing one must not move the rows, or the pointer lands on another module's button.
  */
 export function moduleRows(state: ModulesState, available: AvailableModule[] | null): ModuleRow[] {
-  const license = state.license
-  if (!license) return []
   // The catalog's name wins, so a bundle that names itself otherwise can't move its row on install.
   const names = new Map([...state.modules, ...(available ?? [])].map((m) => [m.id, m.name]))
-  const listed = [...names.keys()].sort(
+  const ids = [...names.keys()].sort(
     (a, b) => names.get(a)!.localeCompare(names.get(b)!) || a.localeCompare(b)
   )
-  // The catalog may have been read for an earlier key, so every id is checked against this one.
-  const ids = [...new Set([...license.modules, ...listed])].filter((id) =>
-    unlocksModule(license, id)
-  )
-  return ids.flatMap((id) => {
+  return ids.map((id) => {
     const installed = state.modules.find((module) => module.id === id) ?? null
     const listed = available?.find((module) => module.id === id) ?? null
-    if (!installed && !listed) return []
     const offered =
       listed?.compatible && listed.version !== installed?.version ? listed.version : null
     return {

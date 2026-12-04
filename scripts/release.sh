@@ -42,12 +42,16 @@ verify_mac_release
 # latest-mac.yml, and latest-mac.yml.sig says the feed is ours.
 node scripts/sign-feed.mjs dist/latest-mac.yml
 
+# The modules Settings installs from the latest release, signed with the same key.
+npm run build:modules -- dist
+node scripts/sign-feed.mjs dist/module-*.json
+
 # Users can check a download by hand against the release page
 # (shasum -a 256 -c SHA256SUMS --ignore-missing). The install file is listed too: the app
 # fetches it from this release, so its checksum is part of what users verify.
 cp "$INSTALL_FILE" dist/
 check_install_file "dist/$INSTALL_FILE"
-(cd dist && shasum -a 256 *.dmg "$INSTALL_FILE" > SHA256SUMS)
+(cd dist && shasum -a 256 *.dmg modules.json module-*.json "$INSTALL_FILE" > SHA256SUMS)
 
 echo ""
 ls -lh dist/*.dmg dist/*.zip
@@ -61,5 +65,6 @@ gh release create "v$VERSION" \
   --title "Talyx $VERSION" \
   --notes-file "$NOTES_TMP" \
   --generate-notes \
-  dist/*.dmg dist/*.zip dist/*.zip.blockmap dist/latest-mac.yml dist/latest-mac.yml.sig "dist/$INSTALL_FILE" dist/SHA256SUMS
+  dist/*.dmg dist/*.zip dist/*.zip.blockmap dist/latest-mac.yml dist/latest-mac.yml.sig \
+  dist/modules.json dist/module-*.json dist/module-*.json.sig "dist/$INSTALL_FILE" dist/SHA256SUMS
 echo "✅ Draft created. Review it, then publish: gh release edit v$VERSION --repo PetarStoev02/talyx-app --draft=false"

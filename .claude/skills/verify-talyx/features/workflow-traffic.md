@@ -30,8 +30,7 @@ Preconditions:
 
 - An isolated run with the engine installed into the run's home, a provider and a throwaway bot
   (see [First-run setup](./first-run-setup.md)), and the Workflows module loaded into the run
-  (talyx-modules: `TALYX_USER_DATA=<run userData> npm run try -- workflows`, then activate the
-  license through the dev bridge's `modules:activate`).
+  (Settings → Modules, see [Modules page](./modules-page.md)).
 
 - **Build.** In the browser renderer (`http://localhost:5173`), open Workflows, New workflow, and
   send a request in Build with Talyx naming the throwaway bot. The plan streams in.

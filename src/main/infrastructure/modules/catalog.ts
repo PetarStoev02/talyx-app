@@ -1,70 +1,87 @@
 import { z } from 'zod/v4'
 import { ModuleIdSchema } from './signing'
-import { HTTP_STATUS } from '../httpStatus'
+import { FEED_SIGNATURE_SUFFIX } from '../updater/feedSignature'
 
 /**
- * The published list of modules: built, signed bundles only, never their source. The server
- * answers only a valid license key, and lists and serves only the modules that key unlocks.
+ * Modules ship as files of the latest GitHub release, beside the app's own: `modules.json` lists
+ * them, `module-<id>.json` is a bundle and `module-<id>.json.sig` its signature, added by the
+ * owner with `npm run sign-release`. The list is only a hint; the signature decides.
  */
-export const CATALOG_URL = 'https://modules.talyx.app/index.json'
+const CATALOG_FILE = 'modules.json'
 
 const FETCH_TIMEOUT_MS = 30_000
-/** Far above any real module; stops a broken or hostile server from filling memory. */
+/** Far above any real module; stops a broken or hostile download from filling memory. */
 export const MAX_BUNDLE_BYTES = 20_971_520 // 20 MiB
-// Lengths far above any real entry, so a hostile catalog cannot fill memory or the screen.
+// Lengths far above any real entry, so a hostile list cannot fill memory or the screen.
 const NAME_MAX = 100
 const VERSION_MAX = 50
 const SIGNATURE_MAX = 200
+const CATALOG_MAX_BYTES = 1_048_576 // 1 MiB
 
 const CatalogEntrySchema = z.object({
   id: ModuleIdSchema,
   name: z.string().min(1).max(NAME_MAX),
   version: z.string().max(VERSION_MAX),
-  apiVersion: z.number().int().positive(),
-  url: z.url({ protocol: /^https$/ }),
-  /** The module key's signature over the bundle's bytes (base64url). */
-  signature: z.string().min(1).max(SIGNATURE_MAX)
+  apiVersion: z.number().int().positive()
 })
 
 const CatalogSchema = z.object({ modules: z.array(CatalogEntrySchema) })
 
 export type CatalogEntry = z.infer<typeof CatalogEntrySchema>
 
+export interface SignedBundle {
+  bytes: Buffer
+  signature: string
+}
+
 export class CatalogError extends Error {
   override name = 'CatalogError'
 }
 
-/** The catalog's entries. The URL and versions here are only hints: the signature decides. */
+/** The modules the release at `releaseUrl` offers. */
 export async function fetchCatalog(
   fetchFn: typeof fetch,
-  licenseKey: string
+  releaseUrl: string
 ): Promise<CatalogEntry[]> {
-  const parsed = CatalogSchema.safeParse(await fetchJson(fetchFn, CATALOG_URL, licenseKey))
+  const bytes = await readCapped(
+    await fetchOk(fetchFn, new URL(CATALOG_FILE, releaseUrl).href),
+    CATALOG_MAX_BYTES
+  )
+  let body: unknown
+  try {
+    body = JSON.parse(bytes.toString('utf8'))
+  } catch {
+    throw new CatalogError('The module list is damaged.')
+  }
+  const parsed = CatalogSchema.safeParse(body)
   if (!parsed.success) throw new CatalogError('The module list is damaged.')
   return parsed.data.modules
 }
 
-/** Only from the catalog's own server: the license key is never sent anywhere else. */
-export async function fetchBundleBytes(
+/** A module's bundle and its signature, unchecked: the host checks them. */
+export async function fetchBundle(
   fetchFn: typeof fetch,
-  url: string,
-  licenseKey: string
-): Promise<Buffer> {
-  if (new URL(url).origin !== new URL(CATALOG_URL).origin)
-    throw new CatalogError('The module list points to a download Talyx does not trust.')
-  const response = await fetchOk(fetchFn, url, licenseKey)
-  if (Number(response.headers.get('content-length') ?? 0) > MAX_BUNDLE_BYTES) throw tooLarge()
-  return readCapped(response)
+  releaseUrl: string,
+  id: string
+): Promise<SignedBundle> {
+  const url = new URL(`module-${id}.json`, releaseUrl).href
+  const bytes = await readCapped(await fetchOk(fetchFn, url), MAX_BUNDLE_BYTES)
+  const signature = await readCapped(
+    await fetchOk(fetchFn, `${url}${FEED_SIGNATURE_SUFFIX}`),
+    SIGNATURE_MAX
+  )
+  return { bytes, signature: signature.toString('utf8') }
 }
 
 /** The body, stopped as soon as it passes the cap: a missing or false length is not trusted. */
-async function readCapped(response: Response): Promise<Buffer> {
+async function readCapped(response: Response, cap: number): Promise<Buffer> {
+  if (Number(response.headers.get('content-length') ?? 0) > cap) throw tooLarge()
   const chunks: Uint8Array[] = []
   let total = 0
   // Leaving the loop early (the throw) cancels the stream.
   for await (const chunk of response.body ?? []) {
     total += chunk.length
-    if (total > MAX_BUNDLE_BYTES) throw tooLarge()
+    if (total > cap) throw tooLarge()
     chunks.push(chunk)
   }
   return Buffer.concat(chunks)
@@ -74,33 +91,16 @@ function tooLarge(): CatalogError {
   return new CatalogError('The module download is larger than any module can be.')
 }
 
-async function fetchJson(fetchFn: typeof fetch, url: string, licenseKey: string): Promise<unknown> {
-  const response = await fetchOk(fetchFn, url, licenseKey)
-  try {
-    return await response.json()
-  } catch {
-    throw new CatalogError('The module list is damaged.')
-  }
-}
-
-async function fetchOk(fetchFn: typeof fetch, url: string, licenseKey: string): Promise<Response> {
+async function fetchOk(fetchFn: typeof fetch, url: string): Promise<Response> {
   let response: Response
   try {
-    response = await fetchFn(url, {
-      headers: { authorization: `Bearer ${licenseKey}` },
-      // The origin was checked for this URL only: a redirect would take the request elsewhere.
-      redirect: 'error',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
-    })
+    // GitHub answers a release download with a redirect to its file host.
+    response = await fetchFn(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
   } catch (error) {
     throw new CatalogError(
       `Talyx could not reach the module download (${error instanceof Error ? error.message : String(error)}).`
     )
   }
-  if (response.status === HTTP_STATUS.unauthorized)
-    throw new CatalogError('The module server did not accept this license key.')
-  if (response.status === HTTP_STATUS.forbidden)
-    throw new CatalogError('Your license does not include this module.')
   if (!response.ok)
     throw new CatalogError(
       `The module download answered ${response.status} ${response.statusText}.`

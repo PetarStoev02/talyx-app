@@ -1,9 +1,8 @@
 # Talyx Contributor Licence Agreement
 
-Talyx is free software under the AGPL-3.0 licence. Its maintainer also sells Talyx modules, which
-are closed source and run beside the open code. That is only possible while the maintainer holds
-the rights to license every part of Talyx on other terms too. This agreement gives the maintainer
-those rights for what you contribute. You keep the copyright in your work.
+Talyx is free software under the AGPL-3.0 licence. The maintainer keeps the right to license
+every part of Talyx on other terms too, and this agreement gives the maintainer those rights for
+what you contribute. You keep the copyright in your work.
 
 "You" are every person who wrote part of the pull request. The person who opens it confirms that
 each of them agrees. "The maintainer" is Petar Georgiev Stoev, the copyright holder of Talyx, and anyone

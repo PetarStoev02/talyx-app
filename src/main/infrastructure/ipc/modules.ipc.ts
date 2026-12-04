@@ -1,21 +1,13 @@
 import { app, BrowserWindow, dialog, protocol } from 'electron'
 import log from 'electron-log'
-import {
-  MODULE_SCHEME,
-  type ActivationRequest,
-  type AvailableModule,
-  type ModulesState
-} from '@contract/modules'
+import { MODULE_SCHEME, type AvailableModule, type ModulesState } from '@contract/modules'
 import { createModuleHost } from '../modules/moduleHost'
-import { ModuleIdSchema, PUBLISHED_KEYS } from '../modules/signing'
-import { settingsStore } from '../storage/SettingsStore'
+import { ModuleIdSchema } from '../modules/signing'
+import { UPDATE_FEED_KEY } from '../updater/feedSignature'
+import { LATEST_RELEASE_DOWNLOAD } from '../updater/releaseCheck'
+import { is } from '../../lib/electronUtils'
 import { engineHttp } from './engine.ipc'
-import {
-  EngineHttpRequestSchema,
-  LicenseKeyInputSchema,
-  ModuleActionSchema,
-  type EventChannels
-} from '@contract/channels'
+import { EngineHttpRequestSchema, ModuleActionSchema, type EventChannels } from '@contract/channels'
 import { handle, sendEvent } from './handle'
 import { validateInput } from './validation'
 import { HTTP_STATUS } from '../httpStatus'
@@ -23,12 +15,11 @@ import { HTTP_STATUS } from '../httpStatus'
 /** The modules for every window; index.ts starts it and serves its files. */
 export const modules = createModuleHost({
   root: app.getPath('userData'),
-  keys: PUBLISHED_KEYS,
+  // The owner signs modules with the same key as the update feeds: both are code every Talyx runs.
+  key: UPDATE_FEED_KEY,
   fetch,
-  licenseKey: {
-    read: () => settingsStore.store.licenseKey,
-    write: (licenseKey) => settingsStore.set({ licenseKey })
-  },
+  // A dev run can install from a folder served on localhost; the signature check stays the same.
+  releaseUrl: (is.dev && process.env['TALYX_MODULES_URL']) || LATEST_RELEASE_DOWNLOAD,
   // Module code is signed, but its requests take the same checks as the page's.
   engineHttp: (request) => engineHttp(validateInput(EngineHttpRequestSchema, request)),
   pickFolder: async (title) => {
@@ -41,34 +32,11 @@ export const modules = createModuleHost({
     return picked.canceled ? null : (picked.filePaths[0] ?? null)
   },
   log,
-  publish: (state) => broadcast('modules:state', state),
-  now: Date.now
+  publish: (state) => broadcast('modules:state', state)
 })
-
-let pendingActivation: ActivationRequest | null = null
-
-/**
- * The menu item or an activation link asks for the dialog. The page takes the request when it
- * hears the ping or when it mounts, so a link that started Talyx is not lost before the page loads.
- */
-export function requestActivation(request: ActivationRequest): void {
-  pendingActivation = request
-  broadcast('modules:activation-requested')
-}
 
 export function registerModulesIpc(): void {
   handle('modules:state', (): ModulesState => modules.state())
-  handle('modules:take-activation', (): ActivationRequest | null => {
-    const request = pendingActivation
-    pendingActivation = null
-    return request
-  })
-  handle(
-    'modules:activate',
-    (_event, rawKey: unknown): Promise<ModulesState> =>
-      modules.activate(validateInput(LicenseKeyInputSchema, rawKey))
-  )
-  handle('modules:deactivate', (): Promise<ModulesState> => modules.deactivate())
   handle('modules:available', (): Promise<AvailableModule[]> => modules.available())
   handle(
     'modules:install',
@@ -113,10 +81,7 @@ export function serveModuleFiles(): void {
   })
 }
 
-function broadcast<C extends 'modules:state' | 'modules:activation-requested'>(
-  channel: C,
-  ...args: EventChannels[C]
-): void {
+function broadcast(channel: 'modules:state', ...args: EventChannels['modules:state']): void {
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.webContents.isDestroyed()) sendEvent(win.webContents, channel, ...args)
   }
