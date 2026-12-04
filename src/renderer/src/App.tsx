@@ -22,7 +22,6 @@ import { UsagePage } from '@pages/usage'
 import { ModulePage } from '@pages/module'
 import { SettingsNav } from '@widgets/settings-nav'
 import { UsageNav } from '@widgets/usage'
-import { ActivationDialog } from '@widgets/modules'
 import { TooltipProvider } from '@shared/ui/tooltip'
 import { ApprovalDialog, Roster, RosterAdd, RosterRefresh } from '@widgets/roster'
 import { ConnectionBanner, EngineSplash, EngineWindowGate } from '@widgets/engine-gate'
@@ -76,7 +75,7 @@ export function App(): React.JSX.Element {
       <AgentsPage chat={chat} roster={rosterBackend} />
     )
 
-  // A module page whose module stopped, expired or was removed hands back to the agents, so a
+  // A module page whose module stopped or was removed hands back to the agents, so a
   // later key does not jump straight to it.
   // Keyed by the gone page's view, so a second gone module page hands back too.
   useOnChange(moduleIdOf(currentView) && !openModule ? currentView : null, (gone) => {
@@ -146,7 +145,6 @@ export function App(): React.JSX.Element {
         // Important: sonner's own border rule sits outside the CSS layers, so a layered utility loses.
         toastOptions={{ className: 'border-0!' }}
       />
-      <ActivationDialog />
       <ApprovalDialog />
       {/* Not during setup: the roster and the composer are not on the page. */}
       {!inSetup && <Shortcuts />}

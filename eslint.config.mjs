@@ -265,7 +265,8 @@ const appConfigs = [
 ].flat()
 
 export default defineConfig(
-  { ignores: ['**/node_modules', '**/dist', '**/out', 'docs'] },
+  // modules/ has its own config (modules/eslint.config.mjs), run by npm run lint after this one.
+  { ignores: ['**/node_modules', '**/dist', '**/out', 'docs', 'modules/**'] },
   appConfigs.map((config) => ({ ...config, ignores: [...(config.ignores ?? []), 'website/**'] })),
   {
     files: ['website/**/*.{ts,tsx}'],

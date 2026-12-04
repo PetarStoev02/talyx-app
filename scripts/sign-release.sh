@@ -1,12 +1,13 @@
 #!/bin/bash
-# Signs the update feeds of the draft release the Release workflow made, on this machine, and
-# adds the signatures to the draft. Run it after the workflow and before publishing: installed
-# copies download a release only when its feed carries this signature.
+# Signs the update feeds and module bundles of the draft release the Release workflow made, on
+# this machine, and adds the signatures to the draft. Run it after the workflow and before
+# publishing: installed copies download a release, or install a module, only when it carries
+# this signature.
 #
 # The key never goes to GitHub, so this is the step someone inside the repository cannot do. For
 # that to mean anything, it must sign only what the Release workflow built from main. A draft's
 # files prove nothing: anyone who can write to the repository can replace them, also from a
-# workflow of their own, which uploads under the same name as ours. So the feeds are taken from
+# workflow of their own, which uploads under the same name as ours. So the files are taken from
 # the artifacts of the release.yml run on main at the draft's commit, which nothing outside that
 # run can change, and the draft must hold those same bytes.
 
@@ -53,8 +54,8 @@ git merge-base --is-ancestor "$TARGET" origin/main 2>/dev/null ||
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 DRAFTED="$WORK/drafted"
-gh release download "$TAG" --repo "$REPO" --pattern 'latest-*.yml' --dir "$DRAFTED" ||
-  refuse "$TAG has no update feed (latest-*.yml)."
+gh release download "$TAG" --repo "$REPO" --pattern 'latest-*.yml' --pattern 'module-*.json' \
+  --dir "$DRAFTED" || refuse "$TAG has no update feed (latest-*.yml)."
 
 # The run that built this draft: a successful release.yml run on main at that commit whose feeds
 # are the draft's, byte for byte. The workflow can have run there more than once.
@@ -64,10 +65,10 @@ RUNS=$(gh run list --repo "$REPO" --workflow release.yml --branch main --event w
 [ -n "$RUNS" ] || refuse "No successful Release workflow run on main built $TARGET."
 
 same_feeds() {
-  local feed
+  local file
   [ "$(ls "$1")" = "$(ls "$DRAFTED")" ] || return 1
-  for feed in "$1"/latest-*.yml; do
-    cmp -s "$feed" "$DRAFTED/$(basename "$feed")" || return 1
+  for file in "$1"/*; do
+    cmp -s "$file" "$DRAFTED/$(basename "$file")" || return 1
   done
 }
 
@@ -80,7 +81,7 @@ for RUN in $RUNS; do
   fi
 done
 [ -n "$BUILT" ] ||
-  refuse "$TAG's update feeds are not what a Release run on main built from $TARGET. Delete the draft and run the Release workflow again."
+  refuse "$TAG's update feeds or modules are not what a Release run on main built from $TARGET. Delete the draft and run the Release workflow again."
 
 # This is the one moment a person looks at what is about to reach every installed Talyx: the
 # branch rules let code into main with no second reviewer.
@@ -91,10 +92,14 @@ echo "Commits since ${LAST:-the first commit}:"
 git log --format='  %h %an %ad %s' --date=short ${LAST:+"$LAST.."}"$TARGET"
 echo "Update feeds:"
 grep -H -E '^version:|url:' "$BUILT"/latest-*.yml | sed "s|$BUILT/|  |" || true
-read -r -p "Sign these feeds? Type yes: " ANSWER
+echo "Modules:"
+for MODULE in "$BUILT"/module-*.json; do
+  echo "  $(node -p "const m = require(process.argv[1]); m.name + ' ' + m.version" "$MODULE")"
+done
+read -r -p "Sign these feeds and modules? Type yes: " ANSWER
 [ "$ANSWER" = yes ] || refuse "Not signed."
 
-node scripts/sign-feed.mjs "$BUILT"/latest-*.yml
-gh release upload "$TAG" --repo "$REPO" --clobber "$BUILT"/latest-*.yml.sig
+node scripts/sign-feed.mjs "$BUILT"/latest-*.yml "$BUILT"/module-*.json
+gh release upload "$TAG" --repo "$REPO" --clobber "$BUILT"/latest-*.yml.sig "$BUILT"/module-*.json.sig
 
 echo "✅ Signed. Review the draft, then publish: gh release edit $TAG --repo $REPO --draft=false"

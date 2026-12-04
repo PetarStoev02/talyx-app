@@ -63,6 +63,21 @@ per file change with `gh secret set ENGINE_INSTALL_JSON < <(base64 -i engine-ins
 job checks it with `scripts/release-lib.sh`, which `release.sh` shares. The mac job also needs the
 five signing secrets below and fails before the build when one is missing.
 
+## Modules
+
+Modules (`modules/<id>/`, today only Workflows) ship with each release. The linux job runs
+`npm run build:modules -- dist`, which writes `modules.json` (the list Settings → Modules shows)
+and one `module-<id>.json` bundle per module; the draft carries them beside the installers.
+Settings installs a module from the latest published release
+(`releases/latest/download/module-<id>.json`) only when its `module-<id>.json.sig` checks against
+`UPDATE_FEED_KEY`, the key that signs the update feeds, and checks it again on every start. So a
+module update ships as a Talyx release: bump the module's `version` in its `module.json`, and
+the update button offers it once the release is published and signed.
+
+A dev run installs from elsewhere when `TALYX_MODULES_URL` names a folder served over HTTP that
+holds the same files (`npm run build:modules -- <folder>`, then
+`node scripts/sign-feed.mjs <folder>/module-*.json`); the signature check stays the same.
+
 ## Signing the update feeds
 
 The workflow does not sign the update feeds. After it, run `npm run sign-release`
@@ -70,12 +85,14 @@ The workflow does not sign the update feeds. After it, run `npm run sign-release
 
 It signs the feeds the workflow run itself kept (its `feeds` artifact, which nothing outside that
 run can change), for a run of `release.yml` on `main` at the draft's commit, and only when the
-draft's feeds are those same bytes and every file in the draft was uploaded by a workflow. It
-lists the commits since the last release and asks before it signs: that is the one human look at
-what reaches every installed Talyx. Then it adds `latest-*.yml.sig` to the draft.
+draft's feeds are those same bytes and every file in the draft was uploaded by a workflow. The
+module bundles go through the same checks (`modules.json` is only the list Settings shows; the
+signature on each bundle decides). It lists the commits since the last release and the
+modules' versions, and asks before it signs: that is the one human look at what reaches every
+installed Talyx. Then it adds `latest-*.yml.sig` and `module-*.json.sig` to the draft.
 
 A release published without it still shows in the update button, with its release page instead
-of Download.
+of Download, and Settings cannot install its modules.
 
 ## The local release path
 
@@ -120,7 +137,8 @@ The update signing key is not a secret on GitHub and must never become one: a ke
 taken by whoever gets into the repository, which is the case it guards against. It is the Ed25519
 private key `~/.config/talyx/keys/update.private.pem` on the owner's machine (keep a
 passphrase-protected copy somewhere outside it); its public half is `UPDATE_FEED_KEY` in
-`updater/feedSignature.ts`. Every installed Talyx refuses a feed signed with another key, so a lost
+`updater/feedSignature.ts`. It signs the module bundles too. Every installed Talyx refuses a feed
+signed with another key, so a lost
 key means users update once by hand from the release page, to a build that ships a new public key.
 
 ## Notarizing from your own Mac

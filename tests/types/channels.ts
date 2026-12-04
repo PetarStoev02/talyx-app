@@ -1,10 +1,10 @@
 // Type-only checks on the channel table, compiled by `npm run typecheck` (never run). Each
 // `@ts-expect-error` fails the typecheck when the line under it stops being an error.
-import type { PageSettings } from '../../src/shared/settings'
+import type { UserSettings } from '../../src/shared/settings'
 import { buildApi } from '../../src/shared/api'
 import { handle } from '../../src/main/infrastructure/ipc/handle'
 
-declare const settings: PageSettings
+declare const settings: UserSettings
 
 export function handlerAnswersItsChannelsOutput(): void {
   handle('settings:get', () => settings)
@@ -19,7 +19,7 @@ export function handlerAnswersItsChannelsOutput(): void {
 
 export async function callerSendsItsChannelsInput(): Promise<void> {
   const api = buildApi({ invoke: async () => null, on: () => () => undefined })
-  const saved: PageSettings = await api.setSettings({ theme: 'dark' })
+  const saved: UserSettings = await api.setSettings({ theme: 'dark' })
   // @ts-expect-error The page cannot set the engine path through settings:set.
   await api.setSettings({ enginePath: '/bin/sh' })
   // @ts-expect-error A theme outside the schema's enum.

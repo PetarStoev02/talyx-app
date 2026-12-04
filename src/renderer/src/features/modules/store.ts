@@ -8,19 +8,21 @@ import type { AvailableModule, ModuleSummary, ModulesState } from '@contract/mod
 import { mayLeave } from './leaveGuard'
 
 interface ModulesStore {
-  /** As main reports it; no license means no module UI anywhere. */
+  /** As main reports it. */
   state: ModulesState
-  /** What the catalog offers this license; null until a read succeeds. */
+  /** What the latest release offers; null until a read succeeds. */
   catalog: AvailableModule[] | null
   /** The last read failed; the catalog before it, if any, stays. */
   catalogFailed: boolean
   /** Reads the current state and follows main's announcements from then on. */
   load: () => Promise<void>
   /**
-   * Reads the catalog, unless the last read started less than `maxAgeMs` ago. It is the only
-   * network call modules make (it sends the license key), so without a license there is none.
+   * Reads the catalog, unless the last read started less than `maxAgeMs` ago. Only the Modules
+   * page and the update button ask, so Talyx never reads it before someone looks at modules.
    */
   readCatalog: (maxAgeMs: number) => Promise<void>
+  /** readCatalog for the update button: only someone with a module installed asks GitHub. */
+  readCatalogForUpdates: (maxAgeMs: number) => Promise<void>
   /**
    * The module an install, update or uninstall runs for; null when none. Shared by the update
    * button and the Modules page, so closing one and clicking again elsewhere cannot start a second.
@@ -37,7 +39,7 @@ let catalogReadAt = Number.NEGATIVE_INFINITY
 let catalogReads = 0
 
 export const useModules = create<ModulesStore>((set, get) => ({
-  state: { license: null, modules: [] },
+  state: { modules: [] },
   catalog: null,
   catalogFailed: false,
   changing: null,
@@ -49,7 +51,7 @@ export const useModules = create<ModulesStore>((set, get) => ({
     set({ state: await modulesApi.state() })
   },
   readCatalog: async (maxAgeMs) => {
-    if (!get().state.license || Date.now() - catalogReadAt < maxAgeMs) return
+    if (Date.now() - catalogReadAt < maxAgeMs) return
     catalogReadAt = Date.now()
     const read = ++catalogReads
     set({ catalogFailed: false })
@@ -60,6 +62,9 @@ export const useModules = create<ModulesStore>((set, get) => ({
       reportError('modules', error)
       if (read === catalogReads) set({ catalogFailed: true })
     }
+  },
+  readCatalogForUpdates: async (maxAgeMs) => {
+    if (get().state.modules.length > 0) await get().readCatalog(maxAgeMs)
   },
   install: (id) => change(id, modulesApi.install),
   uninstall: (id) => change(id, modulesApi.uninstall)

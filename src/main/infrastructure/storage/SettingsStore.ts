@@ -16,8 +16,7 @@ const defaults: UserSettings = {
   lastSelection: null,
   setupDone: false,
   launchAtLogin: false,
-  completionSound: false,
-  licenseKey: null
+  completionSound: false
 }
 
 function getSettingsPath(): string {
@@ -47,7 +46,6 @@ export function migrateSettings(raw: Record<string, unknown>): UserSettings {
   if (typeof settings.setupDone !== 'boolean') settings.setupDone = false
   if (typeof settings.launchAtLogin !== 'boolean') settings.launchAtLogin = false
   if (typeof settings.completionSound !== 'boolean') settings.completionSound = false
-  if (typeof settings.licenseKey !== 'string') settings.licenseKey = null
   return settings
 }
 

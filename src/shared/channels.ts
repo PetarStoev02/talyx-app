@@ -12,8 +12,8 @@ import {
 } from './engine'
 import { KEPT_FILE_MAX_BYTES } from './keptFiles'
 import type { McpCall, McpConnection } from './mcp'
-import type { ActivationRequest, AvailableModule, ModulesState } from './modules'
-import type { PageSettings } from './settings'
+import type { AvailableModule, ModulesState } from './modules'
+import type { UserSettings } from './settings'
 import type { InstallExit, InstallSteps } from './setup'
 import { SIDEBAR_WIDTH } from './sidebar'
 import type { UpdateCheck, UpdateState } from './updater'
@@ -114,9 +114,6 @@ export const EngineHttpRequestSchema = z.object({
   timeoutMs: z.number().int().positive().max(1_800_000).optional()
 })
 
-/** A pasted license key; the signature check decides whether it is one. */
-export const LicenseKeyInputSchema = z.string().min(1).max(2000)
-
 /** An action a module's main side registered with `ctx.handle`. */
 export const ModuleActionSchema = z.string().regex(/^[a-z][a-zA-Z0-9-]{0,63}$/)
 
@@ -126,16 +123,13 @@ export const McpAnswerSchema = z.object({ ok: z.boolean(), text: z.string().max(
 
 type In<S extends z.ZodType> = z.infer<S>
 
-/**
- * A module id, checked in main by `ModuleIdSchema` (modules/signing.ts). That schema stays beside
- * the signature checks so the modules repo can import them from plain Node; its type is `string`.
- */
+/** A module id, checked in main by `ModuleIdSchema` (modules/signing.ts); its type is `string`. */
 type ModuleId = string
 
 /** Each invoke: the arguments the page sends, and what main's handler answers. */
 export interface InvokeChannels {
-  'settings:get': { input: []; output: PageSettings }
-  'settings:set': { input: [change: SettingsChange]; output: PageSettings }
+  'settings:get': { input: []; output: UserSettings }
+  'settings:set': { input: [change: SettingsChange]; output: UserSettings }
   'theme:set-native': { input: [theme: Theme]; output: void }
 
   'engine:status': { input: []; output: EngineStatus }
@@ -176,9 +170,6 @@ export interface InvokeChannels {
   'updater:install': { input: []; output: void }
 
   'modules:state': { input: []; output: ModulesState }
-  'modules:take-activation': { input: []; output: ActivationRequest | null }
-  'modules:activate': { input: [key: In<typeof LicenseKeyInputSchema>]; output: ModulesState }
-  'modules:deactivate': { input: []; output: ModulesState }
   'modules:available': { input: []; output: AvailableModule[] }
   'modules:install': { input: [id: ModuleId]; output: ModulesState }
   'modules:uninstall': { input: [id: ModuleId]; output: ModulesState }
@@ -204,7 +195,6 @@ export interface EventChannels {
   'setup:install-exit': [exit: InstallExit]
   'updater:state': [state: UpdateState]
   'modules:state': [state: ModulesState]
-  'modules:activation-requested': []
   'mcp:call': [call: McpCall]
   // The splash window's own preload (src/splash/preload.ts), not window.api.
   'splash:version': [version: string]

@@ -16,9 +16,17 @@ vi.mock('sonner', () => ({ toast }))
 import { useModules } from '@features/modules/store'
 import { HOUR_MS } from '@shared/lib/time'
 
-const licensed: ModulesState = {
-  license: { id: 'k', name: 'Ada', modules: ['workflows'], expires: null },
-  modules: []
+const installed: ModulesState = {
+  modules: [
+    {
+      id: 'workflows',
+      name: 'Workflows',
+      version: '0.6.0',
+      status: 'running',
+      problem: null,
+      styled: true
+    }
+  ]
 }
 const catalog: AvailableModule[] = [
   { id: 'workflows', name: 'Workflows', version: '0.6.1', compatible: true }
@@ -42,16 +50,26 @@ describe('module store', () => {
     // Far past the previous test's read, so each test starts with a stale catalog.
     vi.setSystemTime(Date.now() + 10 * HOUR_MS)
     api.available.mockReset().mockResolvedValue(catalog)
-    api.install.mockReset().mockResolvedValue(licensed)
+    api.install.mockReset().mockResolvedValue(installed)
     toast.error.mockReset()
-    useModules.setState({ state: licensed, catalog: null, catalogFailed: false, changing: null })
+    useModules.setState({ state: installed, catalog: null, catalogFailed: false, changing: null })
   })
 
   describe('catalog', () => {
-    it('should send nothing without a license', async () => {
-      useModules.setState({ state: { license: null, modules: [] } })
-      await useModules.getState().readCatalog(0)
+    it('should ask for updates only when a module is installed', async () => {
+      useModules.setState({ state: { modules: [] } })
+      await useModules.getState().readCatalogForUpdates(0)
       expect(api.available).not.toHaveBeenCalled()
+
+      useModules.setState({ state: installed })
+      await useModules.getState().readCatalogForUpdates(0)
+      expect(api.available).toHaveBeenCalledOnce()
+    })
+
+    it('should read the catalog for the Modules page with nothing installed', async () => {
+      useModules.setState({ state: { modules: [] } })
+      await useModules.getState().readCatalog(0)
+      expect(useModules.getState().catalog).toEqual(catalog)
     })
 
     it('should keep what the catalog offers for the update button and the Modules page', async () => {
@@ -92,7 +110,7 @@ describe('module store', () => {
       const first = useModules.getState().install('workflows')
       expect(useModules.getState().changing).toBe('workflows')
       await useModules.getState().install('workflows')
-      running.resolve(licensed)
+      running.resolve(installed)
       await first
       expect(api.install).toHaveBeenCalledTimes(1)
       expect(useModules.getState().changing).toBeNull()

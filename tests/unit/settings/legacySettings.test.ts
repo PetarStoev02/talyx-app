@@ -15,8 +15,7 @@ describe('migrateSettings', () => {
       lastSelection: null,
       setupDone: false,
       launchAtLogin: false,
-      completionSound: false,
-      licenseKey: null
+      completionSound: false
     })
   })
 
@@ -27,7 +26,8 @@ describe('migrateSettings', () => {
       sorterSource: 'claude',
       voiceEnabled: true,
       noticeMarks: { briefing: '2026-01-01' },
-      appLanguage: 'bg'
+      appLanguage: 'bg',
+      licenseKey: 'TALYX-old'
     })
     expect(migrated).toEqual({
       theme: 'dark',
@@ -37,8 +37,7 @@ describe('migrateSettings', () => {
       lastSelection: null,
       setupDone: false,
       launchAtLogin: false,
-      completionSound: false,
-      licenseKey: null
+      completionSound: false
     })
   })
 

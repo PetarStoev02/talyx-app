@@ -14,14 +14,7 @@ import { closeEngineSockets, registerEngineIpc } from './infrastructure/ipc/engi
 import { registerFilesIpc } from './infrastructure/ipc/files.ipc'
 import { registerMcpIpc, startMcpServer } from './infrastructure/ipc/mcp.ipc'
 import { registerUpdaterIpc, releaseChecks, updates } from './infrastructure/ipc/updater.ipc'
-import {
-  modules,
-  registerModulesIpc,
-  requestActivation,
-  serveModuleFiles
-} from './infrastructure/ipc/modules.ipc'
-import { activationRequestFrom, activationRequestIn } from './infrastructure/modules/activationLink'
-import { ACTIVATION_LINK, type ActivationRequest } from '@contract/modules'
+import { modules, registerModulesIpc, serveModuleFiles } from './infrastructure/ipc/modules.ipc'
 import { settingsStore } from './infrastructure/storage/SettingsStore'
 import { syncLaunchAtLogin, systemLoginItemDeps } from './infrastructure/system/loginItem'
 import { ThemeSchema, type Theme } from '@contract/channels'
@@ -55,13 +48,6 @@ const appIcon = is.dev ? join(app.getAppPath(), 'build/talyx-icon-dev.png') : ic
 let mainWindow: BrowserWindow | null = null
 
 registerAppScheme()
-
-// macOS hands an opened talyx:// link here, also when the link is what starts Talyx.
-app.on('open-url', (event, url) => {
-  event.preventDefault()
-  const request = activationRequestFrom(url)
-  if (request) openActivation(request)
-})
 
 // Browser dev bridge: lets a plain browser tab at localhost:5173 drive the app in dev
 const devBridge = rendererUrl ? new DevBridge(Number(new URL(rendererUrl).port)) : null
@@ -207,12 +193,6 @@ function bringMainWindowForward(): void {
   mainWindow.focus()
 }
 
-/** The activation dialog, from the menu or a link; the page shows it once it has loaded. */
-function openActivation(request: ActivationRequest): void {
-  requestActivation(request)
-  if (app.isReady()) bringMainWindowForward()
-}
-
 /** Feeds the newest release to the update button: after start, hourly, on wake and on focus. */
 function scheduleUpdateChecks(): void {
   if (is.dev) return
@@ -252,16 +232,9 @@ app
     serveModuleFiles()
     // The browser tab of a dev run loads module pages through the bridge, not talyx-module://.
     devBridge?.serveModuleFiles((id, name) => modules.file(id, name))
-    setAppMenu(process.platform, () => openActivation({ key: null }), is.dev ? DEV_VIEW_ITEMS : [])
+    setAppMenu(process.platform, is.dev ? DEV_VIEW_ITEMS : [])
     if (is.dev) app.dock?.setIcon(appIcon)
-    // A dev run must not take over the links meant for the installed app.
-    else app.setAsDefaultProtocolClient(ACTIVATION_LINK.scheme)
-    // On Linux an opened link starts a second instance with the link as an argument.
-    app.on('second-instance', (_event, argv) => {
-      const request = activationRequestIn(argv)
-      if (request) requestActivation(request)
-      bringMainWindowForward()
-    })
+    app.on('second-instance', () => bringMainWindowForward())
 
     app.on('browser-window-created', (_, window) =>
       optimizer.watchWindowShortcuts(window, { zoom: true })
@@ -278,8 +251,6 @@ app
 
     registerIpc()
     startMcpServer()
-    const launchedBy = activationRequestIn(process.argv)
-    if (launchedBy) requestActivation(launchedBy)
     // A theme switch (in Talyx or, on System, in the OS) repaints the window's ground too.
     nativeTheme.on('updated', () => {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setBackgroundColor(groundColor())
@@ -290,8 +261,6 @@ app
     // Not awaited: modules run their own start code, which must never keep the window away. The
     // page reads the modules once they announce themselves.
     modules.start().catch((error: unknown) => log.error('[Main] Modules did not start', error))
-    // Timers stop while the computer sleeps; a key that expired meanwhile stops its modules now.
-    powerMonitor.on('resume', () => void modules.recheckExpiry())
     scheduleUpdateChecks()
 
     app.on('activate', () => {

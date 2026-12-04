@@ -14,12 +14,4 @@ export interface UserSettings {
   launchAtLogin: boolean
   /** Play a short sound when a bot finishes a reply. */
   completionSound: boolean
-  /** The module license key; set only through `modules:activate`, which checks it first. */
-  licenseKey: string | null
 }
-
-/**
- * The settings the page sees: never the license key, since module pages run in the app's page and
- * only ever need the license's summary (`modules:state`).
- */
-export type PageSettings = Omit<UserSettings, 'licenseKey'>

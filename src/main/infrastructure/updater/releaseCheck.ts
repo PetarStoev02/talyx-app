@@ -7,7 +7,8 @@ const RELEASE_PAGE_PREFIX = 'https://github.com/PetarStoev02/talyx-app/releases/
 
 export const RELEASE_ASSET_PREFIX = 'https://github.com/PetarStoev02/talyx-app/releases/download/'
 // Served from GitHub's CDN, without the API's 60 requests an hour per IP address.
-const LATEST_FEED_PREFIX = 'https://github.com/PetarStoev02/talyx-app/releases/latest/download/'
+export const LATEST_RELEASE_DOWNLOAD =
+  'https://github.com/PetarStoev02/talyx-app/releases/latest/download/'
 // electron-updater's feed for the installs that update themselves.
 export const UPDATE_FEED_NAME: Partial<Record<NodeJS.Platform, string>> = {
   darwin: 'latest-mac.yml',
@@ -125,7 +126,7 @@ async function feedVersion(
   const feed = UPDATE_FEED_NAME[platform]
   if (!feed) return null
   try {
-    const response = await fetchFn(`${LATEST_FEED_PREFIX}${feed}`, {
+    const response = await fetchFn(`${LATEST_RELEASE_DOWNLOAD}${feed}`, {
       headers: { 'User-Agent': `Talyx/${currentVersion}` },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })

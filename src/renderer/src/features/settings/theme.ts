@@ -1,10 +1,10 @@
 import type { Theme } from '@contract/channels'
-import type { PageSettings } from '@contract/settings'
+import type { UserSettings } from '@contract/settings'
 import { useThemePick } from './store'
 
 /** Where the pick is saved: the app's settings. */
 export interface ThemeBackend {
-  get: () => Promise<Pick<PageSettings, 'theme'>>
+  get: () => Promise<Pick<UserSettings, 'theme'>>
   save: (change: { theme: Theme }) => void
 }
 

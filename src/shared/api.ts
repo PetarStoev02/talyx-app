@@ -96,11 +96,8 @@ export function buildApi(transport: ApiTransport) {
     onUpdateState: (callback: (...args: EventChannels['updater:state']) => void) =>
       on('updater:state', callback),
 
-    // Modules (main checks the license and every module's signature; the page names ids only)
+    // Modules (main checks every module's signature; the page names ids only)
     getModulesState: () => invoke('modules:state'),
-    takeActivationRequest: () => invoke('modules:take-activation'),
-    activateLicense: (key: string) => invoke('modules:activate', key),
-    deactivateLicense: () => invoke('modules:deactivate'),
     getAvailableModules: () => invoke('modules:available'),
     installModule: (id: string) => invoke('modules:install', id),
     uninstallModule: (id: string) => invoke('modules:uninstall', id),
@@ -108,7 +105,6 @@ export function buildApi(transport: ApiTransport) {
       invoke('modules:invoke', id, action, input),
     onModulesState: (callback: (...args: EventChannels['modules:state']) => void) =>
       on('modules:state', callback),
-    onActivationRequested: (callback: () => void) => on('modules:activation-requested', callback),
 
     // Talyx's MCP server (main serves agents; this page runs their tool calls and answers)
     attachMcp: () => invoke('mcp:attach'),
