@@ -74,7 +74,7 @@ Settings installs a module from the latest published release
 module update ships as a Talyx release: bump the module's `version` in its `module.json`, and
 the update button offers it once the release is published and signed.
 
-A dev run installs from elsewhere when `TALYX_MODULES_URL` names a folder served over HTTP that
+A dev run installs from elsewhere when `TALYX_MODULES_URL` names a folder served over HTTP (a URL ending in `/`) that
 holds the same files (`npm run build:modules -- <folder>`, then
 `node scripts/sign-feed.mjs <folder>/module-*.json`); the signature check stays the same.
 

@@ -44,7 +44,7 @@ export async function fetchCatalog(
   releaseUrl: string
 ): Promise<CatalogEntry[]> {
   const bytes = await readCapped(
-    await fetchOk(fetchFn, `${releaseUrl}${CATALOG_FILE}`),
+    await fetchOk(fetchFn, new URL(CATALOG_FILE, releaseUrl).href),
     CATALOG_MAX_BYTES
   )
   let body: unknown
@@ -64,7 +64,7 @@ export async function fetchBundle(
   releaseUrl: string,
   id: string
 ): Promise<SignedBundle> {
-  const url = `${releaseUrl}module-${id}.json`
+  const url = new URL(`module-${id}.json`, releaseUrl).href
   const bytes = await readCapped(await fetchOk(fetchFn, url), MAX_BUNDLE_BYTES)
   const signature = await readCapped(
     await fetchOk(fetchFn, `${url}${FEED_SIGNATURE_SUFFIX}`),

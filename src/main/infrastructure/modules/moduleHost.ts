@@ -184,29 +184,12 @@ export function createModuleHost(deps: ModuleHostDeps) {
     if (bundle.apiVersion !== MODULE_API_VERSION)
       throw new ModuleError('This module needs a different version of Talyx.')
     // The signature proves who built a bundle, not that it is current: an old signed one served
-    // again must not replace a newer install.
-    const installed = await installedVersion(id)
+    // again must not replace a newer install. A signed copy that failed to start keeps its bundle
+    // here too; an unsigned one counts as nothing installed.
+    const installed = loaded.get(id)?.bundle?.version
     if (installed && isOlderVersion(bundle.version, installed))
       throw new ModuleError('The download is older than the installed version.')
     return { files: { bytes, signature }, bundle }
-  }
-
-  /**
-   * The installed version, also of a copy that did not load (its signature or start failed), so
-   * such a copy cannot be replaced by an older one either. Read without the signature check: the
-   * number only ever refuses a download, and Uninstall clears it.
-   */
-  async function installedVersion(id: string): Promise<string | null> {
-    const running = loaded.get(id)?.bundle?.version
-    if (running) return running
-    try {
-      const files = await readInstalled(moduleDir(id))
-      const version: unknown = files && JSON.parse(files.bytes.toString('utf8')).version
-      return typeof version === 'string' ? version : null
-    } catch {
-      // Unreadable or not JSON: nothing installed that a version could be read from.
-      return null
-    }
   }
 
   /** A modules folder that cannot be listed loads nothing; the app still starts. */

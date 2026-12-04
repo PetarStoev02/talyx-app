@@ -66,6 +66,19 @@ describe('module store', () => {
       expect(api.available).toHaveBeenCalledOnce()
     })
 
+    it('should ask for updates once the first module has started after the window opened', async () => {
+      useModules.setState({ state: { modules: [] } })
+      api.state.mockResolvedValue({ modules: [] })
+      await useModules.getState().load()
+      expect(api.available).not.toHaveBeenCalled()
+
+      const announce = api.onState.mock.calls[0]![0] as (state: ModulesState) => void
+      announce(installed)
+      await vi.waitFor(() => expect(api.available).toHaveBeenCalledOnce())
+      announce(installed)
+      expect(api.available).toHaveBeenCalledOnce()
+    })
+
     it('should read the catalog for the Modules page with nothing installed', async () => {
       useModules.setState({ state: { modules: [] } })
       await useModules.getState().readCatalog(0)

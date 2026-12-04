@@ -477,12 +477,10 @@ describe('module host', () => {
       expect(host.state().modules[0]).toMatchObject({ version: '1.2.0', status: 'running' })
     })
 
-    it('should refuse an older signed version over a newer install that did not load', async () => {
-      const { bytes, signature } = signBundle(newSigner(), helloBundle({ version: '1.2.0' }))
-      await mkdir(join(root, 'modules', 'hello'), { recursive: true })
-      await writeFile(join(root, 'modules', 'hello', 'bundle.json'), bytes)
-      await writeFile(join(root, 'modules', 'hello', 'bundle.sig'), signature)
-      await host.start()
+    it('should refuse an older signed version over a newer one that did not start', async () => {
+      const main = 'throw new Error("boom")'
+      publish(helloBundle({ version: '1.2.0', files: { 'renderer.js': '', 'main.js': main } }))
+      await host.install('hello')
       expect(host.state().modules[0]).toMatchObject({ status: 'failed' })
 
       publish(helloBundle({ version: '1.1.9' }))

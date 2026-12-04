@@ -55,7 +55,7 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 DRAFTED="$WORK/drafted"
 gh release download "$TAG" --repo "$REPO" --pattern 'latest-*.yml' --pattern 'module-*.json' \
-  --dir "$DRAFTED" || refuse "$TAG has no update feed (latest-*.yml)."
+  --dir "$DRAFTED" || refuse "$TAG has no update feed (latest-*.yml) or modules (module-*.json)."
 
 # The run that built this draft: a successful release.yml run on main at that commit whose feeds
 # are the draft's, byte for byte. The workflow can have run there more than once.

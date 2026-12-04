@@ -46,7 +46,12 @@ export const useModules = create<ModulesStore>((set, get) => ({
   load: async () => {
     if (!subscribed) {
       subscribed = true
-      modulesApi.onState((state) => set({ state }))
+      modulesApi.onState((state) => {
+        const hadModules = get().state.modules.length > 0
+        set({ state })
+        // Modules start after the window opens, so the read at mount may have found none yet.
+        if (!hadModules && state.modules.length > 0) void get().readCatalogForUpdates(0)
+      })
     }
     set({ state: await modulesApi.state() })
   },
